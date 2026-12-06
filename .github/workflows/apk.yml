@@ -29,8 +29,27 @@ jobs:
       - name: App icon
         continue-on-error: true
         run: |
-          npm i -D @capacitor/assets@3
-          npx capacitor-assets generate --android --assetPath assets
+          python3 -m pip install --break-system-packages pillow
+          python3 - <<'PY'
+          from PIL import Image
+          import os
+          res = "android/app/src/main/res"
+          fg = Image.open("assets/icon-foreground.png").convert("RGBA")
+          full = Image.open("assets/icon-only.png").convert("RGBA")
+          sizes = {"mdpi": (108, 48), "hdpi": (162, 72), "xhdpi": (216, 96), "xxhdpi": (324, 144), "xxxhdpi": (432, 192)}
+          for d, (a, l) in sizes.items():
+              p = f"{res}/mipmap-{d}"
+              os.makedirs(p, exist_ok=True)
+              fg.resize((a, a), Image.LANCZOS).save(f"{p}/ic_launcher_foreground.png")
+              full.resize((l, l), Image.LANCZOS).save(f"{p}/ic_launcher.png")
+              full.resize((l, l), Image.LANCZOS).save(f"{p}/ic_launcher_round.png")
+          os.makedirs(f"{res}/values", exist_ok=True)
+          open(f"{res}/values/ic_launcher_background.xml", "w").write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#1B201D</color>\n</resources>\n')
+          os.makedirs(f"{res}/mipmap-anydpi-v26", exist_ok=True)
+          ad = '<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n'
+          open(f"{res}/mipmap-anydpi-v26/ic_launcher.xml", "w").write(ad)
+          open(f"{res}/mipmap-anydpi-v26/ic_launcher_round.xml", "w").write(ad)
+          PY
       - name: Sync
         run: npx cap sync android
       - name: Use fixed signing key
