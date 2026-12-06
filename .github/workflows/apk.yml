@@ -27,6 +27,10 @@ jobs:
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
           npx cap add android
           npx cap sync android
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          cp debug.keystore ~/.android/debug.keystore
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug
@@ -35,5 +39,4 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk receptar.apk
-          gh release delete apk-latest --cleanup-tag -y || true
-          gh release create apk-latest receptar.apk --title "Receptář APK" --notes "Nejnovější build"
+          gh release create "v0.2.${{ github.run_number }}" receptar.apk --title "Receptář v0.2.${{ github.run_number }}" --notes "Build ${{ github.run_number }}"
