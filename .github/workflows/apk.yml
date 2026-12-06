@@ -23,9 +23,14 @@ jobs:
           mkdir www
           cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
           npx cap add android
+      - name: Notification permissions
+        run: |
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' "$M"
+          grep -n "uses-permission" "$M"
       - name: App icon
         run: |
           python3 -m pip install --break-system-packages pillow
