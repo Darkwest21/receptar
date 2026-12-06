@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Receptář</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#35624f">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#dfe4dc;--sf:#eef1ea;--ink:#1d2a22;--mu:#5c6b60;--ac:#35624f;--on:#fff;--ln:#c5cdc1;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171c19;--sf:#222925;--ink:#dfe6dd;--mu:#98a69b;--ac:#8fc4a6;--on:#10231a;--ln:#33403a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#171c19;--sf:#222925;--ink:#dfe6dd;--mu:#98a69b;--ac:#8fc4a6;--on:#10231a;--ln:#33403a;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+h1,h2,h3{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:700;margin:0}
+main{max-width:640px;margin:0 auto;padding:16px 16px 48px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header h1{font-size:28px;flex:1}
+.back,.ghost{background:none;border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;cursor:pointer}
+.search{width:100%;padding:13px 14px;border-radius:12px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:inherit;margin-bottom:16px}
+.search:focus,.cas:focus,button:focus-visible,.card:focus-visible,.tile:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:22px 14px;text-align:left;color:var(--ink);font:inherit;cursor:pointer;min-height:96px;display:flex;flex-direction:column;justify-content:space-between}
+.tile b{font-family:Georgia,serif;font-size:21px}
+.tile span{color:var(--mu);font-size:14px}
+.tile.s{background:var(--ac);color:var(--on);border-color:var(--ac)}
+.tile.s span{color:inherit;opacity:.8}
+.tile{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.tile.drag{opacity:.85;transform:scale(1.07);box-shadow:0 10px 24px rgba(0,0,0,.4);border-color:var(--ac);z-index:2;position:relative}
+.plus{font-size:26px;line-height:1;padding:4px 16px}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:6px}
+.hint{color:var(--mu);font-size:14px;margin:-6px 0 12px}
+.fl{display:block;margin:10px 0;color:var(--mu);font-size:14px}
+.fl input,.ir input,.gh input,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);font:16px system-ui,sans-serif}
+.fl input{margin-top:4px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grp{background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:10px;margin:10px 0;display:grid;gap:8px}
+.gh{display:flex;gap:8px}.gh input{flex:1}
+.ir{display:grid;grid-template-columns:68px 84px 1fr 40px;gap:6px}
+.ir .ghost{padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:6px 12px}
+.bar{position:sticky;bottom:0;padding:12px 0;background:var(--bg)}
+.save{width:100%;padding:14px;border:0;border-radius:12px;background:var(--ac);color:var(--on);font:600 17px system-ui,sans-serif;cursor:pointer}
+header .ghost svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;display:block}
+.list{display:grid;gap:14px}
+.card{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;border:0;padding:0;cursor:pointer;background-size:cover;background-position:center;text-align:left}
+.card .cap{position:absolute;left:0;right:0;bottom:0;padding:10px 14px;background:rgba(40,44,42,.68);color:#fff;font-family:Georgia,serif;font-size:18px;line-height:1.25}
+.card .cap small{display:block;font:13px system-ui,sans-serif;opacity:.85}
+.hero{width:116px;height:116px;flex:none;border-radius:14px;background-size:cover;background-position:center;position:relative;overflow:hidden}
+.hero label{position:absolute;right:6px;bottom:6px;background:rgba(40,44,42,.7);color:#fff;font-size:13px;border-radius:8px;padding:4px 10px;cursor:pointer}
+.hero input{display:none}
+h2.t{font-size:26px;line-height:1.2}
+.sub{color:var(--mu);margin:2px 0 0}
+.meta{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;gap:10px}
+.por{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:4px}
+.por button{width:40px;height:40px;border-radius:9px;border:0;background:var(--ac);color:var(--on);font-size:22px;cursor:pointer}
+.por output{min-width:64px;text-align:center;font-weight:600}
+.time{display:flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:12px;padding:4px 10px}
+.time svg{width:22px;height:22px;stroke:var(--mu);fill:none;stroke-width:1.8}
+.cas{width:92px;border:0;background:none;color:var(--ink);font:600 16px system-ui,sans-serif;padding:8px 2px}
+h3{font-size:19px;margin:22px 0 8px;color:var(--ac)}
+ul,ol{margin:0;padding:0;list-style:none}
+.ing li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--ln)}
+.ing li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.st li{counter-increment:s;padding:8px 0 8px 34px;position:relative}
+.st{counter-reset:s}
+.st li::before{content:counter(s);position:absolute;left:0;top:8px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--on);font-size:13px;display:grid;place-items:center}
+.empty{color:var(--mu);padding:24px 0}
+.note{color:var(--mu);font-size:13px;margin-top:22px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const KAT=[["slane","slané"],["sladke","sladké"],["hlavni","hlavní"],["pecene","pečené"],["nepecene","nepečené"],["svacina","svačina"]];
+const R=[
+{id:"krtek",n:"Krtkův dort s mascarpone",sub:"forma 23–24 cm",k:["sladke","pecene"],t:["studené","dort","česká"],cas:"1,5 h",por:1,hue:28,
+ing:[["Korpus",[[180,"g","Polohrubá mouka"],[100,"g","Moučkový cukr"],[100,"ml","Slunečnicový nebo řepkový olej"],[150,"ml","Mléko"],[2,"ks","Vejce"],[[3,4],"vrch. lžíce","Kakao"],[1,"balíček","Kypřicí prášek"],[null,"špetka","Sůl"]]],
+["Krém a náplň",[[3,"ks","Banány (zralé)"],[500,"ml","Smetana ke šlehání (min. 33 %)"],[250,"g","Mascarpone"],[[70,90],"g","Moučkový cukr"],[[80,100],"g","Hořká čokoláda"],[null,"trochu","Citronová šťáva (volitelné)"]]]],
+st:[["Korpus",["Troubu předehřej na 180 °C a dno formy vylož pečicím papírem.","Žloutky (2 ks) vyšlehej s moučkovým cukrem (100 g) do světlé pěny. Zašlehej olej (100 ml) a mléko (150 ml).","Vmíchej mouku (180 g) smíchanou s kakaem (3–4 vrch. lžíce) a kypřicím práškem (1 balíček).","Z bílků (2 ks) a špetky soli ušlehej tuhý sníh a zlehka ho zabal do těsta, nejdřív třetinu, pak zbytek.","Nalij do formy a peč 25–30 minut (zkouška špejlí).","Nech úplně vychladnout."]],
+["Krém",["Vychlazenou smetanu (500 ml) vyšlehej dotuha, bez ztužovače je to důležité.","Mascarpone (250 g) jen krátce promíchej s moučkovým cukrem (70–90 g), jinak se může srazit.","Stěrkou vmíchej šlehačku, nejdřív třetinu, pak zbytek.","Nakonec přidej hořkou čokoládu (80–100 g) nastrouhanou nebo nasekanou."]],
+["Sestavení",["Z korpusu vydlabej střed do hloubky 1–1,5 cm, okraj nech silný 1,5–2 cm.","Vydlabané těsto rozdrob na jemné drobky.","Do prohlubně vyskládej podélně rozkrojené banány (3 ks).","Na banány naneseš krém a vytvaruješ kopuli.","Zasyp drobky a dlaněmi lehce přitlač.","Dej do lednice minimálně na 3–4 hodiny, ideálně přes noc."]]]},
+{id:"bolognese",n:"Špagety bolognese",sub:"",k:["slane","hlavni"],t:["teplé","italská"],cas:"45 m",por:4,hue:8,
+ing:[["Suroviny",[[400,"g","Špagety"],[500,"g","Mleté maso"],[1,"ks","Cibule"],[1,"ks","Mrkev"],[2,"stroužky","Česnek"],[500,"ml","Passata"],[2,"lžíce","Olivový olej"],[null,"špetka","Sůl a pepř"]]]],
+st:[["Postup",["Na oleji (2 lžíce) osmahni cibuli (1 ks), mrkev (1 ks) a česnek (2 stroužky).","Přidej maso (500 g) a opékej do zhnědnutí.","Zalij passatou (500 ml), osol, opepři a duš 25 minut.","Uvař špagety (400 g), slij a promíchej s omáčkou."]]]}
+];
+
+const $=s=>document.querySelector(s),app=$("#app");
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem("receptar")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("receptar",JSON.stringify(S));return true}catch(e){return false}};
+const get=r=>Object.assign({},r,S[r.id]||{});
+(S.mine||[]).forEach(m=>R.push(m));
+R.forEach(r=>Object.assign(r,S[r.id]||{}));
+const bg=r=>{const x=get(r);return x.foto?`background-image:url(${x.foto})`:`background-image:linear-gradient(135deg,hsl(${r.hue} 38% 42%),hsl(${r.hue+30} 34% 28%))`};
+const fmt=(v,ex)=>{let n=ex?Math.round(v*100)/100:v>=20?Math.round(v/5)*5:v>=5?Math.round(v):Math.round(v*10)/10;return String(n).replace(".",",")};
+const qty=(n,u,f)=>{if(n==null)return u;const a=Array.isArray(n)?n.map(x=>fmt(x*f,f===1)).join("–"):fmt(n*f,f===1);return a+" "+u};
+const UN="kg|dag|dl|ml|g|l|ks|(?:vrch\\p{L}*\\.?\\s+)?lžíc\\p{L}*|lžičk\\p{L}*|hrn\\p{L}*|stroužk\\p{L}*|balíč\\p{L}*";
+const RX=new RegExp("(?<![\\p{L}\\d.,])(\\d+(?:[.,]\\d+)?)(?:\\s*[–-]\\s*(\\d+(?:[.,]\\d+)?))?\\s*("+UN+")(?!\\p{L})","giu");
+const stp=(s,f)=>esc(s).replace(RX,(m,a,b,u)=>{const v=x=>fmt(parseFloat(x.replace(",","."))*f,f===1);return "<b>"+v(a)+(b?"–"+v(b):"")+" "+u+"</b>"});
+const card=r=>`<button class="card" style="${bg(r)}" data-go="r-${r.id}"><div class="cap">${esc(r.n)}<small>${esc(get(r).cas)}${r.sub?" · "+esc(r.sub):""}</small></div></button>`;
+const head=(t,back,x)=>`<header>${back?`<button class="back" data-back>‹ Zpět</button>`:""}<h1>${esc(t)}</h1>${x||""}</header>`;
+const order=()=>{const o=S.order||[];return [...KAT].sort((a,b)=>{const i=o.indexOf(a[0]),j=o.indexOf(b[0]);return (i<0?99:i)-(j<0?99:j)})};
+
+function home(q){
+ const qq=norm(q||"");
+ let h=head("Receptář",0,`<button class="ghost plus" data-go="e-new" aria-label="Nový recept">+</button>`)+`<input class="search" id="q" type="search" placeholder="Hledat podle názvu, surovin, typu…" value="${esc(q||"")}" aria-label="Hledat">`;
+ if(qq){const f=R.filter(r=>norm([r.n,r.sub,...r.t,...r.ing.flatMap(g=>g[1].map(i=>i[2]))].join(" ")).includes(qq));
+  h+=f.length?`<div class="list">${f.map(card).join("")}</div>`:`<p class="empty">Nic nenalezeno. Zkus jiné slovo.</p>`}
+ else h+=`<div class="tiles">${order().map(([s,n])=>`<button class="tile" data-slug="${s}" data-go="k-${s}"><b>${n}</b><span>${R.filter(r=>r.k.includes(s)).length} receptů</span></button>`).join("")}</div><p class="hint" style="margin-top:14px">Podržením dlaždice ji můžeš přesunout.</p>`;
+ app.innerHTML=h;const el=$("#q");
+ if(q){el.focus();el.setSelectionRange(q.length,q.length)}
+ el.oninput=()=>home(el.value);
+ const box=$(".tiles");
+ if(box){let d=null,tm=0,x0=0,y0=0,drag=false,sup=false;
+  box.addEventListener("click",e=>{if(sup){e.stopPropagation();e.preventDefault()}},true);
+  box.oncontextmenu=e=>e.preventDefault();
+  box.onpointerdown=e=>{const t=e.target.closest(".tile");if(!t)return;d=t;x0=e.clientX;y0=e.clientY;drag=false;const id=e.pointerId;
+   tm=setTimeout(()=>{drag=true;t.classList.add("drag");try{t.setPointerCapture(id)}catch(_){}try{navigator.vibrate&&navigator.vibrate(25)}catch(_){}},400)};
+  box.onpointermove=e=>{if(!d)return;
+   if(!drag){if(Math.hypot(e.clientX-x0,e.clientY-y0)>10){clearTimeout(tm);d=null}return}
+   const o=document.elementFromPoint(e.clientX,e.clientY),t=o&&o.closest(".tile");
+   if(t&&t!==d&&box.contains(t)){const k=[...box.children].filter(c=>c.classList.contains("tile"));box.insertBefore(d,k.indexOf(d)<k.indexOf(t)?t.nextSibling:t)}};
+  const end=()=>{clearTimeout(tm);if(d&&drag){d.classList.remove("drag");S.order=[...box.querySelectorAll(".tile")].map(c=>c.dataset.slug);save();sup=true;setTimeout(()=>{sup=false},350)}d=null;drag=false};
+  box.onpointerup=end;box.onpointercancel=end}
+}
+function kat(s){
+ const n=(KAT.find(k=>k[0]===s)||[0,"Kategorie"])[1],f=R.filter(r=>r.k.includes(s));
+ app.innerHTML=head(n,1)+(f.length?`<div class="list">${f.map(card).join("")}</div>`:`<p class="empty">Zatím tu nic není.</p>`);
+}
+function detail(id){
+ const r=R.find(x=>x.id===id);if(!r)return home();
+ let por=r.por;const x=get(r);
+ const draw=()=>{const f=por/r.por;
+  $("#pv").textContent=por;
+  $("#ing").innerHTML=r.ing.map(([g,l])=>`<h3>${esc(g)}</h3><ul class="ing">${l.map(([n,u,nm])=>`<li><span>${esc(nm)}</span><b>${esc(qty(n,u,f))}</b></li>`).join("")}</ul>`).join("");
+  $("#stp").innerHTML=r.st.map(([g,l])=>`<h3>${esc(g)}</h3><ol class="st">${l.map(x=>`<li>${stp(x,f)}</li>`).join("")}</ol>`).join("")};
+ app.innerHTML=head(" ",1,`<button class="ghost" data-go="e-${id}" aria-label="Upravit recept"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19l-4 1zM14 7l3 3"/></svg></button>`)+`<div class="top"><div class="hero" style="${bg(r)}"><label>Foto<input type="file" accept="image/*" id="ph"></label></div><div><h2 class="t">${esc(r.n)}</h2>${r.sub?`<p class="sub">${esc(r.sub)}</p>`:""}</div></div>
+ <div class="meta"><div class="por"><button id="m" aria-label="Méně porcí">−</button><output>Porce: <span id="pv"></span></output><button id="p" aria-label="Více porcí">+</button></div>
+ <div class="time"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 21V3c-2 1-3 4-3 8h3"/></svg><input class="cas" id="cas" value="${esc(x.cas)}" aria-label="Časová náročnost"></div></div>
+ <div id="ing"></div><div id="stp"></div>`;
+ draw();
+ $("#m").onclick=()=>{if(por>1){por--;draw()}};$("#p").onclick=()=>{if(por<99){por++;draw()}};
+ $("#cas").onchange=e=>{S[id]=Object.assign(S[id]||{},{cas:e.target.value});save()};
+ $("#ph").onchange=e=>{const fl=e.target.files[0];if(!fl)return;const im=new Image();
+  im.onload=()=>{const c=document.createElement("canvas"),m=Math.min(im.width,im.height),z=Math.min(640,m);c.width=c.height=z;
+   c.getContext("2d").drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,z,z);S[id]=Object.assign(S[id]||{},{foto:c.toDataURL("image/jpeg",.72)});
+   if(save())detail(id);else alert("Fotka se nevešla do paměti.")};
+  im.src=URL.createObjectURL(fl)};
+}
+function editor(id){
+ const isNew=id==="new";const r=isNew?{id:"new",n:"",sub:"",k:[],t:[],cas:"",por:2,hue:Math.floor(Math.random()*360),ing:[["Suroviny",[[null,"",""]]]],st:[["Postup",[]]]}:R.find(x=>x.id===id);if(!r)return home();
+ const w=JSON.parse(JSON.stringify({n:r.n,sub:r.sub||"",cas:get(r).cas,por:r.por,k:r.k,ing:r.ing,st:r.st}));
+ const q2s=n=>n==null?"":Array.isArray(n)?n.map(x=>String(x).replace(".",",")).join("–"):String(n).replace(".",",");
+ const s2q=t=>{t=t.trim();if(!t)return null;const p=t.split(/[-–]/).map(x=>parseFloat(x.replace(",",".")));if(p.some(isNaN))return null;return p.length>1?[p[0],p[1]]:p[0]};
+ const draw=()=>{app.innerHTML=head(isNew?"Nový recept":"Úprava",1)+`
+ <label class="fl">Název<input data-f="n" value="${esc(w.n)}"></label>
+ <label class="fl">Poznámka (např. forma)<input data-f="sub" value="${esc(w.sub)}"></label>
+ <div class="row2"><label class="fl">Čas<input data-f="cas" value="${esc(w.cas)}"></label><label class="fl">Základ porcí<input data-f="por" type="number" min="1" value="${w.por}"></label></div>
+ <h3>Kategorie</h3><div class="chips">${KAT.map(([s,n])=>`<label class="chip"><input type="checkbox" data-c="${s}" ${w.k.includes(s)?"checked":""}> ${n}</label>`).join("")}</div>
+ <h3>Suroviny</h3>${w.ing.map(([g,l],gi)=>`<div class="grp"><div class="gh"><input data-t="ing" data-gi="${gi}" value="${esc(g)}" placeholder="Skupina (např. Korpus)"><button class="ghost" data-a="dg" data-gi="${gi}">Smazat</button></div>${l.map(([n,u,nm],ri)=>`<div class="ir"><input data-gi="${gi}" data-ri="${ri}" data-k="0" value="${esc(q2s(n))}" placeholder="kolik" inputmode="decimal"><input data-gi="${gi}" data-ri="${ri}" data-k="1" value="${esc(u)}" placeholder="jednotka"><input data-gi="${gi}" data-ri="${ri}" data-k="2" value="${esc(nm)}" placeholder="surovina"><button class="ghost" data-a="dr" data-gi="${gi}" data-ri="${ri}" aria-label="Smazat surovinu">✕</button></div>`).join("")}<button class="ghost" data-a="ar" data-gi="${gi}">+ surovina</button></div>`).join("")}<button class="ghost" data-a="ag">+ skupina surovin</button>
+ <h3>Postup</h3><p class="hint">Jeden krok na řádek. Množství piš normálně, třeba mouka (180 g). Při změně porcí se samy přepočítají (g, ml, ks, lžíce…).</p>${w.st.map(([g,l],gi)=>`<div class="grp"><div class="gh"><input data-t="st" data-gi="${gi}" value="${esc(g)}" placeholder="Název části (např. Korpus)"><button class="ghost" data-a="ds" data-gi="${gi}">Smazat</button></div><textarea data-t="stl" data-gi="${gi}" rows="7">${esc(l.join("\n"))}</textarea></div>`).join("")}<button class="ghost" data-a="as">+ část postupu</button>
+ <div class="bar"><button class="save" data-a="save">Uložit</button></div>`};
+ app.oninput=e=>{const t=e.target,d=t.dataset,gi=+d.gi;
+  if(d.f)w[d.f]=d.f==="por"?Math.max(1,parseInt(t.value)||1):t.value;
+  else if(d.k!==undefined)w.ing[gi][1][+d.ri][+d.k]=d.k==="0"?s2q(t.value):t.value;
+  else if(d.t==="ing")w.ing[gi][0]=t.value;
+  else if(d.t==="st")w.st[gi][0]=t.value;
+  else if(d.t==="stl")w.st[gi][1]=t.value.split("\n").map(x=>x.trim()).filter(Boolean)};
+ app.onchange=e=>{const c=e.target.dataset.c;if(c){w.k=w.k.filter(x=>x!==c);if(e.target.checked)w.k.push(c)}};
+ app.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,gi=+b.dataset.gi,ri=+b.dataset.ri;
+  if(a==="dr")w.ing[gi][1].splice(ri,1);
+  else if(a==="ar")w.ing[gi][1].push([null,"",""]);
+  else if(a==="dg")w.ing.splice(gi,1);
+  else if(a==="ag")w.ing.push(["",[[null,"",""]]]);
+  else if(a==="ds")w.st.splice(gi,1);
+  else if(a==="as")w.st.push(["",[]]);
+  else if(a==="save"){
+   const f={n:w.n.trim()||"Nový recept",sub:w.sub.trim(),por:w.por,k:w.k,cas:w.cas,ing:w.ing.map(([g,l])=>[g,l.filter(x=>String(x[2]).trim()||String(x[1]).trim())]).filter(x=>x[1].length),st:w.st.filter(x=>x[1].length)};
+   if(!f.k.length){alert("Vyber aspoň jednu kategorii.");return}
+   Object.assign(r,f);
+   if(isNew){r.id="n"+Date.now().toString(36);R.push(r);S.mine=(S.mine||[]).concat([r])}else S[id]=Object.assign(S[id]||{},f);
+   if(save())history.back();else alert("Nepodařilo se uložit.");return}
+  draw()};
+ draw();
+}
+function route(){const h=location.hash.slice(1);window.scrollTo(0,0);app.oninput=app.onclick=app.onchange=null;
+ if(h.startsWith("k-"))kat(h.slice(2));else if(h.startsWith("r-"))detail(h.slice(2));else if(h.startsWith("e-"))editor(h.slice(2));else home()}
+let H=[location.hash.slice(1)];
+const back=()=>{if(H.length>1)history.back();else location.hash=""};
+document.addEventListener("click",e=>{if(e.target.closest("[data-back]")){back();return}const b=e.target.closest("[data-go]");if(b)location.hash=b.dataset.go});
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(H.length>1&&H[H.length-2]===h)H.pop();else H.push(h);route()});
+try{const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;if(A)A.addListener("backButton",()=>{if(H.length>1)history.back();else A.exitApp()})}catch(e){}
+route();
+try{if("serviceWorker" in navigator&&location.protocol==="https:"&&location.hostname!=="localhost")navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
+</script>
+</body>
+</html>
