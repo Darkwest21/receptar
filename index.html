@@ -31,6 +31,8 @@ header h1{font-size:28px;flex:1}
 .tile.drag{opacity:.85;transform:scale(1.07);box-shadow:0 10px 24px rgba(0,0,0,.4);border-color:var(--ac);z-index:2;position:relative}
 .del{width:100%;margin-top:18px;padding:12px;border-radius:12px;border:1px solid #b5564a;background:none;color:#d36a5c;font:600 16px system-ui,sans-serif;cursor:pointer}
 .del.arm{background:#b5564a;color:#fff}
+.logo{width:30px;height:30px;vertical-align:-6px;margin-left:10px}
+.ghost.arm{background:#b5564a;color:#fff;border-color:#b5564a}
 .plus{font-size:26px;line-height:1;padding:4px 16px}
 .top{display:flex;gap:14px;align-items:center;margin-bottom:6px}
 .hint{color:var(--mu);font-size:14px;margin:-6px 0 12px}
@@ -77,7 +79,7 @@ ul,ol{margin:0;padding:0;list-style:none}
 <body>
 <main id="app"></main>
 <script>
-const KAT=[["slane","slané"],["sladke","sladké"],["hlavni","hlavní"],["pecene","pečené"],["nepecene","nepečené"],["svacina","svačina"]];
+const KAT0=[["slane","slané"],["sladke","sladké"],["hlavni","hlavní"],["pecene","pečené"],["nepecene","nepečené"],["svacina","svačina"]];
 const R=[
 {id:"krtek",n:"Krtkův dort s mascarpone",sub:"forma 23–24 cm",k:["sladke","pecene"],t:["studené","dort","česká"],cas:"1,5 h",por:1,hue:28,
 ing:[["Korpus",[[180,"g","Polohrubá mouka"],[100,"g","Moučkový cukr"],[100,"ml","Slunečnicový nebo řepkový olej"],[150,"ml","Mléko"],[2,"ks","Vejce"],[[3,4],"vrch. lžíce","Kakao"],[1,"balíček","Kypřicí prášek"],[null,"špetka","Sůl"]]],
@@ -94,6 +96,8 @@ const $=s=>document.querySelector(s),app=$("#app");
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let S={};try{S=JSON.parse(localStorage.getItem("receptar")||"{}")}catch(e){}
+let KAT=Array.isArray(S.kat)?S.kat:KAT0.map(x=>x.slice());let armedC=null;
+const inCat=(r,s)=>s==="none"?!(r.k||[]).some(x=>KAT.some(c=>c[0]===x)):(r.k||[]).includes(s);
 const save=()=>{try{localStorage.setItem("receptar",JSON.stringify(S));return true}catch(e){return false}};
 const get=r=>Object.assign({},r,S[r.id]||{});
 (S.mine||[]).forEach(m=>R.push(m));
@@ -117,6 +121,9 @@ async function sharetxt(t,title){try{const P=window.Capacitor&&Capacitor.Plugins
  await navigator.clipboard.writeText(t);alert("Recept zkopírován do schránky.")}catch(e){}}
 const card=r=>`<button class="card" style="${bg(r)}" data-go="r-${r.id}"><div class="cap">${esc(r.n)}<small>${esc(get(r).cas)}${r.sub?" · "+esc(r.sub):""}</small></div></button>`;
 const head=(t,back,x)=>`<header>${back?`<button class="back" data-back>‹ Zpět</button>`:""}<h1>${esc(t)}</h1>${x||""}</header>`;
+const HAT='<circle cx="60" cy="40" r="20"/><circle cx="38" cy="50" r="15"/><circle cx="82" cy="50" r="15"/><rect x="32" y="50" width="56" height="28"/><rect x="34" y="76" width="52" height="16" rx="5"/>';
+const LOGO='<svg class="logo" viewBox="0 0 120 120" aria-hidden="true"><rect x="1" y="1" width="118" height="118" rx="28" fill="#1b201d" stroke="#33403a" stroke-width="2"/><g fill="#000" opacity=".3" transform="translate(4,5)">'+HAT+'</g><g fill="#8fc4a6">'+HAT+'</g></svg>';
+const tiles=()=>order().concat(R.some(r=>inCat(r,"none"))?[["none","Bez kategorie"]]:[]);
 const order=()=>{const o=S.order||[];return [...KAT].sort((a,b)=>{const i=o.indexOf(a[0]),j=o.indexOf(b[0]);return (i<0?99:i)-(j<0?99:j)})};
 
 function home(q){
@@ -124,8 +131,8 @@ function home(q){
  let h=head("Receptář",0,`<button class="ghost plus" data-go="add" aria-label="Nový recept">+</button>`)+`<input class="search" id="q" type="search" placeholder="Hledat podle názvu, surovin, typu…" value="${esc(q||"")}" aria-label="Hledat">`;
  if(qq){const f=R.filter(r=>norm([r.n,r.sub,...r.t,...r.ing.flatMap(g=>g[1].map(i=>i[2]))].join(" ")).includes(qq));
   h+=f.length?`<div class="list">${f.map(card).join("")}</div>`:`<p class="empty">Nic nenalezeno. Zkus jiné slovo.</p>`}
- else h+=`<div class="tiles">${order().map(([s,n])=>`<button class="tile" data-slug="${s}" data-go="k-${s}"><b>${n}</b><span>${R.filter(r=>r.k.includes(s)).length} receptů</span></button>`).join("")}</div><p class="hint" style="margin-top:14px">Podržením dlaždice ji můžeš přesunout.</p>`;
- app.innerHTML=h;const el=$("#q");
+ else h+=`<div class="tiles">${tiles().map(([s,n])=>`<button class="tile" data-slug="${s}" data-go="k-${s}"><b>${esc(n||"Kategorie")}</b><span>${R.filter(r=>inCat(r,s)).length} receptů</span></button>`).join("")}</div><p class="hint" style="margin-top:14px">Podržením dlaždice ji můžeš přesunout.</p>`;
+ app.innerHTML=h;$("h1").insertAdjacentHTML("beforeend",LOGO);const el=$("#q");
  if(q){el.focus();el.setSelectionRange(q.length,q.length)}
  el.oninput=()=>home(el.value);
  const box=$(".tiles");
@@ -142,7 +149,7 @@ function home(q){
   box.onpointerup=end;box.onpointercancel=end}
 }
 function kat(s){
- const n=(KAT.find(k=>k[0]===s)||[0,"Kategorie"])[1],f=R.filter(r=>r.k.includes(s));
+ const n=s==="none"?"Bez kategorie":(KAT.find(k=>k[0]===s)||[0,"Kategorie"])[1],f=R.filter(r=>inCat(r,s));
  app.innerHTML=head(n,1)+(f.length?`<div class="list">${f.map(card).join("")}</div>`:`<p class="empty">Zatím tu nic není.</p>`);
 }
 function detail(id){
@@ -167,33 +174,51 @@ function detail(id){
   im.src=URL.createObjectURL(fl)};
 }
 let draft=null;
+const QRX=new RegExp("^(?:(až|asi|cca|přibližně)\\s+)?([\\d½¼¾]+(?:[.,]\\d+)?)(?:\\s*[–-]\\s*([\\d½¼¾]+(?:[.,]\\d+)?))?\\s*(?:("+UN+")(?!\\p{L}))?\\s*(\\([^)]*\\))?\\s*(.*)$","iu");
+const WRX=/^(špetk\p{L}*|trochu|několik|pár|hrst\p{L}*|kousek|kousky|dle chuti)(\s+až\s+[\d½¼¾.,]+\s*\p{L}+)?\s*(.*)$/iu;
+const num=x=>({"½":.5,"¼":.25,"¾":.75})[x]||parseFloat(x.replace(",","."));
+const isB=x=>/^[•\-*–·]\s*\S/.test(x),isN=x=>/^\d+[.)]\s*\S/.test(x);
+const isIng=x=>isB(x)||/^(až\s|asi\s|cca\s|přibližně\s)?[\d½¼¾]/i.test(x)||WRX.test(x);
+const ingLine=z=>{
+ const k=z.lastIndexOf(":");
+ if(k>0&&!/^[\d½¼¾]/.test(z)){const nm=z.slice(0,k).trim(),r=z.slice(k+1).trim(),q=r.match(/^(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(.*)$/);
+  if(q){const a=num(q[1]);return[q[2]?[a,num(q[2])]:a,q[3],nm]}return[null,r,nm]}
+ let m=z.match(QRX);
+ if(m){const a=num(m[2]);const u=((m[4]||"")+(m[5]?(m[4]?" ":"")+m[5]:"")).trim();let nm=(m[6]||"").trim();if(m[1])nm+=" ("+m[1]+")";return[m[3]?[a,num(m[3])]:a,u,nm||u]}
+ m=z.match(WRX);if(m)return[null,(m[1]+(m[2]||"")).trim(),m[3]||m[1]];
+ return[null,"",z]};
 function parseRecipe(t){
  const L=t.replace(/\r/g,"").split("\n").map(x=>x.trim());
  const ne=L.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!ne.length)return null;
  let title=L[ne[0]],sub="";const m=title.match(/^(.*?)\s*\(([^()]*)\)\s*$/);if(m&&m[1]){title=m[1];sub=m[2]}
- const isB=x=>/^[•\-*–·]\s*\S/.test(x),isN=x=>/^\d+[.)]\s*\S/.test(x);
- const nextKind=i=>{for(let j=i+1;j<L.length;j++){if(L[j])return isB(L[j])?"b":isN(L[j])?"n":"t"}return ""};
+ const next=i=>{for(let j=i+1;j<L.length;j++)if(L[j])return L[j];return ""};
  const ing=[],st=[];let gi=null,gs=null,mode="";
  for(let i=ne[0]+1;i<L.length;i++){const x=L[i];if(!x)continue;
-  if(/^suroviny\s*:?$/i.test(x)){mode="i";continue}
-  if(/^(postup|příprava)\s*:?$/i.test(x)){mode="s";continue}
-  if(isB(x)){mode="i";if(!gi){gi=["Suroviny",[]];ing.push(gi)}
-   const z=x.replace(/^[•\-*–·]\s*/,""),k=z.lastIndexOf(":");let nm=z,n=null,u="";
-   if(k>0){nm=z.slice(0,k).trim();const r=z.slice(k+1).trim(),q=r.match(/^(\d+(?:[.,]\d+)?)(?:\s*[–-]\s*(\d+(?:[.,]\d+)?))?\s*(.*)$/);
-    if(q){const a=parseFloat(q[1].replace(",","."));n=q[2]?[a,parseFloat(q[2].replace(",","."))]:a;u=q[3]}else u=r}
-   gi[1].push([n,u,nm]);continue}
+  if(/^(suroviny|ingredience|ingredients)\s*:?$/i.test(x)){mode="i";continue}
+  if(/^(postup|příprava|instrukce|jak na to)\s*:?$/i.test(x)){mode="s";continue}
   if(isN(x)){mode="s";if(!gs){gs=["Postup",[]];st.push(gs)}gs[1].push(x.replace(/^\d+[.)]\s*/,""));continue}
-  const nk=nextKind(i);
-  if(nk==="b"||(nk!=="n"&&mode==="i")){gi=[x.replace(/:$/,""),[]];ing.push(gi);mode="i"}
-  else if(nk==="n"){gs=[x.replace(/:$/,""),[]];st.push(gs);mode="s"}
-  else if(gs&&gs[1].length)gs[1][gs[1].length-1]+=" "+x;
+  if(mode!=="s"&&isIng(x)){mode="i";if(!gi){gi=["Suroviny",[]];ing.push(gi)}gi[1].push(ingLine(x.replace(/^[•\-*–·]\s*/,"")));continue}
+  const nx=next(i);
+  if(mode==="s"){if(isN(nx)){gs=[x.replace(/:$/,""),[]];st.push(gs)}else if(gs&&gs[1].length)gs[1][gs[1].length-1]+=" "+x;continue}
+  if(isN(nx)){gs=[x.replace(/:$/,""),[]];st.push(gs);mode="s"}else{gi=[x.replace(/:$/,""),[]];ing.push(gi);mode="i"}
  }
  return{n:title,sub:sub,ing:ing.filter(g=>g[1].length),st:st.filter(g=>g[1].length)}
 }
+function catUI(){const b=$("#cats");
+ b.innerHTML=KAT.map(([s,n],i)=>`<div class="gh"><input data-ci="${i}" value="${esc(n)}" aria-label="Název kategorie"><button class="ghost" data-cd="${i}" aria-label="Smazat kategorii">✕</button></div>`).join("")+`<button class="ghost" id="ca">+ nová kategorie</button>`;
+ b.oninput=e=>{const i=e.target.dataset.ci;if(i!==undefined){KAT[+i][1]=e.target.value;S.kat=KAT;save()}};
+ b.onclick=e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="ca"){KAT.push(["c"+Date.now().toString(36),"Nová kategorie"]);S.kat=KAT;save();armedC=null;catUI();const q=b.querySelectorAll("input");q[q.length-1].select();return}
+  const i=t.dataset.cd;if(i===undefined)return;
+  if(armedC!==i){armedC=i;t.textContent="Smazat?";t.classList.add("arm");return}
+  KAT.splice(+i,1);S.kat=KAT;armedC=null;save();catUI()}
+}
 function addview(){
- app.innerHTML=head("Nový recept",1)+`<p class="hint" style="margin-top:0">Vlož zkopírovaný recept (třeba z tlačítka Sdílet), appka ho rozdělí na suroviny a postup.</p><textarea id="pt" rows="10" placeholder="Sem vlož text receptu…"></textarea><p id="pe" class="hint" style="color:#d36a5c;margin-top:8px"></p><button class="save" id="pg">Převést na recept</button><p class="hint" style="text-align:center;margin:16px 0">nebo</p><button class="ghost" style="width:100%;padding:14px" data-go="e-new">Začít s prázdným receptem</button>`;
+ app.innerHTML=head("Nový recept",1)+`<p class="hint" style="margin-top:0">Vlož zkopírovaný recept (třeba z tlačítka Sdílet), appka ho rozdělí na suroviny a postup.</p><textarea id="pt" rows="10" placeholder="Sem vlož text receptu…"></textarea><p id="pe" class="hint" style="color:#d36a5c;margin-top:8px"></p><button class="save" id="pg">Převést na recept</button><p class="hint" style="text-align:center;margin:16px 0">nebo</p><button class="ghost" style="width:100%;padding:14px" data-go="e-new">Začít s prázdným receptem</button>
+ <h3>Kategorie</h3><p class="hint" style="margin-top:0">Název přepíšeš přímo, ✕ kategorii smaže (recepty zůstanou v „Bez kategorie").</p><div id="cats" class="grp"></div>`;
+ catUI();
  $("#pg").onclick=()=>{const p=parseRecipe($("#pt").value);
-  if(!p||(!p.ing.length&&!p.st.length)){$("#pe").textContent="Nepodařilo se rozpoznat suroviny ani postup. Suroviny mají mít odrážku • a postup číslování.";return}
+  if(!p||(!p.ing.length&&!p.st.length)){$("#pe").textContent="Nepodařilo se rozpoznat suroviny ani postup. Zkus nadpisy Suroviny a Postup a číslování kroků.";return}
   draft=p;location.hash="e-new"}
 }
 function editor(id){
@@ -232,7 +257,6 @@ function editor(id){
    if(H.length>=3){H.splice(H.length-2,2);jump=1;history.go(-2)}else location.hash="";return}
   else if(a==="save"){
    const f={n:w.n.trim()||"Nový recept",sub:w.sub.trim(),por:w.por,k:w.k,cas:w.cas,ing:w.ing.map(([g,l])=>[g,l.filter(x=>String(x[2]).trim()||String(x[1]).trim())]).filter(x=>x[1].length),st:w.st.filter(x=>x[1].length)};
-   if(!f.k.length){alert("Vyber aspoň jednu kategorii.");return}
    Object.assign(r,f);
    if(isNew){r.id="n"+Date.now().toString(36);R.push(r);S.mine=(S.mine||[]).concat([r])}else S[id]=Object.assign(S[id]||{},f);
    if(save()){if(isNew)finishNew();else history.back()}else alert("Nepodařilo se uložit.");return}
