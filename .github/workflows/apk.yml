@@ -27,15 +27,14 @@ jobs:
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
           npx cap add android
       - name: App icon
-        continue-on-error: true
         run: |
           python3 -m pip install --break-system-packages pillow
           python3 - <<'PY'
           from PIL import Image
           import os
           res = "android/app/src/main/res"
-          fg = Image.open("assets/icon-foreground.png").convert("RGBA")
-          full = Image.open("assets/icon-only.png").convert("RGBA")
+          fg = Image.open("icon-foreground.png").convert("RGBA")
+          full = Image.open("icon-only.png").convert("RGBA")
           sizes = {"mdpi": (108, 48), "hdpi": (162, 72), "xhdpi": (216, 96), "xxhdpi": (324, 144), "xxxhdpi": (432, 192)}
           for d, (a, l) in sizes.items():
               p = f"{res}/mipmap-{d}"
