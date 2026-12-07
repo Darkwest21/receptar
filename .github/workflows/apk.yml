@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index.html','sw.js','manifest.webmanifest','assets/**','icon-*.png','.github/workflows/apk.yml']
+    paths: ['index*.html','sw.js','manifest.webmanifest','assets/**','icon-*.png','.github/workflows/apk.yml']
 permissions:
   contents: write
 jobs:
@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -21,7 +23,12 @@ jobs:
       - name: Prepare app
         run: |
           mkdir www
-          cp index.html manifest.webmanifest sw.js icon-192.png icon-512.png www/
+          # vezme nejnovější nahraný soubor index*.html (i "index (1).html")
+          best=""; bt=0
+          for f in index*.html; do t=$(git log -1 --format=%ct -- "$f"); [ -z "$t" ] && t=0; if [ "$t" -ge "$bt" ]; then bt=$t; best="$f"; fi; done
+          echo "Používám: $best"
+          cp "$best" www/index.html
+          cp manifest.webmanifest sw.js icon-192.png icon-512.png www/
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
