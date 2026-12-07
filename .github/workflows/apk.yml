@@ -28,6 +28,10 @@ jobs:
           for f in index*.html; do t=$(git log -1 --format=%ct -- "$f"); [ -z "$t" ] && t=0; if [ "$t" -ge "$bt" ]; then bt=$t; best="$f"; fi; done
           echo "Používám: $best"
           cp "$best" www/index.html
+          B="build 0.2.${{ github.run_number }} · $(TZ=Europe/Prague date +'%-d. %-m. %Y %H:%M') · ${best} · ${GITHUB_SHA::7}"
+          B_ESC=$(printf '%s' "$B" | sed 's/[&|\\]/\\&/g')
+          sed -i "s|__BUILD__|${B_ESC}|" www/index.html
+          grep -o 'const BUILD="[^"]*"' www/index.html
           cp manifest.webmanifest sw.js icon-192.png icon-512.png www/
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7
