@@ -34,7 +34,8 @@ jobs:
           grep -o 'const BUILD="[^"]*"' www/index.html
           cp manifest.webmanifest sw.js icon-192.png icon-512.png www/
           npm init -y
-          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7
+          npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7 @capacitor/filesystem@7
+          npm i @capacitor-community/keep-awake@6 || echo "keep-awake se nepodařilo nainstalovat, režim vaření použije záložní řešení"
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
           npx cap add android
       - name: Notification permissions
@@ -91,3 +92,4 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk receptar.apk
           gh release create "v0.2.${{ github.run_number }}" receptar.apk --title "Receptář v0.2.${{ github.run_number }}" --notes "Build ${{ github.run_number }}"
+          
