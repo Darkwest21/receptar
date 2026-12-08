@@ -561,7 +561,7 @@ function cardMenuClose(){document.querySelectorAll(".lpm").forEach(x=>x.remove()
    if(a.dataset.lpa==="sh"){const v=tv(r);shareSheet(r,recipeText(v,1),v.n)}else delWithUndo(id);return}
   if(document.querySelector(".lpm")&&!e.target.closest(".lpm")){cardMenuClose();e.preventDefault();e.stopPropagation()}},true);
  addEventListener("hashchange",cardMenuClose)})();
-const cleanUrl=u=>{try{const x=new URL(u);[...x.searchParams.keys()].forEach(k=>{if(/^(fbclid|gclid|igshid|igsh|si|mc_[a-z]+|utm_[a-z]+|ref|ref_src|_ga|share_id|wtsrc)$/i.test(k))x.searchParams.delete(k)});return x.href.replace(/\?$/,"")}catch(e){return u}};
+const cleanUrl=u=>{try{const x=new URL(u);[...x.searchParams.keys()].forEach(k=>{if(/^(fbclid|gclid|gbraid|wbraid|msclkid|igshid|igsh|mc_cid|mc_eid|utm_[a-z]+|_ga)$/i.test(k))x.searchParams.delete(k)});return x.href.replace(/\?$/,"")}catch(e){return u}};
 const pickUrl=t=>{const m=String(t||"").match(/https?:\/\/[^\s<>"']+/);return m?cleanUrl(m[0].replace(/[).,;!?]+$/,"")):""};
 function kat(s){
  const n=kname(s,s==="none"?"":(KAT.find(k=>k[0]===s)||[0,"Kategorie"])[1]),f=R.filter(r=>inCat(r,s));
@@ -614,7 +614,7 @@ async function wbImport(it,cb){const j=await hj(WB+"action=parse&prop=wikitext&p
  const w=j&&j.parse&&j.parse.wikitext,wt=w&&(w["*"]||w);if(!wt||typeof wt!=="string")throw{noparse:1};
  const p=wbParse(wt);if(!p.ing.length||!p.st.length)throw{noparse:1};
  const d=await importCommon(it.name,p.ing,p.st,"hlavni",it.thumb,"Wikibooks (CC BY-SA)",cb);d.src="https://en.wikibooks.org/wiki/"+encodeURIComponent(it.id).replace(/%2F/g,"/");return d}
-const VER="39.1";
+const VER="39.2";
 const BUILD="__BUILD__";
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
