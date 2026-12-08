@@ -35,13 +35,16 @@ jobs:
           cp manifest.webmanifest sw.js icon-192.png icon-512.png www/
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7 @capacitor/filesystem@7
+          npm i @capawesome-team/capacitor-file-opener@7 || echo "file-opener se nepodařilo nainstalovat, aktualizace půjde přes prohlížeč"
           npm i @capacitor-community/keep-awake@6 || echo "keep-awake se nepodařilo nainstalovat, režim vaření použije záložní řešení"
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
           npx cap add android
       - name: Notification permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' "$M"
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application#' "$M"
+          mkdir -p android/app/src/main/res/xml
+          printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<paths xmlns:android="http://schemas.android.com/apk/res/android">' '  <external-path name="my_images" path="." />' '  <files-path name="files" path="." />' '  <cache-path name="cache" path="." />' '  <external-files-path name="external-files" path="." />' '  <external-cache-path name="external-cache" path="." />' '</paths>' > android/app/src/main/res/xml/file_paths.xml
           grep -n "uses-permission" "$M"
       - name: App icon
         run: |
@@ -68,24 +71,27 @@ jobs:
           PY
       - name: Sync
         run: npx cap sync android
-      - name: Use fixed signing key
+      - name: Signing key from secrets
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
         run: |
-          mkdir -p ~/.android
-          cp debug.keystore ~/.android/debug.keystore
-          echo "ANDROID_USER_HOME=$HOME/.android" >> $GITHUB_ENV
-          keytool -list -keystore debug.keystore -storepass android | head -5
+          if [ -z "$KEYSTORE_B64" ]; then echo "::error::Chybí secret KEYSTORE_B64 (Settings → Secrets and variables → Actions)"; exit 1; fi
+          echo "$KEYSTORE_B64" | base64 -d > $RUNNER_TEMP/receptar.keystore
+          ls -l $RUNNER_TEMP/receptar.keystore
       - name: Version number
         run: |
           sed -i -E "s/versionCode [0-9]+/versionCode ${{ github.run_number }}/; s/versionName \"[^\"]*\"/versionName \"0.2.${{ github.run_number }}\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
       - name: Build APK
         working-directory: android
+        env:
+          KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
           ./gradlew assembleDebug \
-            -Pandroid.injected.signing.store.file=$GITHUB_WORKSPACE/debug.keystore \
-            -Pandroid.injected.signing.store.password=android \
-            -Pandroid.injected.signing.key.alias=androiddebugkey \
-            -Pandroid.injected.signing.key.password=android
+            -Pandroid.injected.signing.store.file=$RUNNER_TEMP/receptar.keystore \
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+            -Pandroid.injected.signing.key.alias=receptar \
+            -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
