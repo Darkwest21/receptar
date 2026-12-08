@@ -567,7 +567,7 @@ async function wbImport(it,cb){const j=await hj(WB+"action=parse&prop=wikitext&p
  const w=j&&j.parse&&j.parse.wikitext,wt=w&&(w["*"]||w);if(!wt||typeof wt!=="string")throw{noparse:1};
  const p=wbParse(wt);if(!p.ing.length||!p.st.length)throw{noparse:1};
  const d=await importCommon(it.name,p.ing,p.st,"hlavni",it.thumb,"Wikibooks (CC BY-SA)",cb);d.src="https://en.wikibooks.org/wiki/"+encodeURIComponent(it.id).replace(/%2F/g,"/");return d}
-const VER="36.7";
+const VER="36.8";
 const BUILD="__BUILD__";
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
@@ -978,7 +978,7 @@ function langview(){
  const LB=[["cs","Čeština"],["en","English"],["ru","Русский"]];
  app.innerHTML=head(_t("Jazyk"),1)+LB.map(([k,n])=>`<button class="opt" data-l="${k}">${k===LANG?"✓ ":""}${n}</button>`).join("")+`<h3>${_t("Překlad receptů")}</h3>`+
  (LANG==="cs"?`<p class="hint">${_t("Překlad se zobrazí, jakmile přepneš jazyk na angličtinu nebo ruštinu.")}</p>`:
- `<p class="hint" style="margin-top:0">${_t("Překládá se z češtiny přes internet (MyMemory). Strojový překlad může mít chyby.")}</p>${scopeSel()}<label class="chip" style="margin:8px 0"><input type="checkbox" id="tre"> ${_t("Přeložit znovu i už přeložené")}</label><button class="save" id="tl">${_t("Přeložit")}</button><p class="hint" id="tlm"></p>`)+
+ `<p class="hint" style="margin-top:0">${_t("Překládá se z češtiny přes internet (MyMemory). Strojový překlad může mít chyby.")}</p>${scopeSel()}<label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="tre" style="flex:none"> <span>${_t("Přeložit znovu i už přeložené")}</span></label><button class="save" id="tl">${_t("Přeložit")}</button><p class="hint" id="tlm"></p>`)+
  `<label class="fl">${_t("E-mail (volitelně, zvýší denní limit překladu)")}<input id="em" type="email" autocapitalize="off" value="${esc(S.mmem||"")}"></label>`;
  app.onclick=e=>{const b=e.target.closest("[data-l]");if(b){S.lang=b.dataset.l;save();location.reload()}};
  $("#em").onchange=e=>{S.mmem=e.target.value.trim();save()};
