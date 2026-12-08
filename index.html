@@ -567,7 +567,7 @@ async function wbImport(it,cb){const j=await hj(WB+"action=parse&prop=wikitext&p
  const w=j&&j.parse&&j.parse.wikitext,wt=w&&(w["*"]||w);if(!wt||typeof wt!=="string")throw{noparse:1};
  const p=wbParse(wt);if(!p.ing.length||!p.st.length)throw{noparse:1};
  const d=await importCommon(it.name,p.ing,p.st,"hlavni",it.thumb,"Wikibooks (CC BY-SA)",cb);d.src="https://en.wikibooks.org/wiki/"+encodeURIComponent(it.id).replace(/%2F/g,"/");return d}
-const VER="36.6";
+const VER="36.7";
 const BUILD="__BUILD__";
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
 const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
@@ -818,15 +818,13 @@ function svgImgs(root){if(!document.documentElement.classList.contains("nofx"))r
   im.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(x);sv.replaceWith(im)}catch(e){}})}
 let SVGMO=null;function svgWatch(){if(SVGMO)SVGMO.disconnect();if(!document.documentElement.classList.contains("nofx"))return;let t=null;SVGMO=new MutationObserver(()=>{clearTimeout(t);t=setTimeout(()=>svgImgs(document.getElementById("app")),30)});SVGMO.observe(document.getElementById("app"),{childList:true,subtree:true});svgImgs(document.getElementById("app"))}
 const IS_SAMSUNG=/SM-[A-Z0-9]|SAMSUNG|Samsung/.test(navigator.userAgent);
-function applyTheme(){const t=S.theme||"auto",d=document.documentElement;d.classList.toggle("nofx",S.nofx===1||(S.nofx==null&&IS_SAMSUNG));setTimeout(svgWatch,0);if(t==="auto")delete d.dataset.theme;else d.dataset.theme=t;
+function applyTheme(){const t=S.theme||"auto",d=document.documentElement;d.classList.toggle("nofx",IS_SAMSUNG);setTimeout(svgWatch,0);if(t==="auto")delete d.dataset.theme;else d.dataset.theme=t;
  CV.forEach(k=>d.style.removeProperty(k));if(t==="vlastni"){const c=S.cust||{h:140,L:20},v=custVars(c.h,c.L);for(const k in v)d.style.setProperty(k,v[k])}document.body&&document.body.classList.toggle("ctile",!!S.ctile);
  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(d).getPropertyValue("--bg").trim()||"#35624f"}
 function lookview(){app.innerHTML=head(_t("Vzhled"),1)+`<p class="hint" style="margin-top:0">${_t("Barevné téma appky. Světlá témata jsou tlumená, aby nevypalovala oči.")}</p><div class="thg">${THEMES.map(([k,n,bg,ink])=>{if(k==="vlastni"){const c=S.cust||{h:140,L:20},v=custVars(c.h,c.L);bg=v["--bg"];ink=v["--ink"]}return`<button class="opt thm${(S.theme||"auto")===k?" on":""}" data-th="${k}" style="${bg?`background:${bg};color:${ink}`:"background:linear-gradient(135deg,#171c19 50%,#dfe4dc 50%);color:#fff"}">${bg?_t(n):`<span class="thp">${_t(n)}</span>`}${(S.theme||"auto")===k?" ✓":""}</button>`}).join("")}</div>${S.theme==="vlastni"?`<div class="cust"><label>${_t("Barva")}<input type="range" id="cuh" min="0" max="359" step="1" value="${(S.cust||{h:140}).h}" class="hue"></label><label>${_t("Jas")}<input type="range" id="cul" min="8" max="88" step="1" value="${(S.cust||{L:20}).L}" class="lum"></label><p class="hint" style="margin:0">${_t("Posuň jezdce, změna se projeví hned. Úplně vlevo je tmavá, vpravo světlá.")}</p></div>`:""}
- <h3>${_t("Barevné kategorie")}</h3><label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="ctl"${S.ctile?" checked":""}> ${_t("Zapnout")}</label><p class="hint">${_t("Na hlavní obrazovce dostane každá kategorie svou barvu: polévky okrovou, přílohy olivovou, sladké růžovou… Rychleji se v nich vyznáš.")}</p>
- <h3>${_t("Jednodušší kreslení ikon")}</h3><label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="nfx"${document.documentElement.classList.contains("nofx")?" checked":""}> ${_t("Zapnout")}</label><p class="hint">${_t("Ikony se kreslí jako obyčejné obrázky, bez efektu ručních čar. Pomáhá, když jsou ikony zaměněné nebo chybí (některé Samsungy). Na Samsungu je zapnuté samo.")}</p>`;
+ <h3>${_t("Barevné kategorie")}</h3><label class="opt" style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="ctl"${S.ctile?" checked":""}> ${_t("Zapnout")}</label><p class="hint">${_t("Na hlavní obrazovce dostane každá kategorie svou barvu: polévky okrovou, přílohy olivovou, sladké růžovou… Rychleji se v nich vyznáš.")}</p>`;
  app.onclick=e=>{const b=e.target.closest("[data-th]");if(b){S.theme=b.dataset.th;save();applyTheme();lookview()}};
  $("#ctl").onchange=e=>{S.ctile=e.target.checked;save();applyTheme()};
- $("#nfx").onchange=e=>{S.nofx=e.target.checked?1:0;save();applyTheme()};
  if($("#cuh")){const upd=()=>{S.cust={h:+$("#cuh").value,L:+$("#cul").value};applyTheme();const b=$('[data-th="vlastni"]'),v=custVars(S.cust.h,S.cust.L);b.style.background=v["--bg"];b.style.color=v["--ink"]};
   ["#cuh","#cul"].forEach(id=>{$(id).oninput=upd;$(id).onchange=()=>{upd();save()}})}}
 let WL=null,COOKP={},COOKI={},COOKD={};
