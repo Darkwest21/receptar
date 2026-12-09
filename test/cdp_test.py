@@ -42,6 +42,8 @@ def reload():
     WS[0] = connect(); cdp("Runtime.enable"); cdp("Page.enable")
 def js(expr):
     r = cdp("Runtime.evaluate", expression=expr, returnByValue=True, awaitPromise=True)
+    if r.get("exceptionDetails"): print("JS výjimka:", json.dumps(r["exceptionDetails"], ensure_ascii=False)[:600])
+    if not r: print("prázdná odpověď CDP")
     return r.get("result", {}).get("value")
 def shot(name):
     d = cdp("Page.captureScreenshot", format="png")
