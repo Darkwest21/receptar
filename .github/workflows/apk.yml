@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['index*.html','sw.js','manifest.webmanifest','assets/**','icon-*.png','.github/workflows/apk.yml']
+    paths: ['index*.html','native/**','sw.js','manifest.webmanifest','assets/**','icon-*.png','.github/workflows/apk.yml']
 permissions:
   contents: write
 jobs:
@@ -69,6 +69,15 @@ jobs:
           open(f"{res}/mipmap-anydpi-v26/ic_launcher.xml", "w").write(ad)
           open(f"{res}/mipmap-anydpi-v26/ic_launcher_round.xml", "w").write(ad)
           PY
+      - name: Native timer notification
+        run: |
+          D=android/app/src/main/java/cz/darkwest/receptar
+          mkdir -p $D
+          cp native/*.java $D/
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    </application>#' "$M"
+          grep -n "TimerActionReceiver" "$M"
+          ls $D
       - name: Sync
         run: npx cap sync android
       - name: Signing key from secrets
