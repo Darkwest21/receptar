@@ -74,6 +74,7 @@ jobs:
           D=android/app/src/main/java/cz/darkwest/receptar
           mkdir -p $D
           cp native/*.java $D/
+          cp -r native/res/. android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    </application>#' "$M"
           grep -n "TimerActionReceiver" "$M"

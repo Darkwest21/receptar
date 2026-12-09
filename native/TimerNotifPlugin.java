@@ -7,6 +7,9 @@ import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
+import android.os.SystemClock;
+import android.view.View;
+import android.widget.RemoteViews;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -55,22 +58,38 @@ public class TimerNotifPlugin extends Plugin {
             boolean paused = call.getBoolean("paused", false);
             String title = call.getString("title", "");
             String body = call.getString("body", "");
+            long leftMs = call.getLong("left", 0L);
+            String sub = call.getString("sub", "");
             Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(c, CH) : new Notification.Builder(c);
             b.setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
-                .setContentTitle(title)
+                .setContentTitle(sub.length() > 0 ? sub : title)
                 .setOngoing(true)
                 .setOnlyAlertOnce(true)
                 .setAutoCancel(false);
-            if (!paused && end > 0) {
-                b.setWhen(end).setShowWhen(true).setUsesChronometer(true);
-                if (Build.VERSION.SDK_INT >= 24) b.setChronometerCountDown(true);
-                if (Build.VERSION.SDK_INT >= 26) {
-                    long left = end - System.currentTimeMillis();
-                    if (left > 0) b.setTimeoutAfter(left + 1500);
+            if (Build.VERSION.SDK_INT >= 24) {
+                // velké odpočítávání místo názvu, v hlavičce jen "Receptář · Časovač"
+                RemoteViews rv = new RemoteViews(c.getPackageName(), R.layout.timer_notif);
+                long left = paused ? leftMs : end - System.currentTimeMillis();
+                if (left < 0) left = 0;
+                rv.setChronometer(R.id.tn_chrono, SystemClock.elapsedRealtime() + left, null, !paused);
+                rv.setChronometerCountDown(R.id.tn_chrono, true);
+                if (body != null && body.length() > 0) {
+                    rv.setTextViewText(R.id.tn_text, body);
+                    rv.setViewVisibility(R.id.tn_text, View.VISIBLE);
+                } else {
+                    rv.setViewVisibility(R.id.tn_text, View.GONE);
                 }
+                b.setStyle(new Notification.DecoratedCustomViewStyle())
+                    .setCustomContentView(rv)
+                    .setCustomBigContentView(rv)
+                    .setShowWhen(false);
+                if (sub.length() > 0) b.setSubText(sub);
+                if (!paused && Build.VERSION.SDK_INT >= 26 && left > 0) b.setTimeoutAfter(left + 1500);
+            } else if (!paused && end > 0) {
+                b.setContentTitle(title).setWhen(end).setShowWhen(true).setUsesChronometer(true);
                 if (body != null && body.length() > 0) b.setContentText(body);
             } else {
-                b.setShowWhen(false).setContentText(body);
+                b.setContentTitle(title).setShowWhen(false).setContentText(body);
             }
             Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
             if (li != null) {
