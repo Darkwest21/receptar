@@ -81,7 +81,8 @@ jobs:
           grep -n "TimerActionReceiver\|mlkit" "$M"
           G=android/app/build.gradle
           sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mlkit:translate:17.0.3"\n    implementation "com.google.android.gms:play-services-mlkit-text-recognition:19.0.1"/' "$G"
-          grep -n "mlkit" "$G"
+          sed -i '0,/defaultConfig {/s//defaultConfig {\n        ndk { abiFilters "arm64-v8a" }/' "$G"
+          grep -n "mlkit\|abiFilters" "$G"
           ls $D
       - name: Sync
         run: npx cap sync android
