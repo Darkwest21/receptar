@@ -5,7 +5,7 @@ on:
     workflows: ["Build APK"]
     types: [completed]
 permissions:
-  contents: read
+  contents: write
   actions: read
 jobs:
   test:
@@ -43,8 +43,16 @@ jobs:
             python3 -u test/cdp_test.py > shots/test.log 2>&1; echo $? > shots/rc; cat shots/test.log
             adb exec-out screencap -p > shots/end.png
             adb logcat -d > shots/logcat-full.txt
-            grep -iE "chromium|Capacitor|AndroidRuntime|FATAL|receptar" shots/logcat-full.txt | tail -400 > shots/logcat.txt || true
+            grep -iE "chromium|Capacitor|AndroidRuntime|FATAL|receptar|crash|lowmemory|am_proc_died|am_kill" shots/logcat-full.txt | tail -400 > shots/logcat.txt || true
+            grep -iE -A25 "FATAL|AndroidRuntime: |am_proc_died|Process cz.darkwest.receptar.*has died|killing" shots/logcat-full.txt | head -120 || true
             test "$(cat shots/rc)" = "0"
+      - name: Výsledky do větve test-results
+        if: always()
+        run: |
+          rm -f shots/logcat-full.txt
+          cd shots && git init -q && git checkout -q -b test-results && git add -A
+          git -c user.name=test -c user.email=test@local commit -q -m "Test ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-results
       - uses: actions/upload-artifact@v4
         if: always()
         with:
