@@ -5,7 +5,14 @@ permissions:
   contents: write
   actions: read
 jobs:
+  build:
+    uses: ./.github/workflows/apk.yml
+    with:
+      abi: x86_64
+      release: false
+    secrets: inherit
   test:
+    needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -14,16 +21,16 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - name: Stáhnout poslední APK
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release download --repo ${{ github.repository }} --pattern receptar.apk
+      - uses: actions/download-artifact@v4
+        with:
+          name: apk-test
+      - run: mv app-debug.apk receptar.apk
       - run: pip install websocket-client
       - name: Emulátor + test
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: default
+          target: google_apis
           arch: x86_64
           profile: pixel_6
           disable-animations: true

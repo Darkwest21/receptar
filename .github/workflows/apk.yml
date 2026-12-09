@@ -1,6 +1,14 @@
 name: Build APK
 on:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      abi:
+        type: string
+        default: arm64-v8a
+      release:
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths: ['index*.html','native/**','sw.js','manifest.webmanifest','assets/**','icon-*.png','.github/workflows/apk.yml']
@@ -81,7 +89,7 @@ jobs:
           grep -n "TimerActionReceiver\|mlkit" "$M"
           G=android/app/build.gradle
           sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mlkit:translate:17.0.3"\n    implementation "com.google.android.gms:play-services-mlkit-text-recognition:19.0.1"/' "$G"
-          sed -i '0,/defaultConfig {/s//defaultConfig {\n        ndk { abiFilters "arm64-v8a" }/' "$G"
+          sed -i '0,/defaultConfig {/s//defaultConfig {\n        ndk { abiFilters "${{ inputs.abi || 'arm64-v8a' }}" }/' "$G"
           grep -n "mlkit\|abiFilters" "$G"
           ls $D
       - name: Sync
@@ -107,7 +115,14 @@ jobs:
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
             -Pandroid.injected.signing.key.alias=receptar \
             -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
+      - name: Test APK artifact
+        if: ${{ inputs.release == false }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk-test
+          path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release
+        if: ${{ inputs.release != false }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

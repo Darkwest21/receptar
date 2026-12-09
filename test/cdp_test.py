@@ -14,7 +14,7 @@ def connect():
             try:
                 pages = json.load(urllib.request.urlopen("http://localhost:9222/json", timeout=5))
                 pg = [p for p in pages if p.get("type") == "page"]
-                if pg: return websocket.create_connection(pg[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
+                if pg: return websocket.create_connection(pg[0]["webSocketDebuggerUrl"], timeout=240, suppress_origin=True)
             except Exception as e: print("čekám na WebView", e)
         else: print("žádný webview socket, pid:", adb("shell", "pidof", "cz.darkwest.receptar").strip())
         time.sleep(2)
@@ -64,6 +64,16 @@ for lang in ["cs", "ru", "en"]:
         report["steps"].append(rec)
         if st.get("w", 0) > st.get("iw", 0) + 2: report["problems"].append(f"{lang}/{name}: stránka přetéká do strany ({st['w']} > {st['iw']})")
         for e in st.get("errs") or []: report["problems"].append(f"{lang}/{name}: {e}")
+# vylepšený jazykový model + čtení z fotky
+js("location.hash='set-lang'"); time.sleep(2); shot("cs_jazyk_model")
+tr = js("""(async()=>{const L=Capacitor.Plugins.LocalAI;if(!L)return 'plugin chybí';const t0=Date.now();try{const r=await Promise.race([L.translate({text:'Mouka, cukr a vejce smíchejte.',from:'cs',to:'ru'}),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout 200 s')),200000))]);return 'OK '+Math.round((Date.now()-t0)/1000)+' s: '+r.text}catch(e){return 'CHYBA '+e.message}})()""")
+print("překlad:", tr); report["ml_translate"] = tr
+js("location.hash='set-lang'"); time.sleep(2); shot("cs_jazyk_model_po")
+oc = js("""(async()=>{const L=Capacitor.Plugins.LocalAI;if(!L)return 'plugin chybí';const c=document.createElement('canvas');c.width=900;c.height=420;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,420);g.fillStyle='#000';g.font='bold 44px sans-serif';['Bábovka','Suroviny','200 g hladké mouky','3 vejce','Postup','1. Vše smíchej a peč.'].forEach((t,i)=>g.fillText(t,30,60+i*62));
+ try{const r=await Promise.race([L.ocr({image:c.toDataURL('image/jpeg',.95)}),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout 150 s')),150000))]);return 'OK: '+r.text.replace(/\n+/g,' | ')}catch(e){return 'CHYBA '+e.message}})()""")
+print("OCR:", oc); report["ocr"] = oc
+if not str(tr).startswith("OK"): report["problems"].append("překlad v telefonu: " + str(tr))
+if not str(oc).startswith("OK"): report["problems"].append("čtení z fotky: " + str(oc))
 # časovač + oznámení
 js("location.hash='r-'+R[0].id"); time.sleep(1.5)
 js("(()=>{try{tmStart(90,'Test časovač')}catch(e){__errs.push('tmStart '+e.message)}})()"); time.sleep(2)
