@@ -18,13 +18,26 @@ def connect():
         time.sleep(2)
     sys.exit("WebView nenalezen")
 
-ws = connect(); MID = [0]
-def cdp(method, **params):
+WS = [connect()]; MID = [0]
+def cdp(method, _retry=1, **params):
     MID[0] += 1; i = MID[0]
-    ws.send(json.dumps({"id": i, "method": method, "params": params}))
-    while True:
-        m = json.loads(ws.recv())
-        if m.get("id") == i: return m.get("result", {})
+    try:
+        WS[0].send(json.dumps({"id": i, "method": method, "params": params}))
+        while True:
+            m = json.loads(WS[0].recv())
+            if m.get("id") == i: return m.get("result", {})
+    except Exception as e:
+        print("spojení spadlo, znovu:", e); time.sleep(3); WS[0] = connect()
+        cdp("Runtime.enable", _retry=0); cdp("Page.enable", _retry=0)
+        if _retry: return cdp(method, _retry=0, **params)
+        return {}
+def reload():
+    try: cdp("Page.reload", _retry=0)
+    except Exception: pass
+    time.sleep(5)
+    try: WS[0].close()
+    except Exception: pass
+    WS[0] = connect(); cdp("Runtime.enable"); cdp("Page.enable")
 def js(expr):
     r = cdp("Runtime.evaluate", expression=expr, returnByValue=True, awaitPromise=True)
     return r.get("result", {}).get("value")
@@ -37,7 +50,7 @@ cdp("Runtime.enable"); cdp("Page.enable")
 report = {"steps": [], "problems": []}
 for lang in ["cs", "ru", "en"]:
     js(f"(()=>{{const s=JSON.parse(localStorage.getItem('receptar')||'{{}}');s.lang='{lang}';localStorage.setItem('receptar',JSON.stringify(s))}})()")
-    js("location.hash='';location.reload()"); time.sleep(4); js(HOOK)
+    js("location.hash=''"); reload(); js(HOOK)
     rid = js("R[0]&&R[0].id")
     routes = [("home", ""), ("kat", "k-polevky"), ("recept", "r-" + rid), ("vareni", "c-" + rid), ("kosik", "cart"),
               ("nastaveni", "set"), ("zvuky", "snd"), ("alergeny", "alg"), ("pridat", "add"), ("menu", "menu")]
