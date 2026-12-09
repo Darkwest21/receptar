@@ -6,7 +6,8 @@ OUT = "shots"; os.makedirs(OUT, exist_ok=True)
 def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
 
 def connect():
-    for _ in range(60):
+    for n in range(60):
+        if n and n % 8 == 0: print("spouštím appku znovu"); adb("shell", "am", "start", "-n", "cz.darkwest.receptar/.MainActivity"); time.sleep(6)
         socks = [l.split()[-1].lstrip("@") for l in adb("shell", "cat", "/proc/net/unix").splitlines() if "webview_devtools_remote" in l]
         if socks:
             adb("forward", "tcp:9222", "localabstract:" + socks[0])
