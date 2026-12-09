@@ -15,6 +15,7 @@ def connect():
                 pg = [p for p in pages if p.get("type") == "page"]
                 if pg: return websocket.create_connection(pg[0]["webSocketDebuggerUrl"], timeout=60, suppress_origin=True)
             except Exception as e: print("čekám na WebView", e)
+        else: print("žádný webview socket, pid:", adb("shell", "pidof", "cz.darkwest.receptar").strip())
         time.sleep(2)
     sys.exit("WebView nenalezen")
 
@@ -46,7 +47,7 @@ def shot(name):
     open(f"{OUT}/{name}.png", "wb").write(base64.b64decode(d["data"]))
 
 HOOK = """(()=>{if(window.__T)return;window.__T=1;window.__errs=[];addEventListener('error',e=>__errs.push('ERR '+e.message+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>__errs.push('REJ '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{__errs.push('CON '+a.join(' '));ce(...a)}})()"""
-cdp("Runtime.enable"); cdp("Page.enable")
+print("připojeno"); cdp("Runtime.enable"); print("runtime ok"); cdp("Page.enable"); print("page ok")
 report = {"steps": [], "problems": []}
 for lang in ["cs", "ru", "en"]:
     js(f"(()=>{{const s=JSON.parse(localStorage.getItem('receptar')||'{{}}');s.lang='{lang}';localStorage.setItem('receptar',JSON.stringify(s))}})()")

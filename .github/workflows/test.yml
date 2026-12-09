@@ -37,8 +37,14 @@ jobs:
             adb shell pm grant cz.darkwest.receptar android.permission.POST_NOTIFICATIONS || true
             adb shell am start -n cz.darkwest.receptar/.MainActivity
             sleep 12
-            python3 test/cdp_test.py
-            adb logcat -d | grep -iE "chromium|Capacitor|AndroidRuntime|FATAL" | tail -300 > shots/logcat.txt || true
+            mkdir -p shots
+            adb exec-out screencap -p > shots/start.png
+            adb shell pidof cz.darkwest.receptar || echo "appka neběží"
+            python3 -u test/cdp_test.py > shots/test.log 2>&1; echo $? > shots/rc; cat shots/test.log
+            adb exec-out screencap -p > shots/end.png
+            adb logcat -d > shots/logcat-full.txt
+            grep -iE "chromium|Capacitor|AndroidRuntime|FATAL|receptar" shots/logcat-full.txt | tail -400 > shots/logcat.txt || true
+            test "$(cat shots/rc)" = "0"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
