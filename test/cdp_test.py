@@ -81,7 +81,7 @@ SITES = ["povar.ru","russianfood.com","eda.ru","1000.menu","gotovim-doma.ru","po
 report["sites"] = {}
 for site in SITES:
     res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
- try{const r=await Promise.race([webSearch('борщ',%s),T(60000)]);const L=(r||[]).map(x=>x.url||x.u||x.href||x).filter(u=>typeof u==='string');o.links=L.length;o.first=L.slice(0,3);
+ try{const r=await Promise.race([webSearch('борщ',%s),T(60000)]);const L=(r||[]).map(x=>x.id||x.url||x.u||x.href||x).filter(u=>typeof u==='string');o.links=L.length;o.first=L.slice(0,3);
   let ok=0;for(const u of L.slice(0,3)){try{const d=await Promise.race([urlImport(u),T(45000)]);const ni=(d.ing||[]).reduce((a,g)=>a+g[1].length,0),ns=(d.st||[]).reduce((a,g)=>a+g[1].length,0);o.rec=(o.rec||[]).concat([{u,n:d.n,ing:ni,st:ns,foto:!!d.thumb}]);if(ni&&ns){ok=1;break}}catch(e){o.rec=(o.rec||[]).concat([{u,err:String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,120)}])}}o.ok=ok}
  catch(e){o.err=String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,160)}return JSON.stringify(o)})()""" % json.dumps(site))
     print("WEB", site, res); report["sites"][site] = res
