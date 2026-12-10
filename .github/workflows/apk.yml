@@ -7,8 +7,8 @@ on:
         type: string
         default: arm64-v8a
       release:
-        type: boolean
-        default: true
+        type: string
+        default: "yes"
   push:
     branches: [main]
     paths: ['index*.html','native/**','sw.js','manifest.webmanifest','assets/**','icon-*.png','.github/workflows/apk.yml']
@@ -115,13 +115,13 @@ jobs:
             -Pandroid.injected.signing.key.alias=receptar \
             -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
       - name: Test APK artifact
-        if: ${{ inputs.release == false }}
+        if: ${{ inputs.release == 'no' }}
         uses: actions/upload-artifact@v4
         with:
           name: apk-test
           path: android/app/build/outputs/apk/debug/app-debug.apk
       - name: Publish release
-        if: ${{ inputs.release != false }}
+        if: ${{ inputs.release != 'no' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

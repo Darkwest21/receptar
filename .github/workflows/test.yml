@@ -9,7 +9,7 @@ jobs:
     uses: ./.github/workflows/apk.yml
     with:
       abi: x86_64
-      release: false
+      release: "no"
     secrets: inherit
   test:
     needs: build
