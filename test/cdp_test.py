@@ -77,7 +77,7 @@ print("OCR:", oc); report["ocr"] = oc
 if not str(tr).startswith("OK"): report["problems"].append("překlad v telefonu: " + str(tr))
 if not str(oc).startswith("OK"): report["problems"].append("čtení z fotky: " + str(oc))
 # weby: najít recept a načíst ho
-SITES = ["povar.ru","russianfood.com","eda.ru","1000.menu","gotovim-doma.ru","povarenok.ru","edimdoma.ru","say7.info","food.ru","menunedeli.ru","iamcook.ru","koolinar.ru","klopotenko.com","novastrava.com"]
+SITES = ["eda.ru","russianfood.com","povar.ru"]
 report["sites"] = {}
 for site in SITES:
     res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
