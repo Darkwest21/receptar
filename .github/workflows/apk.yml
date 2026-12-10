@@ -85,10 +85,9 @@ jobs:
           cp -r native/res/. android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    </application>#' "$M"
-          sed -i 's#</application>#    <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="ocr"/>\n    </application>#' "$M"
           grep -n "TimerActionReceiver\|mlkit" "$M"
           G=android/app/build.gradle
-          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mlkit:translate:17.0.3"\n    implementation "com.google.android.gms:play-services-mlkit-text-recognition:19.0.1"/' "$G"
+          sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mlkit:translate:17.0.3"\n    implementation "com.google.mlkit:text-recognition:16.0.1"/' "$G"
           sed -i '0,/defaultConfig {/s//defaultConfig {\n        ndk { abiFilters "${{ inputs.abi || 'arm64-v8a' }}" }/' "$G"
           grep -n "mlkit\|abiFilters" "$G"
           ls $D
