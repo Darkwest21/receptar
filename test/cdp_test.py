@@ -72,7 +72,7 @@ tr = js("""(async()=>{const L=Capacitor.Plugins.LocalAI;if(!L)return 'plugin chy
 print("překlad:", tr); report["ml_translate"] = tr
 js("location.hash='set-lang'"); time.sleep(2); shot("cs_jazyk_model_po")
 oc = js("""(async()=>{const L=Capacitor.Plugins.LocalAI;if(!L)return 'plugin chybí';const c=document.createElement('canvas');c.width=900;c.height=420;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,900,420);g.fillStyle='#000';g.font='bold 44px sans-serif';['Bábovka','Suroviny','200 g hladké mouky','3 vejce','Postup','1. Vše smíchej a peč.'].forEach((t,i)=>g.fillText(t,30,60+i*62));
- try{const r=await Promise.race([L.ocr({image:c.toDataURL('image/jpeg',.95)}),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout 150 s')),150000))]);return 'OK: '+r.text.replace(/\n+/g,' | ')}catch(e){return 'CHYBA '+e.message}})()""")
+ try{const r=await Promise.race([L.ocr({image:c.toDataURL('image/jpeg',.95)}),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout 150 s')),150000))]);return 'OK: '+r.text.split(String.fromCharCode(10)).filter(Boolean).join(' | ')}catch(e){return 'CHYBA '+e.message}})()""")
 print("OCR:", oc); report["ocr"] = oc
 if not str(tr).startswith("OK"): report["problems"].append("překlad v telefonu: " + str(tr))
 if not str(oc).startswith("OK"): report["problems"].append("čtení z fotky: " + str(oc))
