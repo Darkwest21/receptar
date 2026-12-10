@@ -76,6 +76,18 @@ oc = js("""(async()=>{const L=Capacitor.Plugins.LocalAI;if(!L)return 'plugin chy
 print("OCR:", oc); report["ocr"] = oc
 if not str(tr).startswith("OK"): report["problems"].append("překlad v telefonu: " + str(tr))
 if not str(oc).startswith("OK"): report["problems"].append("čtení z fotky: " + str(oc))
+# weby: najít recept a načíst ho
+SITES = ["povar.ru","russianfood.com","eda.ru","1000.menu","gotovim-doma.ru","povarenok.ru","edimdoma.ru","say7.info","food.ru","menunedeli.ru","iamcook.ru","koolinar.ru","klopotenko.com","novastrava.com"]
+report["sites"] = {}
+for site in SITES:
+    res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
+ try{const r=await Promise.race([webSearch('борщ',%s),T(60000)]);const L=(r||[]).map(x=>x.url||x.u||x.href||x).filter(u=>typeof u==='string');o.links=L.length;o.first=L.slice(0,3);
+  let ok=0;for(const u of L.slice(0,3)){try{const d=await Promise.race([urlImport(u),T(45000)]);const ni=(d.ing||[]).reduce((a,g)=>a+g[1].length,0),ns=(d.st||[]).reduce((a,g)=>a+g[1].length,0);o.rec=(o.rec||[]).concat([{u,n:d.n,ing:ni,st:ns,foto:!!d.thumb}]);if(ni&&ns){ok=1;break}}catch(e){o.rec=(o.rec||[]).concat([{u,err:String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,120)}])}}o.ok=ok}
+ catch(e){o.err=String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,160)}return JSON.stringify(o)})()""" % json.dumps(site))
+    print("WEB", site, res); report["sites"][site] = res
+    try:
+        if not json.loads(res).get("ok"): report["problems"].append("web " + site + ": nenačteno")
+    except Exception: report["problems"].append("web " + site + ": " + str(res)[:80])
 # časovač + oznámení
 js("location.hash='r-'+R[0].id"); time.sleep(1.5)
 js("(()=>{try{tmStart(90,'Test časovač')}catch(e){__errs.push('tmStart '+e.message)}})()"); time.sleep(2)
