@@ -76,6 +76,22 @@ oc = js("""(async()=>{const L=Capacitor.Plugins.LocalAI;if(!L)return 'plugin chy
 print("OCR:", oc); report["ocr"] = oc
 if not str(tr).startswith("OK"): report["problems"].append("překlad v telefonu: " + str(tr))
 if not str(oc).startswith("OK"): report["problems"].append("čtení z fotky: " + str(oc))
+# hledání na pozadí
+js("location.hash='insp'"); time.sleep(2)
+cz = js("(()=>{const u=document.querySelector('#iu');const v=[...u.options].map(o=>o.value).find(v=>v==='ru')||u.options[1].value;u.value=v;S.idepth=1;document.querySelector('#ig').click();return v})()")
+time.sleep(8); c0 = js("IV&&IV.checked")
+adb("shell","input","keyevent","KEYCODE_HOME"); time.sleep(3)
+adb("shell","cmd","statusbar","expand-notifications"); time.sleep(2)
+open(f"{OUT}/pozadi_oznameni.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+adb("shell","cmd","statusbar","collapse"); time.sleep(40)
+c1 = js("IV&&IV.checked"); pid = adb("shell","pidof","cz.darkwest.receptar").strip()
+adb("shell","am","start","-n","cz.darkwest.receptar/.MainActivity"); time.sleep(4)
+c2 = js("IV&&[IV.checked,IV.good.length,IV.part.length,(document.querySelector('#im')||{}).textContent]")
+shot("pozadi_vysledek")
+bg = f"kuchyně {cz}: před schováním {c0} stránek, po 40 s na pozadí {c1} (pid {pid}), po návratu {c2}"
+print("POZADI", bg); report["background"] = bg
+# košík
+js("S.cart=[{k:'mleko|l',n:'Mléko',q:2,u:'l',d:0},{k:'chleba|',n:'Chleba',q:null,u:'',d:0}];save();location.hash='cart'"); time.sleep(2); shot("cs_kosik_poslat")
 # weby: najít recept a načíst ho
 SITES = ["povar.ru","russianfood.com","eda.ru","1000.menu","gotovim-doma.ru","povarenok.ru","edimdoma.ru","say7.info","food.ru","menunedeli.ru","iamcook.ru","klopotenko.com","novastrava.com"]
 report["sites"] = {}
@@ -88,6 +104,8 @@ for site in SITES:
     try:
         if not json.loads(res).get("ok"): report["problems"].append("web " + site + ": nenačteno")
     except Exception: report["problems"].append("web " + site + ": " + str(res)[:80])
+div = js("""(async()=>{try{const r=await webSearch('рецепт курица','grp:ru');const h={};(r||[]).forEach(x=>{const k=hostOf(x.id);h[k]=(h[k]||0)+1});return JSON.stringify(h)}catch(e){return 'CHYBA '+(e.message||JSON.stringify(e).slice(0,100))}})()""")
+print("MIX ru:", div); report["mix_ru"]=div
 # časovač + oznámení
 js("location.hash='r-'+R[0].id"); time.sleep(1.5)
 js("(()=>{try{tmStart(90,'Test časovač')}catch(e){__errs.push('tmStart '+e.message)}})()"); time.sleep(2)
