@@ -107,6 +107,21 @@ public class TimerNotifPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void keepAlive(PluginCall call) {
+        try {
+            Context c = getContext();
+            Intent i = new Intent(c, KeepAliveService.class);
+            if (call.getBoolean("on", false)) {
+                i.putExtra("text", call.getString("text", "Receptář"));
+                if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
+            } else {
+                c.stopService(i);
+            }
+        } catch (Exception e) { }
+        call.resolve();
+    }
+
+    @PluginMethod
     public void cancel(PluginCall call) {
         try {
             NotificationManager nm = (NotificationManager) getContext().getSystemService(Context.NOTIFICATION_SERVICE);

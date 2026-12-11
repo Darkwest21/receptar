@@ -85,6 +85,8 @@ jobs:
           cp -r native/res/. android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    </application>#' "$M"
+          sed -i 's#</application>#    <service android:name=".KeepAliveService" android:exported="false" android:foregroundServiceType="dataSync"/>\n    </application>#' "$M"
+          sed -i 's#<application#<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>\n    <application#' "$M"
           grep -n "TimerActionReceiver\|mlkit" "$M"
           G=android/app/build.gradle
           sed -i '0,/^dependencies {/s//dependencies {\n    implementation "com.google.mlkit:translate:17.0.3"\n    implementation "com.google.mlkit:text-recognition:16.0.1"/' "$G"
