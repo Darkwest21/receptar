@@ -93,11 +93,11 @@ print("POZADI", bg); report["background"] = bg
 # košík
 js("S.cart=[{k:'mleko|l',n:'Mléko',q:2,u:'l',d:0},{k:'chleba|',n:'Chleba',q:null,u:'',d:0}];save();location.hash='cart'"); time.sleep(2); shot("cs_kosik_poslat")
 # weby: najít recept a načíst ho
-SITES = ["povar.ru","russianfood.com","eda.ru","1000.menu","gotovim-doma.ru","povarenok.ru","edimdoma.ru","say7.info","food.ru","menunedeli.ru","iamcook.ru","klopotenko.com","novastrava.com"]
+SITES = ["giallozafferano.it","cucchiaio.it","misya.info","fattoincasadabenedetta.it","lacucinaitaliana.it","cookist.it","ricettedellanonna.net"]
 report["sites"] = {}
 for site in SITES:
     res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
- try{const r=await Promise.race([webSearch('борщ',%s),T(60000)]);const L=(r||[]).map(x=>x.id||x.url||x.u||x.href||x).filter(u=>typeof u==='string');o.links=L.length;o.first=L.slice(0,3);
+ try{const r=await Promise.race([webSearch('carbonara',%s),T(60000)]);const L=(r||[]).map(x=>x.id||x.url||x.u||x.href||x).filter(u=>typeof u==='string');o.links=L.length;o.first=L.slice(0,3);
   let ok=0;for(const u of L.slice(0,3)){try{const d=await Promise.race([urlImport(u),T(45000)]);const ni=(d.ing||[]).reduce((a,g)=>a+g[1].length,0),ns=(d.st||[]).reduce((a,g)=>a+g[1].length,0);o.rec=(o.rec||[]).concat([{u,n:d.n,ing:ni,st:ns,foto:!!d.thumb}]);if(ni&&ns){ok=1;break}}catch(e){o.rec=(o.rec||[]).concat([{u,err:String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,120)}])}}o.ok=ok}
  catch(e){o.err=String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,160)}return JSON.stringify(o)})()""" % json.dumps(site))
     print("WEB", site, res); report["sites"][site] = res
@@ -106,6 +106,9 @@ for site in SITES:
     except Exception: report["problems"].append("web " + site + ": " + str(res)[:80])
 div = js("""(async()=>{try{const r=await webSearch('рецепт курица','grp:ru');const h={};(r||[]).forEach(x=>{const k=hostOf(x.id);h[k]=(h[k]||0)+1});return JSON.stringify(h)}catch(e){return 'CHYBA '+(e.message||JSON.stringify(e).slice(0,100))}})()""")
 print("MIX ru:", div); report["mix_ru"]=div
+itr = js("""(async()=>{try{const r=await webSearch('ricetta carbonara','grp:it');const u=(r||[]).map(x=>x.id)[0];const d=await urlImport(u);STOP=false;const t=await Promise.race([trForeign(d,()=>{}),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),200000))]);
+ return JSON.stringify({u,orig:d.ing[0][1].slice(0,12),cs:t.ing[0][1].slice(0,12),st:t.st[0][1].slice(0,3),stO:d.st[0][1].slice(0,3)})}catch(e){return 'CHYBA '+(e.message||JSON.stringify(e).slice(0,200))}})()""")
+print("ITTR", itr); report["it_translate"]=itr
 # časovač + oznámení
 js("location.hash='r-'+R[0].id"); time.sleep(1.5)
 js("(()=>{try{tmStart(90,'Test časovač')}catch(e){__errs.push('tmStart '+e.message)}})()"); time.sleep(2)
