@@ -1,0 +1,261 @@
+{
+ "steps": [
+  {
+   "lang": "cs",
+   "screen": "home",
+   "w": 412,
+   "iw": 412,
+   "txt": "Receptář!",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "kat",
+   "w": 412,
+   "iw": 412,
+   "txt": "polévky",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "recept",
+   "w": 412,
+   "iw": 412,
+   "txt": " ",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "vareni",
+   "w": 412,
+   "iw": 412,
+   "txt": "Krtkův dort s mascarpone",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "kosik",
+   "w": 412,
+   "iw": 412,
+   "txt": "Nákupní košík",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "nastaveni",
+   "w": 412,
+   "iw": 412,
+   "txt": "Nastavení",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "zvuky",
+   "w": 412,
+   "iw": 412,
+   "txt": "Zvuky",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "alergeny",
+   "w": 412,
+   "iw": 412,
+   "txt": "Alergeny",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "pridat",
+   "w": 412,
+   "iw": 412,
+   "txt": "Nový recept",
+   "errs": []
+  },
+  {
+   "lang": "cs",
+   "screen": "menu",
+   "w": 412,
+   "iw": 412,
+   "txt": "Moje kuchyně",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "home",
+   "w": 412,
+   "iw": 412,
+   "txt": "Receptář!",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "kat",
+   "w": 412,
+   "iw": 412,
+   "txt": "Супы",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "recept",
+   "w": 412,
+   "iw": 412,
+   "txt": " ",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "vareni",
+   "w": 412,
+   "iw": 412,
+   "txt": "Krtkův dort s mascarpone",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "kosik",
+   "w": 412,
+   "iw": 412,
+   "txt": "Корзина",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "nastaveni",
+   "w": 412,
+   "iw": 412,
+   "txt": "Настройки",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "zvuky",
+   "w": 412,
+   "iw": 412,
+   "txt": "Звуки",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "alergeny",
+   "w": 412,
+   "iw": 412,
+   "txt": "Аллергены",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "pridat",
+   "w": 412,
+   "iw": 412,
+   "txt": "Новый рецепт",
+   "errs": []
+  },
+  {
+   "lang": "ru",
+   "screen": "menu",
+   "w": 412,
+   "iw": 412,
+   "txt": "Моя кухня",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "home",
+   "w": 412,
+   "iw": 412,
+   "txt": "Receptář!",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "kat",
+   "w": 412,
+   "iw": 412,
+   "txt": "Soups",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "recept",
+   "w": 412,
+   "iw": 412,
+   "txt": " ",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "vareni",
+   "w": 412,
+   "iw": 412,
+   "txt": "Krtkův dort s mascarpone",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "kosik",
+   "w": 412,
+   "iw": 412,
+   "txt": "Shopping basket",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "nastaveni",
+   "w": 412,
+   "iw": 412,
+   "txt": "Settings",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "zvuky",
+   "w": 412,
+   "iw": 412,
+   "txt": "Sounds",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "alergeny",
+   "w": 412,
+   "iw": 412,
+   "txt": "Allergens",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "pridat",
+   "w": 412,
+   "iw": 412,
+   "txt": "New recipe",
+   "errs": []
+  },
+  {
+   "lang": "en",
+   "screen": "menu",
+   "w": 412,
+   "iw": 412,
+   "txt": "My kitchen",
+   "errs": []
+  }
+ ],
+ "problems": [
+  "web fattoincasadabenedetta.it: nenačteno"
+ ],
+ "ml_translate": "OK 16 s: Мука, сахар и яйцо.",
+ "ocr": "OK: Bábovka | Suroviny | 200 g hladké mouky | 3 vejce | Postup | 1. Vše smíchej a peč.",
+ "background": "kuchyně ru: před schováním 0 stránek, po 40 s na pozadí 13 (pid 2563), po návratu [13, 12, 0, 'Downloaded 6.7 MB']",
+ "sites": {
+  "giallozafferano.it": "{\"links\":7,\"first\":[\"https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html\",\"https://blog.giallozafferano.it/studentiaifornelli/spaghetti-alla-carbonara/\",\"https://ricette.giallozafferano.it/Carbonara-alla-romana-cremosa.html\"],\"rec\":[{\"u\":\"https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html\",\"n\":\"Spaghetti alla Carbonara\",\"ing\":5,\"st\":6,\"foto\":true}],\"ok\":1}",
+  "cucchiaio.it": "{\"links\":7,\"first\":[\"https://www.cucchiaio.it/ricetta/ricetta-spaghetti-carbonara/\",\"https://www.cucchiaio.it/ricetta/carbonara-di-mare/\",\"https://www.cucchiaio.it/ricetta/ricetta-sua-prima-pasta-carbonara/\"],\"rec\":[{\"u\":\"https://www.cucchiaio.it/ricetta/ricetta-spaghetti-carbonara/\",\"n\":\"Spaghetti alla carbonara\",\"ing\":6,\"st\":4,\"foto\":true}],\"ok\":1}",
+  "misya.info": "{\"links\":7,\"first\":[\"https://www.misya.info/ricetta/spaghetti-alla-carbonara.htm\",\"https://www.misya.info/ricetta/carbonara-di-tonno.htm\",\"https://www.misya.info/ricetta/carbonara-con-i-funghi.htm\"],\"rec\":[{\"u\":\"https://www.misya.info/ricetta/spaghetti-alla-carbonara.htm\",\"n\":\"Spaghetti alla carbonara\",\"ing\":6,\"st\":4,\"foto\":true}],\"ok\":1}",
+  "fattoincasadabenedetta.it": "{\"links\":7,\"first\":[\"https://www.fattoincasadabenedetta.it/ricetta/spaghetti-alla-carbonara/\",\"https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-mare/\",\"https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-zucca/\"],\"rec\":[{\"u\":\"https://www.fattoincasadabenedetta.it/ricetta/spaghetti-alla-carbonara/\",\"err\":\"native HTTP 403 / fetch: Failed to fetch\"},{\"u\":\"https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-mare/\",\"err\":\"native HTTP 403 / fetch: Failed to fetch\"},{\"u\":\"https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-zucca/\",\"err\":\"native HTTP 403 / fetch: Failed to fetch\"}],\"ok\":0}",
+  "lacucinaitaliana.it": "{\"links\":7,\"first\":[\"https://www.lacucinaitaliana.it/ricetta/primi/spaghetti-alla-carbonara-2/\",\"https://www.lacucinaitaliana.it/news/cucina/carbonara-original-italian-recipe/\",\"https://www.lacucinaitaliana.it/storie/piatti-tipici/la-ricetta-della-carbonara-romana-originale/\"],\"rec\":[{\"u\":\"https://www.lacucinaitaliana.it/ricetta/primi/spaghetti-alla-carbonara-2/\",\"n\":\"Spaghetti alla carbonara, la ricetta tradizionale (foto)\",\"ing\":8,\"st\":6,\"foto\":true}],\"ok\":1}",
+  "cookist.it": "{\"links\":7,\"first\":[\"https://www.cookist.it/la-ricetta-carbonara/\",\"https://www.cookist.it/carbonara-di-mare-la-ricetta/\",\"https://www.cookist.it/la-ricetta-della-carbonara-scientifica-di-dario-bressanini/\"],\"rec\":[{\"u\":\"https://www.cookist.it/la-ricetta-carbonara/\",\"n\":\"Spaghetti alla carbonara\",\"ing\":7,\"st\":10,\"foto\":true}],\"ok\":1}",
+  "ricettedellanonna.net": "{\"links\":7,\"first\":[\"https://www.ricettedellanonna.net/spaghetti-alla-carbonara/\",\"https://www.ricettedellanonna.net/carbonara-di-zucchine/\",\"https://www.ricettedellanonna.net/tagliatelle-ai-funghi-misti/\"],\"rec\":[{\"u\":\"https://www.ricettedellanonna.net/spaghetti-alla-carbonara/\",\"n\":\"Spaghetti alla carbonara\",\"ing\":6,\"st\":5,\"foto\":true}],\"ok\":1}"
+ },
+ "mix_ru": "{\"povar.ru\":1,\"russianfood.com\":1,\"povarenok.ru\":1,\"1000.menu\":1,\"food.ru\":1,\"edimdoma.ru\":1}",
+ "it_translate": "{\"u\":\"https://www.cucchiaio.it/ricetta/ricetta-spaghetti-carbonara/\",\"orig\":[[320,\"g\",\"spaghetti\"],[300,\"g\",\"guanciale stagionato\"],[5,\"\",\"tuorli\"],[50,\"g\",\"pecorino romano DOP a Buccia Nera grattugiato\"],[null,\"\",\"sale\"],[null,\"\",\"pepe\"]],\"cs\":[[320,\"g\",\"Špagety\"],[300,\"g\",\"Guanciale (vepřové líčko), zralý\"],[5,\"\",\"Žloutky\"],[50,\"g\",\"Pecorino (sýr), strouhaný\"],[null,\"\",\"Sůl\"],[null,\"\",\"Pepř\"]],\"st\":[\"Zde je návod, jak připravit špagety carbonara: nejprve očistěte kousek slaniny a odstraňte kůru. Kousek slaniny nakrájejte na kostičky a opečte je na velké pánvi. Není potřeba žádný olej, protože slanina během vaření pustí tuk. Jakmile slanina zhnědne, vypněte oheň a uschovejte přebytečný tuk.\",\"Nyní se zaměřte na vejce, ze kterých použijete pouze žloutky: ušlehejte je v kovové misce s tukem ze slaniny přefiltrovaným přes síto. Na pánvi přiveďte k varu trochu vody. Umístěte mísu na okraj pánve a ve vaně zpracujte žloutky metličkou. Přidejte pecorino a pokračujte v míchání. Sundejte z plotny: pokud zjistíte, že je získaná omáčka příliš hustá, přidejte několik lžic horké vody, abyste získali lesklou a krémovou směs.\",\"Špagety uvaříme al dente v nepříliš slané vodě (omáčka je již velmi chutná) a přidáme je ke slanině. Pár minut na ohni osolte a vše přendejte do velké mísy. V tuto chvíli přidejte žloutkový krém, černý pepř a dobře promíchejte.\"],\"stO\":[\"Ecco come preparare gli spaghetti alla carbonara: per prima cosa pulite il pezzo di guanciale, eliminando la cotenna. Tagliate a cubetti il pezzo di guanciale e metteteli a rosolare in un'ampia padella. Non serve olio, in quanto il guanciale rilascerà il suo grasso durante la cottura. Una volta che il guanciale ha preso colore spegnete il fuoco e conservate il grasso in eccesso.\",\"Dedicatevi ora alle uova, di cui userete solo i tuorli: sbatteteli in una boule di metallo con il grasso del guanciale filtrato con un colino. Portate a bollore dell'acqua in una pentola. Appoggiate la ciotola sul bordo della pentola e lavorate i tuorli con una frusta a bagnomaria. Aggiungete il pecorino e continuate a mescolare. Togliete dal fuoco: se vi accorgete che la salsa ottenuta è troppo densa unite qualche cucchiaio di acqua calda, al fine di ottenere un composto lucido e cremoso.\",\"Lessate gli spaghetti al dente in acqua non troppo salata (il condimento è già molto sapido) e uniteli al guanciale. Fate insaporite per un paio di minuti sul fuoco e trasferite il tutto in una zuppiera capiente. A questo punto aggiungete la crema di tuorli, il pepe nero e amalgamate bene.\"]}"
+}
