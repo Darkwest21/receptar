@@ -1,6 +1,10 @@
 name: Test v emulátoru
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'full / theme'
+        default: 'full'
 permissions:
   contents: write
   actions: read
@@ -43,7 +47,7 @@ jobs:
             mkdir -p shots
             adb exec-out screencap -p > shots/start.png
             adb shell pidof cz.darkwest.receptar || echo "appka neběží"
-            python3 -u test/cdp_test.py > shots/test.log 2>&1; echo $? > shots/rc; cat shots/test.log
+            MODE="${{ inputs.mode }}" python3 -u test/cdp_test.py > shots/test.log 2>&1; echo $? > shots/rc; cat shots/test.log
             adb exec-out screencap -p > shots/end.png
             adb logcat -d > shots/logcat-full.txt
             grep -iE "chromium|Capacitor|AndroidRuntime|FATAL|receptar|crash|lowmemory|am_proc_died|am_kill" shots/logcat-full.txt | tail -400 > shots/logcat.txt || true

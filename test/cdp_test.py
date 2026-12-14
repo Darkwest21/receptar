@@ -52,6 +52,21 @@ def shot(name):
 HOOK = """(()=>{if(window.__T)return;window.__T=1;window.__errs=[];addEventListener('error',e=>__errs.push('ERR '+e.message+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>__errs.push('REJ '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{__errs.push('CON '+a.join(' '));ce(...a)}})()"""
 print("připojeno"); cdp("Runtime.enable"); print("runtime ok"); cdp("Page.enable"); print("page ok")
 report = {"steps": [], "problems": []}
+if os.environ.get("MODE")=="theme":
+    adb("shell","cmd","uimode","night","yes"); time.sleep(2)
+    js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.theme='sesit';s.ctile=true;s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()")
+    js("location.hash=''"); reload(); js(HOOK)
+    rid = js("(R.find(r=>r.ing&&r.ing.length>1)||R[0]).id")
+    js("S.cart=[{k:'a',n:'Mléko',q:2,u:'l',d:0,g:'food',nt:'plnotučné'},{k:'b',n:'Pleny',q:null,u:'',d:1,g:'mim'}];save()")
+    for name, h in [("home",""),("kat","k-polevky"),("recept","r-"+rid),("vareni","c-"+rid),("kosik","cart"),("nastaveni","set"),("vzhled","set-look"),("pridat","add"),("menu","menu")]:
+        js(f"location.hash='{h}'"); time.sleep(1.5); shot(f"sesit_{name}")
+        if name=="recept":
+            js("scrollTo(0,700)"); time.sleep(.8); shot("sesit_recept2")
+        st = js("({bg:getComputedStyle(document.body).backgroundColor,ink:getComputedStyle(document.querySelector('h1')||document.body).color,errs:(window.__errs||[]).splice(0)})") or {}
+        report["steps"].append({"screen":name,**st})
+        for e in st.get("errs") or []: report["problems"].append(f"sesit/{name}: {e}")
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("THEME DONE", json.dumps(report, ensure_ascii=False)); sys.exit(0)
 for lang in ["cs", "ru", "en"]:
     js(f"(()=>{{const s=JSON.parse(localStorage.getItem('receptar')||'{{}}');s.lang='{lang}';localStorage.setItem('receptar',JSON.stringify(s))}})()")
     js("location.hash=''"); reload(); js(HOOK)
