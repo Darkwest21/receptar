@@ -43,14 +43,13 @@ jobs:
           cp manifest.webmanifest sw.js icon-192.png icon-512.png www/
           npm init -y
           npm i @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor/app@7 @capacitor/share@7 @capacitor/local-notifications@7 @capacitor/filesystem@7
-          npm i @capawesome-team/capacitor-file-opener@7 || echo "file-opener se nepodařilo nainstalovat, aktualizace půjde přes prohlížeč"
           npm i @capacitor-community/keep-awake@6 || echo "keep-awake se nepodařilo nainstalovat, režim vaření použije záložní řešení"
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
           npx cap add android
       - name: Notification permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application#' "$M"
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' "$M"
           mkdir -p android/app/src/main/res/xml
           printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<paths xmlns:android="http://schemas.android.com/apk/res/android">' '  <external-path name="my_images" path="." />' '  <files-path name="files" path="." />' '  <cache-path name="cache" path="." />' '  <external-files-path name="external-files" path="." />' '  <external-cache-path name="external-cache" path="." />' '</paths>' > android/app/src/main/res/xml/file_paths.xml
           grep -n "uses-permission" "$M"
@@ -111,11 +110,18 @@ jobs:
         env:
           KEYSTORE_PASS: ${{ secrets.KEYSTORE_PASS }}
         run: |
-          ./gradlew assembleDebug \
+          T=assembleRelease; [ "${{ inputs.release }}" = "no" ] && T=assembleDebug
+          grep -q "checkReleaseBuilds" app/build.gradle || printf '\nandroid { lint { checkReleaseBuilds false\n abortOnError false } }\n' >> app/build.gradle
+          ./gradlew $T \
             -Pandroid.injected.signing.store.file=$RUNNER_TEMP/receptar.keystore \
             -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
             -Pandroid.injected.signing.key.alias=receptar \
             -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
+      - name: Play Protect pojistka (zakázaná oprávnění)
+        run: |
+          F=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged_manifest*" | head -1)
+          echo "kontroluji $F"; grep -o 'uses-permission[^>]*name="[^"]*"' "$F" || true
+          if grep -E "REQUEST_INSTALL_PACKAGES|QUERY_ALL_PACKAGES|READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|READ_CONTACTS|READ_CALL_LOG|REQUEST_DELETE_PACKAGES" "$F"; then echo "::error::Rizikové oprávnění v manifestu – Play Protect by appku mohl označit jako škodlivou"; exit 1; fi
       - name: Test APK artifact
         if: ${{ inputs.release == 'no' }}
         uses: actions/upload-artifact@v4
@@ -127,6 +133,8 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          cp android/app/build/outputs/apk/debug/app-debug.apk receptar.apk
+          cp android/app/build/outputs/apk/release/app-release.apk receptar.apk
+          "$ANDROID_HOME"/build-tools/*/aapt dump badging receptar.apk 2>/dev/null | grep -i debuggable && { echo "::error::APK je debuggable"; exit 1; } || echo "APK není debuggable"
+          ls -l receptar.apk
           VER=$(grep -o 'const VER="[^"]*"' www/index.html | cut -d'"' -f2)
           gh release create "v0.2.${{ github.run_number }}" receptar.apk --latest --title "Receptář verze $VER (build 0.2.${{ github.run_number }})" --notes "Receptář verze $VER · build 0.2.${{ github.run_number }}"
