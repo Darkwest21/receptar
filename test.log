@@ -1,0 +1,30 @@
+připojeno
+runtime ok
+page ok
+spojení spadlo, znovu: Connection to remote host was lost.
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+žádný webview socket, pid: 
+spouštím appku znovu
+překlad: OK 8 s: Мука, сахар и яйцо.
+OCR: OK: Bábovka | Suroviny | 200 g hladké mouky | 3 vejce | Postup | 1. Vše smíchej a peč.
+POZADI kuchyně ru: před schováním 0 stránek, po 40 s na pozadí 21 (pid 5824), po návratu [21, 8, 0, 'Downloaded 7.2 MB']
+WEB giallozafferano.it {"links":7,"first":["https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html","https://ricette.giallozafferano.it/Carbonara-alla-romana-cremosa.html","https://www.giallozafferano.it/ricerca-ricette/la+carbonara/"],"rec":[{"u":"https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html","n":"Spaghetti alla Carbonara","ing":5,"st":6,"foto":true}],"ok":1}
+WEB cucchiaio.it {"links":7,"first":["https://www.cucchiaio.it/ricetta/ricetta-spaghetti-carbonara/","https://www.cucchiaio.it/ricetta/ricetta-sua-prima-pasta-carbonara/","https://www.cucchiaio.it/ricetta/carbonara-di-mare/"],"rec":[{"u":"https://www.cucchiaio.it/ricetta/ricetta-spaghetti-carbonara/","n":"Spaghetti alla carbonara","ing":6,"st":4,"foto":true}],"ok":1}
+WEB misya.info {"links":7,"first":["https://www.misya.info/ricetta/spaghetti-alla-carbonara.htm","https://www.misya.info/ricetta/carbonara-con-i-funghi.htm","https://www.misya.info/ricetta/carbonara-di-carciofi.htm"],"rec":[{"u":"https://www.misya.info/ricetta/spaghetti-alla-carbonara.htm","n":"Spaghetti alla carbonara","ing":6,"st":4,"foto":true}],"ok":1}
+WEB fattoincasadabenedetta.it {"links":7,"first":["https://www.fattoincasadabenedetta.it/ricetta/spaghetti-alla-carbonara/","https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-mare/","https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-zucca/"],"rec":[{"u":"https://www.fattoincasadabenedetta.it/ricetta/spaghetti-alla-carbonara/","err":"native HTTP 403 / fetch: Failed to fetch"},{"u":"https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-mare/","err":"native HTTP 403 / fetch: Failed to fetch"},{"u":"https://www.fattoincasadabenedetta.it/ricetta/carbonara-di-zucca/","err":"native HTTP 403 / fetch: Failed to fetch"}],"ok":0}
+WEB lacucinaitaliana.it {"links":7,"first":["https://www.lacucinaitaliana.it/ricetta/primi/spaghetti-alla-carbonara-2/","https://www.lacucinaitaliana.it/news/cucina/carbonara-original-italian-recipe/","https://www.lacucinaitaliana.it/storie/piatti-tipici/la-ricetta-della-carbonara-romana-originale/"],"rec":[{"u":"https://www.lacucinaitaliana.it/ricetta/primi/spaghetti-alla-carbonara-2/","n":"Spaghetti alla carbonara, la ricetta tradizionale (foto)","ing":8,"st":6,"foto":true}],"ok":1}
+WEB cookist.it {"links":7,"first":["https://www.cookist.it/la-ricetta-carbonara/","https://www.cookist.it/carbonara-di-mare-la-ricetta/","https://www.cookist.it/la-carbonara-raccontata-da-uno-dei-migliori-chef-di-roma-ricetta-e-segreti-di-nabil-hadj-hassen/"],"rec":[{"u":"https://www.cookist.it/la-ricetta-carbonara/","n":"Spaghetti alla carbonara","ing":7,"st":10,"foto":true}],"ok":1}
+WEB ricettedellanonna.net {"links":7,"first":["https://www.ricettedellanonna.net/spaghetti-alla-carbonara/","https://www.ricettedellanonna.net/carbonara-di-zucchine/","https://www.ricettedellanonna.net/tagliatelle-ai-funghi-misti/"],"rec":[{"u":"https://www.ricettedellanonna.net/spaghetti-alla-carbonara/","n":"Spaghetti alla carbonara","ing":6,"st":5,"foto":true}],"ok":1}
+MIX ru: {"povarenok.ru":2,"1000.menu":1,"povar.ru":2,"russianfood.com":2}
+ITTR CHYBA {"noparse":1,"links":[{"src":"url","id":"https://www.giallozafferano.it/ricette-cat/facili-e-veloci/","name":"Ricette veloci","sub":"giallozafferano.it","thumb":""},{"src":"url","id":"https://www.gial
+## Test v emulátoru
+
+### ⚠️ Problémy
+- web fattoincasadabenedetta.it: nenačteno
+
