@@ -83,7 +83,7 @@ jobs:
           cp native/*.java $D/
           cp -r native/res/. android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    </application>#' "$M"
+          sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    <receiver android:name=".UpdatedReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n    </application>#' "$M"
           sed -i 's#</application>#    <service android:name=".KeepAliveService" android:exported="false" android:foregroundServiceType="dataSync"/>\n    </application>#' "$M"
           sed -i 's#<application#<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>\n    <application#' "$M"
           grep -n "TimerActionReceiver\|mlkit" "$M"
@@ -112,11 +112,14 @@ jobs:
         run: |
           T=assembleRelease; [ "${{ inputs.release }}" = "no" ] && T=assembleDebug
           grep -q "checkReleaseBuilds" app/build.gradle || printf '\nandroid { lint { checkReleaseBuilds false\n abortOnError false } }\n' >> app/build.gradle
-          ./gradlew $T \
-            -Pandroid.injected.signing.store.file=$RUNNER_TEMP/receptar.keystore \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
-            -Pandroid.injected.signing.key.alias=receptar \
-            -Pandroid.injected.signing.key.password="$KEYSTORE_PASS"
+          for n in 1 2 3; do
+            ./gradlew $T \
+              -Pandroid.injected.signing.store.file=$RUNNER_TEMP/receptar.keystore \
+              -Pandroid.injected.signing.store.password="$KEYSTORE_PASS" \
+              -Pandroid.injected.signing.key.alias=receptar \
+              -Pandroid.injected.signing.key.password="$KEYSTORE_PASS" && break
+            [ $n = 3 ] && exit 1; echo "Pokus $n selhal (např. Maven 429), čekám a zkouším znovu"; sleep $((n*45))
+          done
       - name: Play Protect pojistka (zakázaná oprávnění)
         run: |
           F=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged_manifest*" | head -1)
