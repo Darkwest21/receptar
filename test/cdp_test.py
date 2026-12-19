@@ -62,6 +62,7 @@ def ui_tap(rx, tries=40):
                 adb("shell","input","tap",str(cx),str(cy)); return m.group(1)
         time.sleep(1.5)
     return None
+def ashot(name): open(f"{OUT}/{name}.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
 def vcode():
     import re as _re
     m=_re.search(r"versionCode=(\d+)", adb("shell","dumpsys","package","cz.darkwest.receptar")); return int(m.group(1)) if m else None
@@ -76,7 +77,7 @@ if os.environ.get("MODE")=="upd":
     adb("shell","appops","set","cz.darkwest.receptar","REQUEST_INSTALL_PACKAGES","deny"); time.sleep(1)
     js("location.hash='set'"); time.sleep(1.5)
     js(f"""S.upd={{t:Date.now(),n:999999,tag:'e2e',ver:'E2E',sz:35000000,url:{json.dumps(URL)}}};save();updSheet()"""); time.sleep(1); shot("upd_1_sheet")
-    js("document.querySelector('#upgo').click()"); time.sleep(4); shot("upd_2_settings")
+    js("setTimeout(()=>document.querySelector('#upgo').click(),50)"); time.sleep(5); ashot("upd_2_settings")
     R["perm_msg"]=adb("shell","dumpsys","activity","activities").count("MANAGE_UNKNOWN_APP_SOURCES")>0 or "Install unknown" in adb("exec-out","uiautomator","dump","/dev/tty")
     adb("shell","input","keyevent","4"); time.sleep(3)
     # 2) s povolením -> stáhnout a nainstalovat
@@ -92,7 +93,7 @@ if os.environ.get("MODE")=="upd":
         try: m=js("(document.querySelector('#upmsg')||{}).textContent||''")
         except Exception: m="?"
         prog.append(m)
-        if i==3: shot("upd_3_download")
+        if i==3: ashot("upd_3_download")
         if "Potvrď" in str(m) or "nepovedlo" in str(m): break
         if "packageinstaller" in adb("shell","dumpsys","window","displays").lower(): break
     R["progress"]=list(dict.fromkeys(prog))[:12]
@@ -120,7 +121,7 @@ if os.environ.get("MODE")=="upd":
     R["after"]=js("JSON.stringify({ver:VER,cart:(S.cart||[]).map(x=>x.n+'|'+(x.nt||'')),mine:(S.mine||[]).some(r=>r.id==='e2e'),hash:location.hash})")
     R["files_cache"]=adb("shell","run-as","cz.darkwest.receptar","ls","cache")
     R["downloads"]=adb("shell","ls","/sdcard/Download")
-    shot("upd_7_app")
+    ashot("upd_7_app")
     if not (R["vc_after"] and R["vc_before"] and R["vc_after"]>R["vc_before"]): P.append("aktualizace se nenainstalovala")
     if "E2E" not in str(R.get("after")): P.append("data po aktualizaci chybí")
     if not R["notif"]: P.append("oznámení po aktualizaci nepřišlo")
