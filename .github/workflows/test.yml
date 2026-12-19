@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full / theme'
+        description: 'full / theme / tr / upd'
         default: 'full'
 permissions:
   contents: write
@@ -15,8 +15,18 @@ jobs:
       abi: x86_64
       release: "no"
     secrets: inherit
+  build2:
+    if: ${{ inputs.mode == 'upd' }}
+    uses: ./.github/workflows/apk.yml
+    with:
+      abi: x86_64
+      release: "no"
+      vbump: "1"
+      art: apk-test2
+    secrets: inherit
   test:
-    needs: build
+    needs: [build, build2]
+    if: ${{ always() && needs.build.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -29,6 +39,19 @@ jobs:
         with:
           name: apk-test
       - run: mv app-debug.apk receptar.apk
+      - uses: actions/download-artifact@v4
+        if: ${{ inputs.mode == 'upd' }}
+        with:
+          name: apk-test2
+          path: upd
+      - name: Nová verze jako testovací předběžné vydání (appka ho jako aktualizaci nevidí)
+        if: ${{ inputs.mode == 'upd' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp upd/app-debug.apk receptar-e2e.apk
+          gh release delete e2e -y --cleanup-tag -R ${{ github.repository }} || true
+          gh release create e2e receptar-e2e.apk --prerelease --latest=false --title "E2E test (neinstalovat)" --notes "Jen pro automatický test aktualizace" -R ${{ github.repository }}
       - run: pip install websocket-client
       - name: Emulátor + test
         uses: reactivecircus/android-emulator-runner@v2

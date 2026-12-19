@@ -52,6 +52,81 @@ def shot(name):
 HOOK = """(()=>{if(window.__T)return;window.__T=1;window.__errs=[];addEventListener('error',e=>__errs.push('ERR '+e.message+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>__errs.push('REJ '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{__errs.push('CON '+a.join(' '));ce(...a)}})()"""
 print("připojeno"); cdp("Runtime.enable"); print("runtime ok"); cdp("Page.enable"); print("page ok")
 report = {"steps": [], "problems": []}
+def ui_tap(rx, tries=40):
+    import re as _re
+    for _ in range(tries):
+        x = adb("exec-out", "uiautomator", "dump", "/dev/tty")
+        for m in _re.finditer(r'<node[^>]*?text="([^"]*)"[^>]*?bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
+            if _re.search(rx, m.group(1), _re.I):
+                cx=(int(m.group(2))+int(m.group(4)))//2; cy=(int(m.group(3))+int(m.group(5)))//2
+                adb("shell","input","tap",str(cx),str(cy)); return m.group(1)
+        time.sleep(1.5)
+    return None
+def vcode():
+    import re as _re
+    m=_re.search(r"versionCode=(\d+)", adb("shell","dumpsys","package","cz.darkwest.receptar")); return int(m.group(1)) if m else None
+if os.environ.get("MODE")=="upd":
+    R={}; P=report["problems"]
+    URL="https://github.com/Darkwest21/receptar/releases/download/e2e/receptar-e2e.apk"
+    R["vc_before"]=vcode(); R["ver_before"]=js("VER")
+    js("""(()=>{S.cart=[{k:'mleko',n:'Mléko',q:2,u:'l',d:0,g:'food',nt:'E2E'}];S.mine=(S.mine||[]);if(!S.mine.some(r=>r.id==='e2e'))S.mine.push({id:'e2e',n:'E2E test recept',k:['ostatni'],t:[],por:2,hue:10,ing:[['Suroviny',[[1,'ks','test']]]],st:[['Postup',['krok']]]});save();R.push&&0})()""")
+    reload(); js(HOOK)
+    R["seed"]=js("JSON.stringify({cart:S.cart.length,mine:S.mine.length})")
+    # 1) bez povolení -> appka má poslat do nastavení
+    adb("shell","appops","set","cz.darkwest.receptar","REQUEST_INSTALL_PACKAGES","deny"); time.sleep(1)
+    js("location.hash='set'"); time.sleep(1.5)
+    js(f"""S.upd={{t:Date.now(),n:999999,tag:'e2e',ver:'E2E',sz:35000000,url:{json.dumps(URL)}}};save();updSheet()"""); time.sleep(1); shot("upd_1_sheet")
+    js("document.querySelector('#upgo').click()"); time.sleep(4); shot("upd_2_settings")
+    R["perm_msg"]=adb("shell","dumpsys","activity","activities").count("MANAGE_UNKNOWN_APP_SOURCES")>0 or "Install unknown" in adb("exec-out","uiautomator","dump","/dev/tty")
+    adb("shell","input","keyevent","4"); time.sleep(3)
+    # 2) s povolením -> stáhnout a nainstalovat
+    adb("shell","appops","set","cz.darkwest.receptar","REQUEST_INSTALL_PACKAGES","allow"); time.sleep(1)
+    adb("shell","am","start","-n","cz.darkwest.receptar/.MainActivity"); time.sleep(3)
+    try: WS[0].close()
+    except Exception: pass
+    WS[0]=connect(); cdp("Runtime.enable"); js(HOOK)
+    js(f"""S.upd={{t:Date.now(),n:999999,tag:'e2e',ver:'E2E',sz:35000000,url:{json.dumps(URL)}}};save();location.hash='set';setTimeout(()=>{{updSheet();setTimeout(()=>document.querySelector('#upgo').click(),500)}},800)""")
+    prog=[]
+    for i in range(40):
+        time.sleep(2)
+        try: m=js("(document.querySelector('#upmsg')||{}).textContent||''")
+        except Exception: m="?"
+        prog.append(m)
+        if i==3: shot("upd_3_download")
+        if "Potvrď" in str(m) or "nepovedlo" in str(m): break
+        if "packageinstaller" in adb("shell","dumpsys","window","displays").lower(): break
+    R["progress"]=list(dict.fromkeys(prog))[:12]
+    time.sleep(3); adb("exec-out","screencap","-p")
+    open(f"{OUT}/upd_4_confirm.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    R["tapped"]=ui_tap(r"^(update|install|aktualizovat|instalovat|nainstalovat)$")
+    for i in range(40):
+        time.sleep(2)
+        v=vcode()
+        if v and R["vc_before"] and v>R["vc_before"]: break
+    R["vc_after"]=vcode()
+    time.sleep(3)
+    open(f"{OUT}/upd_5_after.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    nt=adb("shell","dumpsys","notification","--noredact")
+    R["notif"]=("7707" in nt) or ("aktualiz" in nt.lower()) or ("updated" in nt.lower())
+    adb("shell","cmd","statusbar","expand-notifications"); time.sleep(2)
+    open(f"{OUT}/upd_6_notif.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    adb("shell","cmd","statusbar","collapse")
+    R["notif_open"]=ui_tap(r"aktualiz|updated|обновл",3)
+    time.sleep(2)
+    adb("shell","am","start","-n","cz.darkwest.receptar/.MainActivity"); time.sleep(6)
+    try: WS[0].close()
+    except Exception: pass
+    WS[0]=connect(); cdp("Runtime.enable"); js(HOOK)
+    R["after"]=js("JSON.stringify({ver:VER,cart:(S.cart||[]).map(x=>x.n+'|'+(x.nt||'')),mine:(S.mine||[]).some(r=>r.id==='e2e'),hash:location.hash})")
+    R["files_cache"]=adb("shell","run-as","cz.darkwest.receptar","ls","cache")
+    R["downloads"]=adb("shell","ls","/sdcard/Download")
+    shot("upd_7_app")
+    if not (R["vc_after"] and R["vc_before"] and R["vc_after"]>R["vc_before"]): P.append("aktualizace se nenainstalovala")
+    if "E2E" not in str(R.get("after")): P.append("data po aktualizaci chybí")
+    if not R["notif"]: P.append("oznámení po aktualizaci nepřišlo")
+    report["upd"]=R
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
 if os.environ.get("MODE")=="tr":
     js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
     out={}
