@@ -3,7 +3,7 @@ import json, time, base64, os, sys, subprocess, urllib.request
 import websocket
 
 OUT = "shots"; os.makedirs(OUT, exist_ok=True)
-def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True).stdout
+def adb(*a): return subprocess.run(["adb", *a], capture_output=True, text=True, errors="replace").stdout
 
 def connect():
     for n in range(60):
@@ -96,7 +96,7 @@ if os.environ.get("MODE")=="upd":
         if "Potvrď" in str(m) or "nepovedlo" in str(m): break
         if "packageinstaller" in adb("shell","dumpsys","window","displays").lower(): break
     R["progress"]=list(dict.fromkeys(prog))[:12]
-    time.sleep(3); adb("exec-out","screencap","-p")
+    time.sleep(3)
     open(f"{OUT}/upd_4_confirm.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
     R["tapped"]=ui_tap(r"^(update|install|aktualizovat|instalovat|nainstalovat)$")
     for i in range(40):
