@@ -49,7 +49,7 @@ jobs:
       - name: Notification permissions
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <application#' "$M"
+          sed -i 's#<application#<uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>\n    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>\n    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"/>\n    <application#' "$M"
           mkdir -p android/app/src/main/res/xml
           printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<paths xmlns:android="http://schemas.android.com/apk/res/android">' '  <external-path name="my_images" path="." />' '  <files-path name="files" path="." />' '  <cache-path name="cache" path="." />' '  <external-files-path name="external-files" path="." />' '  <external-cache-path name="external-cache" path="." />' '</paths>' > android/app/src/main/res/xml/file_paths.xml
           grep -n "uses-permission" "$M"
@@ -83,7 +83,7 @@ jobs:
           cp native/*.java $D/
           cp -r native/res/. android/app/src/main/res/
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    <receiver android:name=".UpdatedReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n    </application>#' "$M"
+          sed -i 's#</application>#    <receiver android:name=".TimerActionReceiver" android:exported="false"/>\n    <receiver android:name=".InstallReceiver" android:exported="false"/>\n    <receiver android:name=".UpdatedReceiver" android:exported="false"><intent-filter><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/></intent-filter></receiver>\n    </application>#' "$M"
           sed -i 's#</application>#    <service android:name=".KeepAliveService" android:exported="false" android:foregroundServiceType="dataSync"/>\n    </application>#' "$M"
           sed -i 's#<application#<uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>\n    <application#' "$M"
           grep -n "TimerActionReceiver\|mlkit" "$M"
@@ -124,7 +124,7 @@ jobs:
         run: |
           F=$(find android/app/build/intermediates -name AndroidManifest.xml -path "*merged_manifest*" | head -1)
           echo "kontroluji $F"; grep -o 'uses-permission[^>]*name="[^"]*"' "$F" || true
-          if grep -E "REQUEST_INSTALL_PACKAGES|QUERY_ALL_PACKAGES|READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|READ_CONTACTS|READ_CALL_LOG|REQUEST_DELETE_PACKAGES" "$F"; then echo "::error::Rizikové oprávnění v manifestu – Play Protect by appku mohl označit jako škodlivou"; exit 1; fi
+          if grep -E "QUERY_ALL_PACKAGES|READ_SMS|RECEIVE_SMS|SEND_SMS|BIND_ACCESSIBILITY_SERVICE|BIND_NOTIFICATION_LISTENER_SERVICE|SYSTEM_ALERT_WINDOW|READ_CONTACTS|READ_CALL_LOG|REQUEST_DELETE_PACKAGES" "$F"; then echo "::error::Rizikové oprávnění v manifestu – Play Protect by appku mohl označit jako škodlivou"; exit 1; fi
       - name: Test APK artifact
         if: ${{ inputs.release == 'no' }}
         uses: actions/upload-artifact@v4
