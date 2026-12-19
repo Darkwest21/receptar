@@ -52,6 +52,24 @@ def shot(name):
 HOOK = """(()=>{if(window.__T)return;window.__T=1;window.__errs=[];addEventListener('error',e=>__errs.push('ERR '+e.message+' @'+(e.lineno||'')));addEventListener('unhandledrejection',e=>__errs.push('REJ '+(e.reason&&e.reason.message||e.reason)));const ce=console.error;console.error=(...a)=>{__errs.push('CON '+a.join(' '));ce(...a)}})()"""
 print("připojeno"); cdp("Runtime.enable"); print("runtime ok"); cdp("Page.enable"); print("page ok")
 report = {"steps": [], "problems": []}
+if os.environ.get("MODE")=="tr":
+    js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
+    out={}
+    for grp,qs in [("us",["recipe pulled pork","recipe chicken curry","recipe banana bread"]),("gb",["recipe shepherds pie","recipe scones"]),("ru",["рецепт борщ","рецепт сырники","рецепт плов","рецепт солянка"])]:
+        for q in qs:
+            res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={q:%s};
+ try{const r=await Promise.race([webSearch(%s,'grp:%s'),T(60000)]);const L=(r||[]).map(x=>x.id).filter(Boolean);o.links=L.slice(0,4);
+  for(const u of L.slice(0,4)){try{const d=await Promise.race([urlImport(u),T(45000)]);const ni=(d.ing||[]).reduce((a,g)=>a+g[1].length,0),ns=(d.st||[]).reduce((a,g)=>a+g[1].length,0);if(!(ni&&ns)){o.skip=(o.skip||[]).concat([u]);continue}
+   STOP=false;const t=await Promise.race([trForeign(d,()=>{}),T(240000)]);o.u=u;o.n=[d.n,t.n];o.ing=d.ing.map((g,gi)=>g[1].map((x,i)=>[JSON.stringify(x),JSON.stringify(((t.ing[gi]||[])[1]||[])[i])])).flat().slice(0,30);
+   o.st=d.st.map((g,gi)=>g[1].map((x,i)=>[x,((t.st[gi]||[])[1]||[])[i]])).flat().slice(0,8);break}catch(e){o.err=(o.err||[]).concat([u+' '+String(e&&(e.message||e.d)||e).slice(0,100)])}}}
+ catch(e){o.e=String(e&&(e.message||e.d)||e).slice(0,160)}return JSON.stringify(o)})()""" % (json.dumps(q),json.dumps(q),grp))
+            print("TR",grp,q,str(res)[:300]); out[grp+"|"+q]=res
+    js("location.hash='insp'"); time.sleep(1)
+    srch = js("""(async()=>{const o={};for(const [q,g] of [['pulled pork','grp:us'],['рваная свинина','grp:ru']]){try{const r=await webSearch(q,g);o[q]=(r||[]).slice(0,6).map(x=>x.id)}catch(e){o[q]='CHYBA '+e.message}}return JSON.stringify(o)})()""")
+    out["search"]=srch
+    report["tr"]=out
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("TR DONE"); sys.exit(0)
 if os.environ.get("MODE")=="theme":
     adb("shell","cmd","uimode","night","yes"); time.sleep(2)
     js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.theme='sesit';s.ctile=true;s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()")
