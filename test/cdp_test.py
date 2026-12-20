@@ -128,6 +128,17 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="vol":
+    res=js("""(async()=>{const o={};const A=CP('AlarmSound');o.plugin=!!A;try{o.v=await A.volumes()}catch(e){o.ve=String(e)}
+ S.snd={p:'chime',v:60,al:1};save();try{o.play=await alPlay('gong')}catch(e){o.pe=String(e)}await new Promise(r=>setTimeout(r,600));
+ try{o.prep2=await alPrep('kitchen')}catch(e){}tmStart(300,'Test');await new Promise(r=>setTimeout(r,400));o.bar=document.querySelector('#tmb [data-vol]')?document.querySelector('#tmb [data-vol]').textContent:'';
+ document.querySelector('#tmb [data-vol]').click();await new Promise(r=>setTimeout(r,1800));o.warn=(document.querySelector('#vsw')||{}).textContent;o.tog=!!document.querySelector('#val');return JSON.stringify(o)})()""")
+    print("VOL",res)
+    a=adb("shell","dumpsys","audio") or ""
+    report["vol"]={"res":res,"players":[l.strip() for l in str(a).splitlines() if "usage=USAGE_ALARM" in l or "AudioPlaybackConfiguration" in l][:8]}
+    shot("vol_sheet")
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("VOL DONE"); sys.exit(0)
 if os.environ.get("MODE")=="cuis":
     js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
     out={}

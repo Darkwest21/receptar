@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(TimerNotifPlugin.class);
         registerPlugin(LocalAIPlugin.class);
         registerPlugin(UpdaterPlugin.class);
+        registerPlugin(AlarmSoundPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }
