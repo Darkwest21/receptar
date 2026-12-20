@@ -128,6 +128,19 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="cuis":
+    js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
+    out={}
+    for c,w,t in [("ua","land",0),("ua","land",1),("ua","cz",0),("ua","all",1),("it","land",1),("ru","land",0)]:
+        res=js("""(async()=>{S.iwh='%s';S.itrad=%s;location.hash='x';await new Promise(r=>setTimeout(r,300));location.hash='insp';await new Promise(r=>setTimeout(r,800));
+ document.querySelector('#iu').value='%s';document.querySelector('#iu').dispatchEvent(new Event('change'));document.querySelector('#ig').click();
+ const t0=Date.now();while(Date.now()-t0<150000){await new Promise(r=>setTimeout(r,2000));const m=document.querySelector('#im');if(m&&!m.classList.contains('busy')&&document.querySelectorAll('#ir .rc, #ir > *').length)break;if(m&&!m.classList.contains('busy')&&Date.now()-t0>20000)break}
+ return JSON.stringify({hint:(document.querySelector('#iwht')||{}).textContent,msg:document.querySelector('#im').textContent.slice(0,200),res:[...document.querySelectorAll('#ir h3, #ir .t, #ir b')].slice(0,10).map(e=>e.textContent.slice(0,70)),hosts:[...document.querySelectorAll('#ir .sub, #ir small')].slice(0,10).map(e=>e.textContent.slice(0,40))})})()""" % (w,'true' if t else 'false',c))
+        print("CUIS",c,w,t,str(res)[:600]); out[f"{c}|{w}|{t}"]=res
+        shot(f"cuis_{c}_{w}_{t}")
+    report["cuis"]=out
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("CUIS DONE"); sys.exit(0)
 if os.environ.get("MODE")=="site":
     js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
     res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
