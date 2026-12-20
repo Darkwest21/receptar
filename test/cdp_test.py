@@ -128,6 +128,21 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="ring":
+    res=js("""(async()=>{const T=Capacitor.Plugins.TimerNotif;const o={};try{o.exact=await T.exactOk()}catch(e){o.ee=String(e)}tmStart(15,'E2E ring');await new Promise(r=>setTimeout(r,2500));return JSON.stringify(o)})()""")
+    print("RING",res)
+    al=adb("shell","dumpsys","alarm")
+    adb("shell","input","keyevent","3"); time.sleep(4)
+    adb("shell","input","keyevent","26"); time.sleep(16)
+    n=adb("shell","dumpsys","notification","--noredact")
+    shot_ok=None
+    adb("shell","input","keyevent","26"); time.sleep(1); adb("shell","input","keyevent","82")
+    open(f"{OUT}/ring.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    lines=[l.strip() for l in n.splitlines() if "timer_ring2" in l or "Časovač hotov" in l or "E2E ring" in l][:12]
+    report["ring"]={"res":res,"alarm":[l.strip() for l in al.splitlines() if "receptar" in l and ("RTC" in l or "alarmClock" in l or "RING" in l)][:6],"notif":lines}
+    print("RING",report["ring"])
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("RING DONE"); sys.exit(0)
 if os.environ.get("MODE")=="vol":
     res=js("""(async()=>{const o={};const A=CP('AlarmSound');o.plugin=!!A;try{o.v=await A.volumes()}catch(e){o.ve=String(e)}
  S.snd={p:'chime',v:60,al:1};save();try{o.play=await alPlay('gong')}catch(e){o.pe=String(e)}await new Promise(r=>setTimeout(r,600));

@@ -3,6 +3,7 @@ package cz.darkwest.receptar;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.AlarmManager;
 import android.app.PendingIntent;
 import android.content.Context;
 import android.content.Intent;
@@ -22,8 +23,79 @@ public class TimerNotifPlugin extends Plugin {
     static TimerNotifPlugin inst;
     static final String CH = "timer_live";
 
+    static volatile boolean fg = true;
+
     @Override
-    public void load() { inst = this; }
+    public void load() { inst = this; fg = true; }
+
+    @Override
+    protected void handleOnResume() { fg = true; }
+
+    @Override
+    protected void handleOnPause() { fg = false; }
+
+    private PendingIntent ringPi(Context c, int id, String title, String body, String chname, int flag) {
+        Intent i = new Intent(c, TimerRingReceiver.class);
+        i.setAction("cz.darkwest.receptar.RING_" + id);
+        i.putExtra("id", id);
+        if (title != null) i.putExtra("title", title);
+        if (body != null) i.putExtra("body", body);
+        if (chname != null) i.putExtra("chname", chname);
+        return PendingIntent.getBroadcast(c, id, i, flag | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    @PluginMethod
+    public void ring(PluginCall call) {
+        JSObject r = new JSObject();
+        try {
+            Context c = getContext();
+            int id = call.getInt("id", 1);
+            long at = call.getLong("at", 0L);
+            AlarmManager amg = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+            PendingIntent pi = ringPi(c, id, call.getString("title", ""), call.getString("body", ""), call.getString("chname", null), PendingIntent.FLAG_UPDATE_CURRENT);
+            boolean exact = Build.VERSION.SDK_INT < 31 || amg.canScheduleExactAlarms();
+            if (exact) {
+                Intent li = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                PendingIntent show = li == null ? null : PendingIntent.getActivity(c, id + 7, li, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                amg.setAlarmClock(new AlarmManager.AlarmClockInfo(at, show), pi);
+            } else if (Build.VERSION.SDK_INT >= 23) {
+                amg.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            } else {
+                amg.set(AlarmManager.RTC_WAKEUP, at, pi);
+            }
+            r.put("exact", exact);
+            call.resolve(r);
+        } catch (Exception e) { call.reject(String.valueOf(e)); }
+    }
+
+    @PluginMethod
+    public void cancelRing(PluginCall call) {
+        try {
+            Context c = getContext();
+            int id = call.getInt("id", 1);
+            PendingIntent pi = ringPi(c, id, null, null, null, PendingIntent.FLAG_NO_CREATE);
+            if (pi != null) { ((AlarmManager) c.getSystemService(Context.ALARM_SERVICE)).cancel(pi); pi.cancel(); }
+            ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).cancel(id);
+        } catch (Exception e) { }
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void exactOk(PluginCall call) {
+        JSObject r = new JSObject();
+        try { r.put("ok", Build.VERSION.SDK_INT < 31 || ((AlarmManager) getContext().getSystemService(Context.ALARM_SERVICE)).canScheduleExactAlarms()); } catch (Exception e) { r.put("ok", false); }
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void exactSettings(PluginCall call) {
+        try {
+            Intent i = new Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, android.net.Uri.parse("package:" + getContext().getPackageName()));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (Exception e) { }
+        call.resolve();
+    }
 
     static void emit(int id, String act) {
         if (inst == null) return;
