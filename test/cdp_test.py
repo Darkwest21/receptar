@@ -128,6 +128,18 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="site":
+    js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
+    res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
+ try{const r=await Promise.race([webSearch('хворост классический','1000.menu'),T(60000)]);o.links=(r||[]).slice(0,5).map(x=>x.id);
+  for(const u of o.links.filter(x=>/1000\.menu\/cooking/.test(x)).slice(0,2)){const html=await hget(u);const doc=new DOMParser().parseFromString(html,'text/html');
+   const el=doc.querySelector('#recept-list .ingredient, .ingredients-list .ingredient, [itemprop=recipeIngredient]');o.raw=(o.raw||[]).concat([el?el.outerHTML.replace(/\s+/g,' ').slice(0,1500):'nic']);
+   const d=await Promise.race([urlImport(u),T(45000)]);o.ing=(o.ing||[]).concat([d.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x))]);
+   STOP=false;TRST={on:0,off:0,mm:0,b:0,gf:''};TRNC=true;const t=await Promise.race([trForeign(d,()=>{}),T(240000)]);TRNC=false;o.tr=(o.tr||[]).concat([trInfo(TRST)]);o.tring=t.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.tst=t.st.flatMap(g=>g[1]).slice(0,4)}}
+ catch(e){o.e=String(e&&(e.message||e.d)||e).slice(0,200)}return JSON.stringify(o)})()""")
+    print("SITE",res); report["site"]=res
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("SITE DONE"); sys.exit(0)
 if os.environ.get("MODE")=="tr":
     js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
     out={}
