@@ -128,6 +128,16 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="tess":
+    import base64
+    b64=base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ocr_ru.jpg"),"rb").read()).decode()
+    js("window.__IMG='data:image/jpeg;base64,"+b64+"';1")
+    res=js("""(async()=>{const o={};const pe={set textContent(v){o.last=v}};try{const r=await LAI().ocr({image:window.__IMG});o.mlkit=String(r.text).slice(0,200);o.garble=cyrGarble(r.text)}catch(e){o.me=String(e)}
+ const t0=Date.now();try{o.tess=await Promise.race([tessOcr(window.__IMG,pe),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),240000))]);o.ms=Date.now()-t0}catch(e){o.te=String(e&&e.message||e)}
+ try{o.parse=JSON.stringify(parseRecipe(ocrNorm?ocrNorm(o.tess):o.tess)).slice(0,700)}catch(e){o.pe=String(e)}return JSON.stringify(o)})()""")
+    print("TESS",res); report["tess"]=res
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("TESS DONE"); sys.exit(0)
 if os.environ.get("MODE")=="tk":
     res=js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
  for(const [q,site] of [['těhotnej kuchař guláš',''],['těhotnej kuchař','denik.cz'],['těhotnej kuchař recept','']]){const k=q+'@'+site;o[k]={};try{const r=await Promise.race([webSearch(q,site),T(60000)]);o[k].links=(r||[]).slice(0,6).map(x=>x.id);
