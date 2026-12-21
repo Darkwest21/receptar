@@ -128,6 +128,15 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="tk":
+    res=js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
+ try{o.au=JSON.stringify(authOf('těhotný kuchař guláš'));const r=await Promise.race([webSearch('guláš','tehotnykuchar.cz'),T(60000)]);o.links=(r||[]).slice(0,6).map(x=>x.id);
+  for(const u of o.links.slice(0,3)){try{const d=await Promise.race([urlImport(u),T(40000)]);o.imp=(o.imp||[]).concat([d.n+' | ing '+d.ing.flatMap(g=>g[1]).length+' | st '+d.st.flatMap(g=>g[1]).length])}catch(e){o.imp=(o.imp||[]).concat(['ERR '+u+' '+JSON.stringify(e).slice(0,150)])}}}catch(e){o.e=String(e&&e.message||e)}
+ try{const r=await Promise.race([webSearch('potato salad','budgetbytes.com'),T(60000)]);const u=(r||[]).map(x=>x.id).find(x=>/budgetbytes\.com\/[a-z]/.test(x));o.en=u;const d=await urlImport(u);STOP=false;const t=await Promise.race([trForeign(d,()=>{}),T(200000)]);o.trq=t.trq+' '+(t.trgf||'');o.st=t.st.flatMap(g=>g[1]).slice(0,3)}catch(e){o.tre=String(e&&e.message||JSON.stringify(e)).slice(0,200)}
+ return JSON.stringify(o)})()""")
+    print("TK",res); report["tk"]=res
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("TK DONE"); sys.exit(0)
 if os.environ.get("MODE")=="share":
     out={}
     res=js("""(async()=>{const o={};for(const eu of ['https://www.instagram.com/p/C/embed/captioned/','https://www.instagram.com/p/C/']){try{const h=await hget(eu);const doc=new DOMParser().parseFromString(h,'text/html');o['raw '+eu]={len:h.length,title:doc.title,cap:!!doc.querySelector('.Caption'),ogd:((doc.querySelector('meta[property="og:description"]')||{}).content||'').slice(0,150),img:!!doc.querySelector('.EmbeddedMediaImage'),login:/login/i.test(h.slice(0,5000))}}catch(e){o['raw '+eu]={err:String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,200)}}}
