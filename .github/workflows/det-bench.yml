@@ -1,0 +1,24 @@
+name: Ukázkové recepty pro test detektoru
+on:
+  workflow_dispatch:
+    inputs:
+      per:
+        description: 'receptů na web'
+        default: '25'
+permissions:
+  contents: read
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i jsdom@24 --no-save --silent && cp test/det/fetch.mjs . && PER=${{ inputs.per }} node fetch.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: corpus
+          path: corpus.json
+          retention-days: 1
