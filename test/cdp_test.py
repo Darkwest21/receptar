@@ -147,6 +147,9 @@ if os.environ.get("MODE")=="share":
         h2=js("location.hash+' | '+(document.querySelector('#pt')||{}).value")
     except Exception as e: h2="err "+str(e)
     out["intent_text"]=h2; print("SHARE text",h2)
+    out["logcat"]=[l for l in adb("logcat","-d").splitlines() if "ShareIn" in l][-10:]
+    try: out["applog"]=js("JSON.stringify((typeof LOG!=='undefined'?LOG:[]).slice(-15))")
+    except Exception as e: out["applog"]=str(e)
     report["share"]=out
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("SHARE DONE"); sys.exit(0)
