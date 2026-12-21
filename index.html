@@ -876,8 +876,9 @@ function cyrPrep(t){let L=String(t).replace(/\r/g,"").split("\n").map(l=>l.repla
  L=L.map(l=>HI.test(l)?"Suroviny":HS.test(l)?"Postup":l);
  const iS=L.indexOf("Suroviny");if(iS>=0&&!L.includes("Postup")){const isIng=l=>/^[^.!?]{2,45}\s*[-–—:]\s*([\d½¼¾]|по вкусу|за смаком|щепотк|щіпк)/i.test(l)||/^[^.!?]{2,40}(для|по вкусу|за смаком)[^.!?]{0,25}$/i.test(l)||(l.length<32&&!/[.!?]$/.test(l));let k=iS+1;while(k<L.length&&isIng(L[k]))k++;if(k<L.length)L.splice(k,0,"Postup")}
  const o=[];L.forEach(l=>{const p=o[o.length-1];if(p&&p!=="Suroviny"&&p!=="Postup"&&o.indexOf("Postup")>=0&&o.lastIndexOf("Postup")<o.length-1&&/^[a-zа-яёіїєґ]/.test(l)&&!/[.!?]$/.test(p))o[o.length-1]=p+" "+l;else if(p&&o.lastIndexOf("Postup")>=0&&o.lastIndexOf("Postup")<o.length-1&&/^[a-zа-яёіїєґ]/.test(l))o[o.length-1]=p+" "+l;else o.push(l)});
- if(o.includes("Postup")){const i=o.lastIndexOf("Postup");const st=o.slice(i+1).join(" ").split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁІЇЄҐ])/).map(x=>x.trim()).filter(Boolean);return o.slice(0,i+1).concat(st).join("\n")}
- return o.join("\n")}
+ let head=o,st=[];if(o.includes("Postup")){const i=o.lastIndexOf("Postup");head=o.slice(0,i);st=o.slice(i+1).join(" ").split(/(?<=[.!?])\s+(?=[A-ZА-ЯЁІЇЄҐ])/).map(x=>x.trim()).filter(Boolean)}
+ if(head[0]==="Suroviny")head.unshift(/[іїєґ]/i.test(t)?"Рецепт":"Рецепт");
+ const iS2=head.indexOf("Suroviny");const out=head.map((l,i)=>iS2>=0&&i>iS2?"• "+l:l);if(st.length)out.push("Postup",...st.map((x,i)=>(i+1)+". "+x));return out.join("\n")}
 function parseAny(t){const cy=/[а-яёіїєґ]/i.test(t);const p=parseRecipe(cy?cyrPrep(t):t);if(p&&cy){p.ing.forEach(g=>{g[1]=g[1].map(x=>{if(x[0]!=null)return x;try{const r=ruIng(String(x[2]).replace(/\s*[-–—]\s*(?=[\d½¼¾])/," ").replace(/\s*[-–—]\s*(по вкусу|за смаком)/i," $1"));if(r&&r[2])return r}catch(e){}return x})});p.lg=/[іїєґ]/i.test(t)?"uk":"ru"}return p}
 function ruIng(line){line=String(line||"").replace(/\s+/g," ").trim();if(!/[а-яёіїєґ]/i.test(line))return null;
  {const m=line.match(/^(.+?)\s+(\d+(?:[.,]\d+)?(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?|\d+\/\d+(?:\s*[-–]\s*\d+\/\d+)?)\s*(грамм\S*|гр\.?|г\.?|кг\.?|мл\.?|л\.?|шт\.?|штук\S*|стол\.\s*л\.?|чайн\.\s*л\.?|десерт\.\s*л\.?|стак\.?|ст\.\s*лож\S*|ст\.\s*л\.?|ч\.\s*лож\S*|ч\.\s*л\.?|зубчик\S*|стакан\S*|пуч\S*)(?=\s|$|[.,])\s*(.*)$/iu);
