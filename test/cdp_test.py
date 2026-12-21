@@ -130,10 +130,11 @@ if os.environ.get("MODE")=="upd":
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
 if os.environ.get("MODE")=="share":
     out={}
-    res=js("""(async()=>{const o={};for(const u of ['https://www.instagram.com/p/eLA6Eupd3X/','https://www.instagram.com/p/eK9y3PpV8Z/','https://www.instagram.com/reel/C8x7d0bN4Qm/']){try{const d=await igImport(u);o[u]={n:d.n,ing:JSON.stringify(d.ing).slice(0,300),st:JSON.stringify(d.st).slice(0,200),img:!!d.thumb}}catch(e){o[u]={err:JSON.stringify(e).slice(0,300)}}}
+    res=js("""(async()=>{const o={};for(const eu of ['https://www.instagram.com/p/C/embed/captioned/','https://www.instagram.com/p/C/']){try{const h=await hget(eu);const doc=new DOMParser().parseFromString(h,'text/html');o['raw '+eu]={len:h.length,title:doc.title,cap:!!doc.querySelector('.Caption'),ogd:((doc.querySelector('meta[property="og:description"]')||{}).content||'').slice(0,150),img:!!doc.querySelector('.EmbeddedMediaImage'),login:/login/i.test(h.slice(0,5000))}}catch(e){o['raw '+eu]={err:String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,200)}}}
+ for(const u of ['https://www.instagram.com/p/C/']){try{const d=await igImport(u);o[u]={n:d.n,ing:JSON.stringify(d.ing).slice(0,300),st:JSON.stringify(d.st).slice(0,200),img:!!d.thumb}}catch(e){o[u]={err:JSON.stringify(e).slice(0,300)}}}
  const cap=`Nejlepší banánový chlebíček 🍌\n\n🛒 Ingredience:\n▪️ 3 zralé banány\n▪️ 2 vejce\n▪️ 200 g hladké mouky\n\n👩‍🍳 Postup:\n1. Banány rozmačkejte.\n2. Přidejte vejce a mouku a pečte 50 minut.\n\n#recept`;const p=parseRecipe(igClean(cap));o.parse=JSON.stringify(p).slice(0,500);return JSON.stringify(o)})()""")
     print("SHARE ig",res); out["ig"]=res
-    adb("shell","am","start","-a","android.intent.action.SEND","-t","text/plain","--es","android.intent.extra.TEXT","Podívej https://www.instagram.com/p/eLA6Eupd3X/?igsh=abc","-n","cz.darkwest.receptar/.MainActivity")
+    print(adb("shell","am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://www.instagram.com/p/C/?igsh=abc' -n cz.darkwest.receptar/.MainActivity"))
     time.sleep(12)
     try:
         connect(); h=js("location.hash+' | '+document.body.innerText.slice(0,300)")
