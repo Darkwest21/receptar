@@ -128,6 +128,27 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
+if os.environ.get("MODE")=="share":
+    out={}
+    res=js("""(async()=>{const o={};for(const u of ['https://www.instagram.com/p/eLA6Eupd3X/','https://www.instagram.com/p/eK9y3PpV8Z/','https://www.instagram.com/reel/C8x7d0bN4Qm/']){try{const d=await igImport(u);o[u]={n:d.n,ing:JSON.stringify(d.ing).slice(0,300),st:JSON.stringify(d.st).slice(0,200),img:!!d.thumb}}catch(e){o[u]={err:JSON.stringify(e).slice(0,300)}}}
+ const cap=`Nejlepší banánový chlebíček 🍌\n\n🛒 Ingredience:\n▪️ 3 zralé banány\n▪️ 2 vejce\n▪️ 200 g hladké mouky\n\n👩‍🍳 Postup:\n1. Banány rozmačkejte.\n2. Přidejte vejce a mouku a pečte 50 minut.\n\n#recept`;const p=parseRecipe(igClean(cap));o.parse=JSON.stringify(p).slice(0,500);return JSON.stringify(o)})()""")
+    print("SHARE ig",res); out["ig"]=res
+    adb("shell","am","start","-a","android.intent.action.SEND","-t","text/plain","--es","android.intent.extra.TEXT","Podívej https://www.instagram.com/p/eLA6Eupd3X/?igsh=abc","-n","cz.darkwest.receptar/.MainActivity")
+    time.sleep(12)
+    try:
+        connect(); h=js("location.hash+' | '+document.body.innerText.slice(0,300)")
+    except Exception as e: h="err "+str(e)
+    out["intent_url"]=h; print("SHARE intent",h)
+    open(f"{OUT}/share1.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
+    adb("shell","am","start","-a","android.intent.action.SEND","-t","text/plain","--es","android.intent.extra.TEXT","Palačinky\nSuroviny\n2 vejce\n250 ml mléka\nPostup\n1. Vše smíchej.","-n","cz.darkwest.receptar/.MainActivity")
+    time.sleep(6)
+    try:
+        h2=js("location.hash+' | '+(document.querySelector('#pt')||{}).value")
+    except Exception as e: h2="err "+str(e)
+    out["intent_text"]=h2; print("SHARE text",h2)
+    report["share"]=out
+    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("SHARE DONE"); sys.exit(0)
 if os.environ.get("MODE")=="ring":
     res=js("""(async()=>{const T=Capacitor.Plugins.TimerNotif;const o={};try{o.exact=await T.exactOk()}catch(e){o.ee=String(e)}tmStart(15,'E2E ring');await new Promise(r=>setTimeout(r,2500));return JSON.stringify(o)})()""")
     print("RING",res)
