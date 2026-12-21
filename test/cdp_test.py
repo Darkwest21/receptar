@@ -130,9 +130,9 @@ if os.environ.get("MODE")=="upd":
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
 if os.environ.get("MODE")=="tk":
     res=js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
- try{o.au=JSON.stringify(authOf('těhotný kuchař guláš'));const r=await Promise.race([webSearch('guláš','tehotnykuchar.cz'),T(60000)]);o.links=(r||[]).slice(0,6).map(x=>x.id);
-  for(const u of o.links.slice(0,3)){try{const d=await Promise.race([urlImport(u),T(40000)]);o.imp=(o.imp||[]).concat([d.n+' | ing '+d.ing.flatMap(g=>g[1]).length+' | st '+d.st.flatMap(g=>g[1]).length])}catch(e){o.imp=(o.imp||[]).concat(['ERR '+u+' '+JSON.stringify(e).slice(0,150)])}}}catch(e){o.e=String(e&&e.message||e)}
- try{const r=await Promise.race([webSearch('potato salad','budgetbytes.com'),T(60000)]);const u=(r||[]).map(x=>x.id).find(x=>/budgetbytes\.com\/[a-z]/.test(x));o.en=u;const d=await urlImport(u);STOP=false;const t=await Promise.race([trForeign(d,()=>{}),T(200000)]);o.trq=t.trq+' '+(t.trgf||'');o.st=t.st.flatMap(g=>g[1]).slice(0,3)}catch(e){o.tre=String(e&&e.message||JSON.stringify(e)).slice(0,200)}
+ try{o.au=JSON.stringify(authOf('těhotný kuchař guláš'));try{const h=await hget('https://www.tehotnykuchar.cz/');o.home=h.length+' '+(new DOMParser().parseFromString(h,'text/html').title)}catch(e){o.home=JSON.stringify(e).slice(0,300)}const r=await Promise.race([webSearch('guláš','tehotnykuchar.cz'),T(60000)]);o.links=(r||[]).slice(0,6).map(x=>x.id);
+  for(const u of o.links.slice(0,3)){try{const d=await Promise.race([urlImport(u),T(40000)]);o.imp=(o.imp||[]).concat([d.n+' | ing '+d.ing.flatMap(g=>g[1]).length+' | st '+d.st.flatMap(g=>g[1]).length])}catch(e){o.imp=(o.imp||[]).concat(['ERR '+u+' '+JSON.stringify(e).slice(0,150)])}}}catch(e){o.e=JSON.stringify(e).slice(0,600)}
+ try{const r=await Promise.race([webSearch('potato salad','recipetineats.com'),T(60000)]);const u=(r||[]).map(x=>x.id).find(x=>/budgetbytes\.com\/[a-z]/.test(x));o.en=u;const d=await urlImport(u);STOP=false;const t=await Promise.race([trForeign(d,()=>{}),T(200000)]);o.trq=t.trq+' '+(t.trgf||'');o.st=t.st.flatMap(g=>g[1]).slice(0,3)}catch(e){o.tre=String(e&&e.message||JSON.stringify(e)).slice(0,200)}
  return JSON.stringify(o)})()""")
     print("TK",res); report["tk"]=res
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
