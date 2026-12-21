@@ -136,7 +136,7 @@ if os.environ.get("MODE")=="tess":
         js("window.__IMG='data:image/jpeg;base64,"+b64+"';1")
         res=js("""(async()=>{const o={};const pe={set textContent(v){o.last=v}};let tx='';try{const r=await LAI().ocr({image:window.__IMG});tx=String(r.text);o.garble=cyrGarble(tx)}catch(e){o.me=String(e)}
  const t0=Date.now();if(o.garble){try{tx=await Promise.race([tessOcr(window.__IMG,pe),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),240000))]);o.ms=Date.now()-t0}catch(e){o.te=String(e&&e.message||e)}}
- o.text=tx;try{const m=ocrMerge([{n:'a.jpg',m:1,t:tx}]);o.merged=m;const p=parseRecipe(m);o.n=p.n;o.ing=p.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.st=p.st.flatMap(g=>g[1])}catch(e){o.pe=String(e)}return JSON.stringify(o)})()""")
+ o.text=tx;try{const m=ocrMerge([{n:'a.jpg',m:1,t:tx}]);o.merged=m;const p=parseAny(m);o.n=p.n;o.lg=p.lg;o.ing=p.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.st=p.st.flatMap(g=>g[1]);STOP=false;const t=await Promise.race([trForeign(Object.assign({},p),()=>{}),new Promise((_,k)=>setTimeout(()=>k(new Error('tr timeout')),180000))]);o.cs_n=t.n;o.cs_ing=t.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.cs_st=t.st.flatMap(g=>g[1]);o.trq=t.trq}catch(e){o.pe=String(e&&e.message||e)}return JSON.stringify(o)})()""")
         print("TESS",n,res); out[n]=res
     report["tess"]=out
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
