@@ -130,12 +130,15 @@ if os.environ.get("MODE")=="upd":
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
 if os.environ.get("MODE")=="tess":
     import base64
-    b64=base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ocr_ru.jpg"),"rb").read()).decode()
-    js("window.__IMG='data:image/jpeg;base64,"+b64+"';1")
-    res=js("""(async()=>{const o={};const pe={set textContent(v){o.last=v}};try{const r=await LAI().ocr({image:window.__IMG});o.mlkit=String(r.text).slice(0,200);o.garble=cyrGarble(r.text)}catch(e){o.me=String(e)}
- const t0=Date.now();try{o.tess=await Promise.race([tessOcr(window.__IMG,pe),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),240000))]);o.ms=Date.now()-t0}catch(e){o.te=String(e&&e.message||e)}
- try{o.parse=JSON.stringify(parseRecipe(ocrNorm?ocrNorm(o.tess):o.tess)).slice(0,700)}catch(e){o.pe=String(e)}return JSON.stringify(o)})()""")
-    print("TESS",res); report["tess"]=res
+    out={}
+    for n in ["ru_real","uk_dark","ru_light","uk_light"]:
+        b64=base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ocr_"+n+".jpg"),"rb").read()).decode()
+        js("window.__IMG='data:image/jpeg;base64,"+b64+"';1")
+        res=js("""(async()=>{const o={};const pe={set textContent(v){o.last=v}};let tx='';try{const r=await LAI().ocr({image:window.__IMG});tx=String(r.text);o.garble=cyrGarble(tx)}catch(e){o.me=String(e)}
+ const t0=Date.now();if(o.garble){try{tx=await Promise.race([tessOcr(window.__IMG,pe),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),240000))]);o.ms=Date.now()-t0}catch(e){o.te=String(e&&e.message||e)}}
+ o.text=tx;try{const m=ocrMerge([{n:'a.jpg',m:1,t:tx}]);o.merged=m;const p=parseRecipe(m);o.n=p.n;o.ing=p.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.st=p.st.flatMap(g=>g[1])}catch(e){o.pe=String(e)}return JSON.stringify(o)})()""")
+        print("TESS",n,res); out[n]=res
+    report["tess"]=out
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("TESS DONE"); sys.exit(0)
 if os.environ.get("MODE")=="tk":
