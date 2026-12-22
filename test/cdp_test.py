@@ -181,14 +181,14 @@ if os.environ.get("MODE")=="hled":
     for q in ["svíčková","сырники","trhané maso přes noc naložené, pomalu pečené","losos v troubě"]:
         r=js("""(async q=>{IV=null;S.idepth=1;S.fo=1;location.hash='';await new Promise(r=>setTimeout(r,300));location.hash='insp';for(let i=0;i<50&&!document.querySelector('#ii');i++)await new Promise(r=>setTimeout(r,100));
  const t0=Date.now();document.querySelector('#ii').value=q;document.querySelector('#ig').click();await new Promise(r=>setTimeout(r,1500));
- while(Date.now()-t0<150000){await new Promise(r=>setTimeout(r,400));const m=document.querySelector('#im');if(m&&!m.classList.contains('busy')&&!document.querySelector('#in').disabled)break}
- return JSON.stringify({ms:Date.now()-t0,mb:netMB(IV.b0),chk:IV.checked,m:document.querySelector('#im').textContent,eng:SDBG.map(x=>x.engine+' '+x.nalezeno+(x.chyba?' '+x.chyba:'')+(x.preskoceno?' přeskočeno':'')),P:(document.querySelector('#ir').pick||[]).map(x=>x.d.n+' · '+hostOf(x.d.src||'')+' · '+(x.d.rt?'★'+x.d.rt.v+'/'+x.d.rt.c:'-')+' · '+(x.d.lg||'cs')+(x.miss.length?' POZOR '+x.miss.join(', '):''))})})("""+json.dumps(q)+")")
+ let first=null;while(Date.now()-t0<150000){await new Promise(r=>setTimeout(r,200));if(first==null&&document.querySelector('#ir .rcw'))first=Date.now()-t0;const m=document.querySelector('#im');if(m&&!m.classList.contains('busy')&&!document.querySelector('#in').disabled)break}
+ return JSON.stringify({ms:Date.now()-t0,first:first,mb:netMB(IV.b0),chk:IV.checked,m:document.querySelector('#im').textContent,eng:SDBG.map(x=>x.engine+' '+x.nalezeno+(x.chyba?' '+x.chyba:'')+(x.preskoceno?' přeskočeno':'')),P:(document.querySelector('#ir').pick||[]).map(x=>x.d.n+' · '+hostOf(x.d.src||'')+' · '+(x.d.rt?'★'+x.d.rt.v+'/'+x.d.rt.c:'-')+' · '+(x.d.lg||'cs')+(x.miss.length?' POZOR '+x.miss.join(', '):''))})})("""+json.dumps(q)+")")
         tl=json.loads(js("""(()=>{const t0=window.__t0||0;const o={eng:__eng.splice(0),net:__net.splice(0),lt:__lt.splice(0)};return JSON.stringify(o)})()""") or "{}")
         d=json.loads(r or "{}"); print("ZÁTĚŽ",q,"dlouhé úlohy",sum(x[1] for x in tl.get("lt",[])),"ms, nejdelší",sorted([x[1] for x in tl.get("lt",[])])[-6:],"požadavků",len(tl.get("net",[])))
         z=min([x["t0"] for x in tl.get("net",[])] or [0])
         for x in tl.get("eng",[]): print("   VYHL",x["t"]-z,"+",x["ms"],json.dumps({k:v for k,v in x.items() if k not in("t","ms") and v not in(None,"")},ensure_ascii=False))
         for x in tl.get("net",[]): print("   SÍŤ",x["t0"]-z,"→",(x["t1"]-z) if x.get("t1") else "?",x.get("s") or x.get("err"),round((x.get("n") or 0)/1370),"kB",x["u"][:110])
-        print("HLEDÁM",q,d.get("ms"),"ms",d.get("mb"),"stránek",d.get("chk"),d.get("eng"),d.get("m")); [print("   ",x) for x in d.get("P",[])]
+        print("HLEDÁM",q,d.get("ms"),"ms",d.get("mb"),"první karta",d.get("first"),"ms","stránek",d.get("chk"),d.get("eng"),d.get("m")); [print("   ",x) for x in d.get("P",[])]
         ashot("hled-"+str(len(out))); out[q]=d
     e=js("JSON.stringify(window.__errs||[])"); print("chyby JS:",e)
     report["hled"]=out; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)

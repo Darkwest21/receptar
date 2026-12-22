@@ -1691,11 +1691,13 @@ async function wbImport(it,cb){const j=await hj(WB+"action=parse&prop=wikitext&p
 const VER="44.63";
 const BUILD="__BUILD__";
 const UA="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36";
-const b64u8=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+const b64u8=b=>{try{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(b)}catch(e){}const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 function decHtml(u8,ct){let cs=((ct||"").match(/charset=["']?([\w-]+)/i)||[])[1];
  if(!cs){let h="";for(let i=0;i<Math.min(u8.length,4096);i++)h+=String.fromCharCode(u8[i]);cs=(h.match(/<meta[^>]+charset=["']?([\w-]+)/i)||[])[1]}
  cs=(cs||"utf-8").toLowerCase();try{return new TextDecoder(cs).decode(u8)}catch(e){return new TextDecoder("utf-8").decode(u8)}}
 let LASTH={},NETB=0;
+// kolik se opravdu stáhlo, ví telefon: weby posílají stránky zabalené, takže je to několikrát míň než jejich délka
+let RXB=0,RXE=0;const netAdd=async n=>{const T=TN();if(T&&T.rx&&RXE<3){try{const v=(await T.rx()).rx;if(v>0){NETB+=RXB?Math.max(0,v-RXB):n;RXB=Math.max(RXB,v);return}}catch(e){RXE++}}NETB+=n},netNow=async()=>{await netAdd(0);return NETB};
 const netMB=b0=>((NETB-b0)/1048576).toFixed(1).replace(".",LANG==="en"?".":",")+" MB";
 const HDOWN={};
 const MUA=(()=>{try{return navigator.userAgent.replace(/;\s*wv\)/,")").replace(/Version\/[\d.]+\s*/,"")}catch(e){return UA}})();
@@ -1704,14 +1706,15 @@ async function hget(url,o){const hh=hostOf(url)||"?";const q=HQ[hh]||(HQ[hh]={n:
  while(q.n>=2)await new Promise(r=>q.w.push(r));q.n++;try{const gap=q.last+300-Date.now();if(gap>0)await hqWait(gap);q.last=Date.now();
   try{return await hget0(url,o)}catch(e){const em=JSON.stringify(e&&e.dbg&&e.dbg.tries||e&&e.message||"");if(/Unable to resolve host|No address associated/i.test(em)&&!(o&&o._dns)){await hqWait(1500);return await hget0(url,Object.assign({},o||{},{_dns:1}))}throw e}}
  finally{q.n--;const n=q.w.shift();if(n)n()}}
-async function hget0(url,o){o=o||{};url=String(url).replace(/^http:\/\//i,"https://");const info={url:url,tries:[]};LASTH=info;const hh=hostOf(url);
+async function hget0(url,o){o=o||{};url=String(url).replace(/^http:\/\//i,"https://");const info=Object.assign(o.info||{},{url:url,tries:[]});LASTH=info;const hh=hostOf(url);
  if(hh&&HDOWN[hh]&&Date.now()-HDOWN[hh]<5*60000){info.tries.push("web nedávno neodpovídal, přeskočeno");throw{net:1,d:"web nedávno neodpovídal",dbg:info}}
  try{const C=window.Capacitor;if(C&&C.nativePromise){const r=await C.nativePromise("CapacitorHttp","request",{url:url,method:"GET",responseType:"arraybuffer",connectTimeout:7000,readTimeout:12000,headers:Object.assign({"Accept":"text/html,application/xhtml+xml,*/*;q=0.8","Accept-Language":"cs,ru;q=0.9,uk;q=0.8,en;q=0.7"},{"User-Agent":o.ua?UA:MUA},o.cookie?{"Cookie":o.cookie}:{},o.hdr||{})});
    const h=r.headers||{},ct=h["Content-Type"]||h["content-type"]||"";let t;
    if(typeof r.data==="string"){try{t=decHtml(b64u8(r.data),ct)}catch(e){t=r.data}}else t=typeof r.data==="object"?JSON.stringify(r.data):String(r.data);
-   NETB+=typeof r.data==="string"?Math.round(r.data.length*0.75):0;info.via="native";info.status=r.status;info.ct=ct;info.final=r.url||url;info.len=t.length;
+   await netAdd(typeof r.data==="string"?Math.round(r.data.length*0.75):0);info.via="native";info.status=r.status;info.ct=ct;info.final=r.url||url;info.len=t.length;
    if(r.status>=200&&r.status<300)return t;const loc=h.Location||h.location;if(r.status>=300&&r.status<400&&loc&&(o._r||0)<4){return hget0(new URL(loc,url).href,Object.assign({},o,{_r:(o._r||0)+1}))}info.tries.push("native HTTP "+r.status);info.snip=t.replace(/\s+/g," ").slice(0,300)}else info.tries.push("native: není (běží v prohlížeči)")}
  catch(e){const em=String(e&&e.message||e);info.tries.push("native: "+em);if(hh&&/failed to connect|timed? ?out|timeout/i.test(em)&&!/Unable to resolve host/i.test(em))HDOWN[hh]=Date.now()}
+ if(info.status&&info.via==="native"){logEv("web odmítl: "+String(url).slice(0,80)+" "+info.status);throw{net:1,d:info.tries.join(" / "),dbg:info}}
  try{const x=await fetch(url);info.via="fetch";info.status=x.status;if(!x.ok)throw new Error("HTTP "+x.status);
   const ct=x.headers&&x.headers.get?x.headers.get("content-type"):"";let t;if(x.arrayBuffer){const u8=new Uint8Array(await x.arrayBuffer());NETB+=u8.length;t=decHtml(u8,ct)}else{t=await x.text();NETB+=t.length}info.len=t.length;return t}
  catch(e){info.tries.push("fetch: "+String(e&&e.message||e))}
@@ -1733,16 +1736,28 @@ const AUTH=[[/t[eě]hotn\p{L}*\s+kucha[rř]\p{L}*/iu,"těhotnej kuchař"]];
 const authOf=q=>{for(const[a,n]of AUTH)if(a.test(q)){const rest=q.replace(a," ").replace(/(^|\s)(od|recepty?)(?=\s|$)/giu," ").replace(/\s+/g," ").trim();return{site:"",q:(n+" "+(rest||"recept")).trim()}}return null};
 const SITES=[["","Všechny weby"],...Object.entries(GRP).map(([k,g])=>["grp:"+k,g.n+" ("+g.s.slice(0,2).join(", ")+"…)"]),["wb","Wikibooks (anglicky)"]];
 const hostOf=h=>{try{return new URL(h).hostname.replace(/^www\./,"")}catch(e){return""}};
-let SDBG=[],DDGB=0;
-const ENG=[["ddg",q=>"https://html.duckduckgo.com/html/?q="+encodeURIComponent(q)+"&kl=cz-cs","a.result__a",0],
- ["bing",q=>"https://www.bing.com/search?q="+encodeURIComponent(q)+"&setlang=cs&cc=CZ&count=30","li.b_algo h2 a, #b_results h2 a",1],
- ["yahoo",q=>"https://search.yahoo.com/search?p="+encodeURIComponent(q)+"&vl=lang_cs",".algo h3 a, h3.title a, .compTitle a",1],
+let SDBG=[];
+// vyhledávače: [jméno, adresa, kde jsou výsledky, hlavička počítače]
+const SZN=(q,n)=>"https://search.seznam.cz/?q="+encodeURIComponent(q)+(n?"&from="+n:""),SZA='a[data-e-a="heading"][title*="http"]';
+const KL=()=>({en:"us-en",ru:"ru-ru"}[LANG]||"cz-cs");
+const ENG=[["seznam",q=>SZN(q),SZA,0],["seznam-2",q=>SZN(q,10),SZA,0],
+ ["ddg",q=>"https://html.duckduckgo.com/html/?q="+encodeURIComponent(q)+"&kl="+KL(),"a.result__a",0],
+ ["yahoo",q=>"https://search.yahoo.com/search?p="+encodeURIComponent(q)+(/(^|\s)recept/i.test(q)?"&vl=lang_cs":"")+"&pz=30&n=30",".algo h3 a, h3.title a, .compTitle a",1],
+ ["bing",q=>"https://www.bing.com/search?q="+encodeURIComponent(q)+({en:"&setlang=en&cc=US",ru:"&setlang=ru&cc=CZ"}[LANG]||"&setlang=cs&cc=CZ")+"&count=30","li.b_algo h2 a, #b_results h2 a",1],
  ["mojeek",q=>"https://www.mojeek.com/search?q="+encodeURIComponent(q),"ul.results-standard h2 a, a.title",0],
- ["ddg-lite",q=>"https://lite.duckduckgo.com/lite/?q="+encodeURIComponent(q)+"&kl=cz-cs","a.result-link",0]];
+ ["ddg-lite",q=>"https://lite.duckduckgo.com/lite/?q="+encodeURIComponent(q)+"&kl="+KL(),"a.result-link",0]];
+// kdo chce ověření nebo nic nevrací, dostane pauzu a neptáme se ho zbytečně
+const EBLK={},eOff=n=>(EBLK[n.split("-")[0]]||0)>Date.now(),eBlk=(n,min)=>{EBLK[n.split("-")[0]]=Date.now()+min*60000};
+// na co je kdo dobrý: Seznam na češtinu, Yahoo a Bing na vybrané weby (site:), DuckDuckGo jen jednou za hledání
+const ENGP=q=>/site:/.test(q)?["yahoo","bing"]:/(^|\s)recept/i.test(q)?["seznam","ddg","seznam-2"]:LANG==="cs"?["yahoo","bing"]:["ddg","yahoo"];
+// přímé hledání na receptových webech, když vyhledávače mlčí
+const SS={"labuznik.cz":"www.labuznik.cz/hledani/?q=","varecha.pravda.sk":"varecha.pravda.sk/vyhladavanie/?q=","dobruchut.aktuality.sk":"dobruchut.aktuality.sk/vyhladavanie/?q=","1000.menu":"1000.menu/cooking/search?ms=1&str=","edimdoma.ru":"www.edimdoma.ru/search?q=","menunedeli.ru":"menunedeli.ru/recipe-search/?search=","novastrava.com":"novastrava.com/?s=","bbcgoodfood.com":"www.bbcgoodfood.com/search?q=","olivemagazine.com":"www.olivemagazine.com/search/?q=","recipetineats.com":"www.recipetineats.com/?s=","delish.com":"www.delish.com/search?q=","bonappetit.com":"www.bonappetit.com/search?q=","misya.info":"www.misya.info/?s=","cookist.it":"www.cookist.it/?s=","cucchiaio.it":"www.cucchiaio.it/ricerca.html?param=","ichkoche.at":"www.ichkoche.at/suche?q=","cocinadelirante.com":"www.cocinadelirante.com/?s="};
+const SSD={cs:["labuznik.cz","varecha.pravda.sk"],cy:["1000.menu","edimdoma.ru","menunedeli.ru"],en:["bbcgoodfood.com","recipetineats.com","olivemagazine.com"]};
+async function siteFind(h,q){const info={engine:h,q:q};SDBG.push(info);try{const u="https://"+SS[h]+encodeURIComponent(q),doc=new DOMParser().parseFromString(await hget(u),"text/html"),qw=qWords(q),r=recLinks(doc,u).filter(x=>!qw.length||simScore(qw,x.name+" "+safeDec(x.id))>=.5).slice(0,12);info.nalezeno=r.length;return r}catch(e){info.chyba=e&&e.d||String(e&&e.message||e);return[]}}
 function serpUrl(h){h=h||"";let y=h.match(/\/RU=([^/]+)\/RK=/);if(y)return decodeURIComponent(y[1]);let m=h.match(/[?&]uddg=([^&]+)/);if(m)return decodeURIComponent(m[1]);
  m=h.match(/bing\.com\/ck\/a\?.*[?&]u=a1([^&]+)/);if(m){try{return atob(decodeURIComponent(m[1]).replace(/-/g,"+").replace(/_/g,"/"))}catch(e){}}
  return h.startsWith("//")?"https:"+h:h}
-const SEH=/(^|\.)(yahoo\.com|yimg\.com|duckduckgo\.com|bing\.com|bing\.net|microsoft\.com|msn\.com|mojeek\.com|live\.com|go\.microsoft)$/;
+const SEH=/(^|\.)(yahoo\.com|yimg\.com|duckduckgo\.com|bing\.com|bing\.net|microsoft\.com|msn\.com|mojeek\.com|seznam\.cz|szn\.cz|imedia\.cz|zbozi\.cz|mapy\.(?:cz|com)|live\.com|go\.microsoft)$/;
 // ===== jména jídel v jiných jazycích: doslovný překlad hledá něco jiného („svíčková“ ≠ beef tenderloin, „сырники“ ≠ cheesecake) =====
 // česky;anglicky;rusky;ukrajinsky (varianty |, hledá se první)
 const DT0=`svíčková|svíčková na smetaně;svickova;свичкова;свічкова
@@ -1859,42 +1874,43 @@ const urlKey=u=>String(u).replace(/^https?:\/\/(?:www\.|m\.|amp\.)?/i,"").replac
 // stejný recept podruhé (stejný název na stejném webu, nebo přetištěný jinde se stejnými surovinami)
 const sameRec=(a,b)=>{const k=d=>_nz(d.n).replace(/[^a-zа-џґ-ӿ\d]/g,"");if(a.src&&b.src&&urlKey(a.src)===urlKey(b.src))return true;const same=k(a)===k(b);if(same&&hostOf(a.src||"")===hostOf(b.src||""))return true;const I=d=>new Set(d.ing.flatMap(g=>g[1].map(x=>_nz(x[2]).slice(0,6)+(Array.isArray(x[0])?x[0][0]:x[0]))));const A=I(a),B=I(b);if(A.size<4||Math.abs(A.size-B.size)>1)return false;let n=0;A.forEach(x=>{if(B.has(x))n++});return n/Math.max(A.size,B.size)>=.85};
 const dedup=(L,get,sc)=>{const o=[];L.slice().sort((a,b)=>sc(b)-sc(a)).forEach(x=>{const d=get(x);if(!d||!o.some(y=>{const e=get(y);return e&&sameRec(d,e)}))o.push(x)});return o};
-async function engine(e,qq){const info={engine:e[0],q:qq};
- if(/^ddg/.test(e[0])&&Date.now()-DDGB<20*60000){info.preskoceno="DDG chtěl ověření před chvílí";SDBG.push(info);return[]}
- try{const html=await hget(e[1](qq),{ua:!!e[3]});const doc=new DOMParser().parseFromString(html,"text/html");
-  if(/^ddg/.test(e[0])&&(LASTH.status===202||/bots use DuckDuckGo/i.test(html)))DDGB=Date.now();
-  const mk=a=>{const h=serpUrl(a.getAttribute("href"));let n=a.textContent.replace(/\s+/g," ").trim();if(/https?:\/\//.test(n))n=n.replace(/^.*https?:\/\/.*?(?:›\s*[a-z0-9_.-]*?)(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽА-ЯЁІЇЄ])/,"").replace(/^.*https?:\/\/\S+\s*/,"")||n;return{src:"url",id:h,name:n.slice(0,140),sub:hostOf(h),thumb:""}};
+async function engine(e,qq){const info={engine:e[0],q:qq},nf={};SDBG.push(info);
+ try{const html=await hget(e[1](qq),{ua:!!e[3],info:nf}),doc=new DOMParser().parseFromString(html,"text/html");
+  const mk=a=>{const h=serpUrl(a.getAttribute("href")).replace(/\/fotografie-\d+\/?$/,"/").replace(/\?str(?:anka|ana)=\d+$/,"");let n=a.textContent.replace(/\s+/g," ").trim();if(/https?:\/\//.test(n))n=n.replace(/^.*https?:\/\/.*?(?:›\s*[a-z0-9_.-]*?)(?=[A-ZÁČĎÉĚÍŇÓŘŠŤÚŮÝŽА-ЯЁІЇЄ])/,"").replace(/^.*https?:\/\/\S+\s*/,"")||n;return{src:"url",id:h,name:n.slice(0,140),sub:hostOf(h),thumb:""}};
   const ok=x=>/^https?:\/\//.test(x.id)&&x.name&&!SEH.test(hostOf(x.id))&&!isRoot(x.id)&&!isBad(x.name)&&!isBad(x.id);
   let r=[...doc.querySelectorAll(e[2])].map(mk).filter(ok);info.metoda="selektor";
   if(!r.length){const seen={};r=[...doc.querySelectorAll("a[href]")].map(mk).filter(x=>ok(x)&&x.name.length>=12&&!seen[x.id]&&(seen[x.id]=1));info.metoda="všechny odkazy"}
-  Object.assign(info,{status:LASTH.status,len:html.length,title:(doc.title||"").slice(0,80),odkazy:doc.querySelectorAll("a").length,nalezeno:r.length});
-  if(!r.length)info.text=(doc.body?doc.body.textContent:html).replace(/\s+/g," ").trim().slice(0,200);
-  SDBG.push(info);return r}
- catch(err){info.chyba=err&&err.d||String(err&&err.message||err);SDBG.push(info);return[]}}
+  Object.assign(info,{status:nf.status,len:html.length,title:(doc.title||"").slice(0,80),odkazy:doc.querySelectorAll("a").length,nalezeno:r.length});
+  if(!r.length){doc.querySelectorAll("script,style").forEach(x=>x.remove());info.text=(doc.body?doc.body.textContent:"").replace(/\s+/g," ").trim().slice(0,200);eBlk(e[0],/bots use DuckDuckGo|captcha|not a robot/i.test(html)?20:6)}
+  r.info=info;return r}
+ catch(err){const m=err&&err.d||String(err&&err.message||err);info.chyba=m;if(/HTTP (?:4|5)\d\d/.test(m))eBlk(e[0],20);return[]}}
 const onSite=(u,sites)=>{const h=hostOf(u).replace(/^m\./,"");return sites.some(s=>h===s||h.endsWith("."+s))};
 const RELW=/recept|рецепт|recipe|rezept|ricett|recette|przepis|receta|vaření|готов|страв/i;
 function relOk(x,sites,qw){if(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af\u0600-\u06ff]/.test(x.name))return false;
  if(sites&&sites.length)return onSite(x.id,sites);
  return isRecUrl(x.id)||onSite(x.id,ALLS.concat(S.sites||[]))||RELW.test(x.name+" "+safeDec(x.id))||(qw&&qw.length&&simScore(qw,x.name+" "+safeDec(x.id))>=0.6&&!/wikipedia|youtube|facebook|instagram|tiktok|pinterest/.test(x.id))}
-async function ddg(qq,sites){const qw=qWords(qq.replace(/\(.*?\)/g,"")),got=[],E=ENG.filter(e=>!(/^ddg/.test(e[0])&&Date.now()-DDGB<20*60000));
- const run=async e=>{const all=await engine(e,qq),r=all.filter(x=>relOk(x,sites,qw));if(!r.length&&all.length){const L=SDBG[SDBG.length-1];if(L)L.zahozeno=all.slice(0,6).map(x=>x.name.slice(0,50)+" · "+x.sub)}if(r.length)got.push(r)};
- await Promise.all(E.slice(0,2).map(run));for(const e of E.slice(2)){if(got.reduce((a,r)=>a+r.length,0)>=6)break;await run(e)}
+async function serp(qq,sites){const qw=qWords(qq.replace(/\(.*?\)/g,"")),got=[],st=/site:/.test(qq),P=ENGP(qq),E=P.concat(ENG.map(e=>e[0]).filter(n=>!P.includes(n))).filter(n=>!eOff(n)&&!(st&&/^seznam/.test(n))).map(n=>ENG.find(e=>e[0]===n)),k=()=>got.reduce((a,r)=>a+r.length,0);
+ const run=async e=>{const all=await engine(e,qq),r=all.filter(x=>relOk(x,sites,qw));if(!r.length&&all.length&&all.info)all.info.zahozeno=all.slice(0,6).map(x=>x.name.slice(0,50)+" · "+x.sub);if(r.length)got.push(r)};
+ // první parta najednou; jakmile je z čeho brát, na opozdilce se čeká už jen chvilku
+ await new Promise(ok=>{let n=Math.min(E.length,P.length);if(!n)return ok();E.slice(0,n).forEach(e=>run(e).then(()=>{if(!--n)ok();else if(k()>=7)setTimeout(ok,1200)}))});
+ for(const e of E.slice(P.length)){if(k()>=6||eOff(e[0]))continue;await run(e)}
  const M=new Map();got.forEach(r=>r.forEach((x,i)=>{const k=urlKey(x.id),o=M.get(k);if(o)o.rr+=1/(i+6);else M.set(k,Object.assign(x,{rr:1/(i+6)}))}));return[...M.values()].sort((a,b)=>b.rr-a.rr)}
-async function webSearch(q,site){SDBG=[];
- let sites=site?[site]:[],qs=[q],sfx=site||/(recept|recipe|receta|ricetta|recette|rezept|рецепт)/i.test(q)?"":/[\u0400-\u04ff]/.test(q)?" рецепт":" recept";
+async function webSearch(q,site){if(SDBG.length>40)SDBG=[];const cyr=/[\u0400-\u04ff]/.test(q);
+ let sites=site?[site]:[],qs=[q],sfx=site||/(recept|recipe|receta|ricetta|recette|rezept|рецепт)/i.test(q)?"":cyr?" рецепт":LANG==="en"?" recipe":" recept";
  if(/^grp:/.test(site)){const G=GRP[site.slice(4)];sites=G?G.s:(S.sites||[]);if(!sites.length)return[];
-  if(G&&G.l!=="cs"&&!/[\u0400-\u04ff]/.test(q)&&!/^(recipe|рецепт)/i.test(q)){try{qs=[G.w+" "+(await mm(q,G.l,"cs")).replace(/[.!?]+$/,"")]}catch(e){qs=[q]}}sfx=""}
- const sq=sites.length?"("+sites.map(x=>"site:"+x).join(" OR ")+") ":"";const seen={},out=[];
- const addR=r=>r.forEach(x=>{if(!seen[x.id]){seen[x.id]=1;out.push(x)}});
- for(const x of qs)addR(await ddg(sq+x+sfx,sites));
- if(/^grp:/.test(site)&&sites.length>2){try{const hs=()=>new Set(out.map(o=>hostOf(o.id).replace(/^www\./,"")));const H=hs();const miss=sites.filter(x=>![...H].some(h=>h===x||h.endsWith("."+x)));
-  if(H.size<4&&miss.length){const pick=out.length>=8?[]:miss.sort(()=>Math.random()-.5).slice(0,3);const rs=await Promise.all(pick.map(x=>ddg("site:"+x+" "+qs[0]+sfx,[x]).catch(()=>[])));rs.forEach(addR)}
-  const by={};out.forEach(o=>{const h=hostOf(o.id);(by[h]=by[h]||[]).push(o)});const ks=Object.keys(by),rr=[];for(let i=0;rr.length<out.length;i++)ks.forEach(k=>{if(by[k][i])rr.push(by[k][i])});out.splice(0,out.length,...rr)}catch(e){}}
- if(!out.length&&sites.length>1)for(const x of qs)addR(await ddg(x+sfx,sites));
+  if(G&&G.l!=="cs"&&!cyr&&!/^(recipe|рецепт)/i.test(q)){try{qs=[G.w+" "+(await mm(q,G.l,"cs")).replace(/[.!?]+$/,"")]}catch(e){qs=[q]}}sfx=""}
+ const sq=sites.length?"("+sites.map(x=>"site:"+x).join(" OR ")+") ":"",seen={},out=[],addR=r=>r.forEach(x=>{const k=urlKey(x.id);if(!seen[k]){seen[k]=1;out.push(x)}});
+ // jeden vybraný web, který umíme prohledat přímo → zeptat se i jeho
+ const core=qs[0].replace(/(^|\s)(recept\p{L}*|recipes?|receta|ricetta|recette|rezept|рецепт\p{L}*)(?=\s|$)/giu," ").replace(/\s+/g," ").trim(),direct=async L=>{(await Promise.all(L.slice(0,3).map(h=>siteFind(h,core)))).forEach(addR)};
+ const one=sites.length===1&&SS[sites[0]]&&core?direct(sites):null;
+ for(const x of qs)addR(await serp(sq+x+sfx,sites));await one;
+ // vyhledávače mlčí → přímo receptové weby
+ if(!one&&core&&out.length<4)await direct(sites.length?sites.filter(h=>SS[h]):SSD[/[\u0400-\u04ff]/.test(core)?"cy":LANG==="en"||/^recipe\s/i.test(q)?"en":"cs"]);
+ if(!out.length&&sites.length>1)for(const x of qs)addR(await serp(x+sfx,sites));
  if(!out.length)throw{empty:1,dbg:SDBG};
  return spread(out,[qTok(q),qTok(qs[0])]).slice(0,30)}
 // nejnadějnější odkazy napřed, ale ne všechny z jednoho webu
-function spread(L,A){const P=L.map((x,i)=>[x,candS(x,A)-i*.001]),o=[],n={};while(P.length){let b=0,bs=-1e9;for(let i=0;i<P.length;i++){const v=P[i][1]-(n[hostOf(P[i][0].id)]||0)*.35;if(v>bs){bs=v;b=i}}const x=P.splice(b,1)[0][0],h=hostOf(x.id);n[h]=(n[h]||0)+1;o.push(x)}return o}
+function spread(L,A,bon){const P=L.map((x,i)=>[x,candS(x,A)+(bon?bon(x):0)-i*.001]),o=[],n={};while(P.length){let b=0,bs=-1e9;for(let i=0;i<P.length;i++){const v=P[i][1]-(n[hostOf(P[i][0].id)]||0)*.35;if(v>bs){bs=v;b=i}}const x=P.splice(b,1)[0][0],h=hostOf(x.id);n[h]=(n[h]||0)+1;o.push(x)}return o}
 function ldRecipe(doc){const out=[];
  const walk=o=>{if(!o||typeof o!=="object")return;if(Array.isArray(o)){o.forEach(walk);return}const t=o["@type"];if((Array.isArray(t)?t:[t]).some(x=>/^Recipe$/i.test(String(x))))out.push(o);if(o["@graph"])walk(o["@graph"])};
  doc.querySelectorAll('script[type="application/ld+json"]').forEach(sc=>{try{walk(JSON.parse(sc.textContent.trim()))}catch(e){}});return out[0]||null}
@@ -1927,17 +1943,22 @@ function headList(doc,re,kind){
    if(/^H[1-3]$/.test(tg)&&(out.length||IH.test(_tx(n))||SH.test(_tx(n))))break}
   if(out.length)return _uq(out)}
  return[]}
+// recept pro stroje (ld+json) je v hlavičce: stačí rozebrat ji, ne celý web
+const liteDoc=h=>{const L=h.match(/<script[^>]*ld\+json[^>]*>[\s\S]*?<\/script>/gi);if(!L||!/"recipeIngredient"/.test(L.join("")))return null;return new DOMParser().parseFromString((h.match(/<html[^>]*>/i)||["<html>"])[0]+"<head>"+(h.match(/<title[^>]*>[\s\S]*?<\/title>/i)||[""])[0]+(h.match(/<meta[^>]+property=["']?og:[^>]+>/gi)||[]).join("")+L.join("")+"</head><body></body></html>","text/html")};
+// „Pravá hospodská klasika“ neříká, co to je: když název nesedí s adresou stránky, vezme se ten z titulku
+function nameBy(n,doc,url){let p="";try{p=safeDec(new URL(url).pathname).split("/").filter(x=>/\p{L}{4}/u.test(x)).pop()||""}catch(e){}const U=wordsOf(p).filter(w=>w.length>3&&!QFILL.test(w)),hit=t=>wordsOf(t).some(w=>w.length>3&&U.some(u=>u.slice(0,5)===w.slice(0,5)));if(!n||!U.length||hit(n))return n;
+ for(const e of ['meta[property="og:title"]',"h1","title"].map(q=>doc.querySelector(q))){const x=e?(e.getAttribute("content")||e.textContent||"").replace(/\s+/g," ").trim():"";if(x&&x.length<140&&hit(x))return x}return n}
 function extractRecipe(doc,url){const how=[];let ings=[],st=[],name="",thumb="",cat="",por=4,cas="";
  const rc=ldRecipe(doc);
  if(rc){ings=[].concat(rc.recipeIngredient||rc.ingredients||[]).map(ltx).filter(Boolean);st=lsteps(rc.recipeInstructions);name=ltx(rc.name);
   const th=(Array.isArray(rc.image)?rc.image[0]:rc.image);thumb=typeof th==="string"?th:th&&th.url||"";
   cat=[].concat(rc.recipeCategory||[]).concat(rc.keywords||[]).join(" ");por=parseInt(String([].concat(rc.recipeYield||[])[0]||"").match(/\d+/))||4;cas=isoMin(rc.totalTime||rc.cookTime||"");
   how.push("ld+json: "+ings.length+"/"+st.length)}else how.push("ld+json: žádný Recipe")
- const tryS=(lbl,i,s)=>{if(ings.length&&st.length)return;if(!ings.length)ings=i;if(!st.length)st=s;how.push(lbl+": "+i.length+"/"+s.length)};
- tryS("microdata",selList(doc,"[itemprop=recipeIngredient],[itemprop=ingredients]"),selList(doc,"[itemprop=recipeInstructions]"));
- const ss=SSEL.find(x=>x[0].test(url));if(ss)tryS("web "+hostOf(url),selList(doc,ss[1]),selList(doc,ss[2]));
- tryS("třídy",selList(doc,'li[class*="ingredient" i],[class*="ingredient" i] li'),selList(doc,'[class*="instruction" i] li,[class*="step" i] li,li[class*="step" i],[class*="step-text" i],[class*="step_desc" i]'));
- tryS("nadpisy",headList(doc,IH,"i"),headList(doc,SH,"s"));
+ const tryS=(lbl,i,s)=>{if(ings.length&&st.length)return;i=i();s=s();if(!ings.length)ings=i;if(!st.length)st=s;how.push(lbl+": "+i.length+"/"+s.length)};
+ tryS("microdata",()=>selList(doc,"[itemprop=recipeIngredient],[itemprop=ingredients]"),()=>selList(doc,"[itemprop=recipeInstructions]"));
+ const ss=SSEL.find(x=>x[0].test(url));if(ss)tryS("web "+hostOf(url),()=>selList(doc,ss[1]),()=>selList(doc,ss[2]));
+ tryS("třídy",()=>selList(doc,'li[class*="ingredient" i],[class*="ingredient" i] li'),()=>selList(doc,'[class*="instruction" i] li,[class*="step" i] li,li[class*="step" i],[class*="step-text" i],[class*="step_desc" i]'));
+ tryS("nadpisy",()=>headList(doc,IH,"i"),()=>headList(doc,SH,"s"));
  const h1=doc.querySelector("h1"),og=doc.querySelector('meta[property="og:title"]'),im=doc.querySelector('meta[property="og:image"]');
  name=name||(h1&&_tx(h1))||(og&&og.content)||doc.title||"";thumb=thumb||(im?im.content:"");
  return{ok:ings.length>0&&st.length>0,ings:ings,st:st,name:name,thumb:thumb,cat:cat,por:por,cas:cas,rc:rc,how:how}}
@@ -1979,14 +2000,15 @@ async function urlImport0(url,retry){url=normU(url);
  if(/(^|\.)instagram\.com$/.test(hostOf(url)))return igImport(url);
  if(/(^|\.)(facebook\.com|fb\.watch|tiktok\.com)$/.test(hostOf(url)))throw{social:1};
  if(/(^|\.)(youtube\.com|youtu\.be)$/.test(hostOf(url)))return ytImport(url);
- const html=await hget(url,{ua:!!retry}),doc=new DOMParser().parseFromString(html,"text/html");
- if((/Just a moment|Attention Required|DDoS-Guard|Проверка браузера|Access denied|captcha/i.test(doc.title)||(html.length<30000&&BLOCK.test(html)))&&!ldRecipe(doc))throw{block:1,dbg:pageDbg(doc,html)};
- const ex=extractRecipe(doc,url),DT=detD();
+ const html=await hget(url,{ua:!!retry}),DT=detD();let doc=liteDoc(html),ex=doc&&extractRecipe(doc,url);
+ if(!(ex&&ex.ok&&ex.ings.length>1&&ex.thumb&&ex.st.join("").length>60&&(ex.rc&&ex.rc.aggregateRating||!/itemprop=["']?ratingValue/i.test(html)))){doc=new DOMParser().parseFromString(html,"text/html");ex=null}
+ if(!ex&&(/Just a moment|Attention Required|DDoS-Guard|Проверка браузера|Access denied|captcha/i.test(doc.title)||(html.length<30000&&BLOCK.test(html)))&&!ldRecipe(doc))throw{block:1,dbg:pageDbg(doc,html)};
+ if(!ex)ex=extractRecipe(doc,url);
  // web bez strojově čitelného receptu: přečíst text stránky detektorem
  if(!ex.ok&&!CATU.test(url)){try{const d0=DT.text(pageText(doc)),nq=d0.info.nq;logEv("detektor na stránce "+hostOf(url)+": jistota "+d0.conf+", "+d0.info.ni+"/"+d0.info.ns);
    if(d0.conf>=68&&d0.info.ni>2&&nq>2&&d0.info.ns){const nm=String(ex.name||"").replace(/\s*[|–»-]\s*[^|–»-]{2,40}$/,"").trim();return detDraft(d0,{n:nm.length>2&&nm.length<110?DT.title(nm):d0.n,src:url,sub:hostOf(url),thumb:https(ex.thumb||""),kat:(ex.cat||"").slice(0,200),rt:rateOf(ex.rc,doc)||undefined})}}catch(e){logEv("detektor na stránce chyba: "+(e&&e.message||e))}
   const L0=ldListLinks(doc,url),sn={};const L=L0.concat(recLinks(doc,url)).filter(x=>!sn[x.id]&&(sn[x.id]=1));if(!retry&&!L.length&&html.length<200000){try{return await urlImport(url,1)}catch(e){}}throw{noparse:1,links:L,dbg:pageDbg(doc,html,ex)}}
- let{ings,st,name,thumb,cat,por,cas,rc}=ex;cat+=" "+(name||"");name=DT.title(name)||hostOf(url);
+ let{ings,st,name,thumb,cat,por,cas,rc}=ex;cat+=" "+(name||"");name=DT.title(nameBy(name,doc,url))||hostOf(url);
  let lang=(doc.documentElement.getAttribute("lang")||(rc&&rc.inLanguage)||"").toString().slice(0,2).toLowerCase();
  const all=ings.join(" ")+" "+st.join(" ");
  const dl=DT.lang(all);if(dl.lg&&dl.p>.55)lang=dl.lg; // web často hlásí špatný jazyk, rozhoduje text
@@ -2029,11 +2051,14 @@ const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g," ");
 const stars=r=>r?`<span class="rt">★ ${String(r.v).replace(".",LANG==="en"?".":",")}${r.c?` <small>(${fmtN(r.c)} ${_t("hodnocení")})</small>`:""}</span>`:"";
 const https=u=>String(u||"").replace(/^http:\/\//i,"https://");
 const recInfo=d=>{const n=d.ing.flatMap(g=>g[1]).length;return`<small class="sub">${d.cas?"⏱ "+esc(d.cas)+" · ":""}${_t("surovin")}: ${n}</small>`};
+// karty výsledků: co se nezměnilo, zůstává na místě (fotky neblikají)
+const CTPL=document.createElement("template");
+function putCards(box,L,ex){const o=new Map([...box.children].map(e=>[e._h,e])),keep=L.map((x,i)=>{const h=rcard(x,"#",ex(x));let e=o.get(h);if(e)o.delete(h);else{CTPL.innerHTML=h;e=CTPL.content.firstElementChild;e._h=h}e.querySelector("[data-i]").dataset.i=i;return e});o.forEach(e=>e.remove());keep.forEach((e,i)=>{if(box.children[i]!==e)box.insertBefore(e,box.children[i]||null)})}
 function rcard(x,i,extra){const d=x.d||{},th=https(d.thumb||x.thumb),nm=d.n||x.name,sb=d.sub||x.sub;const sv=R.some(r=>r.src&&(r.src===d.src||r.src===x.id));
  const u=/^https?:\/\//.test(x.id||"")?x.id:(d.src||"");
  return `<div class="rcw">${u?`<a class="rco" href="${esc(https(u))}" target="_blank" rel="noopener" aria-label="${_t("Otevřít na webu")}">↗</a>`:""}<button class="opt rc" data-i="${i}">${th?`<img src="${esc(th)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<span class="rc0"></span>`}<span class="rcb"><b>${sv?`<span class="svd">✓ ${_t("uloženo")}</span> `:""}${esc(nm)}</b><small class="sub">${esc(sb)}</small>${x.d&&x.d.lg&&x.d.lg!=="cs"?`<small class="sub lgb" style="display:block">🌐 ${esc(_t(LGN[x.d.lg]||x.d.lg))} · ${_t("přeložíš v receptu")}</small>`:""}${x.d&&algOn()&&algHits(x.d.ing).length?`<small class="sub algs">⚠ ${esc(algNames(algHits(x.d.ing)))}</small>`:""}${x.d?stars(x.d.rt)||`<small class="sub">${_t("bez hodnocení")}</small>`:x.list?`<small class="sub">${_t("seznam receptů")}</small>`:x.fail?`<small class="sub">${_t("nejde načíst")}</small>`:x.src==="url"?`<small class="sub busy">${_t("načítám…")}</small>`:""}${extra||""}</span></button></div>`}
 function findview(){
- app.innerHTML=head(_t("Hledat na internetu"),1)+`<p class="hint" style="margin-top:0">${_t("Hledá recepty na webech, nebo sem vlož odkaz na libovolný recept. Cizojazyčné recepty se otevřou v původním jazyce a přeložíš je tlačítkem v receptu.")}</p><label class="fl">${_t("Kde hledat")}<select class="search" id="fs" style="margin:4px 0 0">${SITES.map(([v,n])=>`<option value="${v}">${v&&v!=="wb"&&!/^grp:/.test(v)?n:_t(n.replace(/ \(.*$/,""))+(n.includes("(")?" "+n.slice(n.indexOf("(")):"")}</option>`).join("")}${(S.sites||[]).length?`<option value="grp:my">${_t("Moje weby")} (${S.sites.length})</option>`+S.sites.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(""):""}</select></label><div style="display:flex;gap:8px;margin:6px 0"><button class="opt" id="fadd" style="flex:1;text-align:center">+ ${_t("Přidat web")}</button><button class="opt" id="fdel" style="flex:1;text-align:center">${_t("Odebrat web")}</button></div><div class="pxr"><input class="search" id="fq" style="margin:0" type="search" placeholder="${_t("Hledat nebo vložit odkaz")}"><button class="save" id="fg" style="width:auto;padding:0 18px">${_t("Hledat")}</button></div><label class="opt" style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="ffo"${S.fo===0?"":" checked"}> ${_t("Hledat i na zahraničních webech (recept pak přeložíš)")}</label><p class="hint" id="fm2"></p><div id="fr"></div><p class="hint" id="fnet"></p>`;
+ app.innerHTML=head(_t("Hledat na internetu"),1)+`<p class="hint" style="margin-top:0">${_t("Hledá recepty na webech, nebo sem vlož odkaz na libovolný recept. Cizojazyčné recepty se otevřou v původním jazyce a přeložíš je tlačítkem v receptu.")}</p><label class="fl">${_t("Kde hledat")}<select class="search" id="fs" style="margin:4px 0 0">${SITES.map(([v,n])=>`<option value="${v}">${v&&v!=="wb"&&!/^grp:/.test(v)?n:_t(n.replace(/ \(.*$/,""))+(n.includes("(")?" "+n.slice(n.indexOf("(")):"")}</option>`).join("")}${(S.sites||[]).length?`<option value="grp:my">${_t("Moje weby")} (${S.sites.length})</option>`+S.sites.map(x=>`<option value="${esc(x)}">${esc(x)}</option>`).join(""):""}</select></label><div style="display:flex;gap:8px;margin:6px 0"><button class="opt" id="fadd" style="flex:1;text-align:center">+ ${_t("Přidat web")}</button><button class="opt" id="fdel" style="flex:1;text-align:center">${_t("Odebrat web")}</button></div><div class="pxr"><input class="search" id="fq" style="margin:0" type="search" placeholder="${_t("Hledat nebo vložit odkaz")}"><button class="save" id="fg" style="width:auto;padding:0 18px">${_t("Hledat")}</button></div><label class="opt" style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="ffo"${S.fo===0?"":" checked"}> ${_t("Hledat i na zahraničních webech (recept pak přeložíš)")}</label><p class="hint" id="fm2"></p><div id="fso"></div><div id="fr"></div><p class="hint" id="fnet"></p>`;
  const msg=(t,b)=>{const e=$("#fm2");if(e){const o=e.nextElementSibling;if(o&&o.classList.contains("dbg"))o.remove();e.textContent=t;e.classList.toggle("busy",!!b)}if(!b)FV.m=t};
  FV=FV||{items:[]};
  const imp=async it=>{
@@ -2048,19 +2073,19 @@ function findview(){
    draft=d;location.hash="e-new"}
   catch(e){if($("#fm2")){errBox($("#fm2"),e);$("#fr").style.pointerEvents=""}}};
  let eg=0;
- const list=()=>{const fs=x=>x.d?(x.fsc!=null?x.fsc:(x.fsc=recScore(x.d,FV.qa&&FV.qa.length?dishRel(FV.qa,x.d).r:null))):-1;FV.items=FV.items.filter(x=>!x.fail);if(!FV.hold)FV.items=dedup(FV.items.filter(x=>x.d),x=>x.d,fs).concat(FV.items.filter(x=>!x.d));const rated=FV.items.some(x=>x.d&&x.d.rt);$("#fr").innerHTML=(FV.items.length>1?`<button class="ghost" id="fsort" style="width:100%;padding:10px;margin-bottom:8px"${rated?"":" disabled"}>${_t("Seřadit podle hodnocení")}</button>`:"")+FV.items.slice(0,40).map((x,i)=>rcard(x,i,x.d?recInfo(x.d):"")).join("")};
- let fb0=0;const netShow=()=>{const e=$("#fnet");if(e)e.textContent=_t("Staženo")+" "+netMB(fb0)+" ("+_t("bez náhledových fotek")+")"};
+ const list=()=>{const fs=x=>x.d?(x.fsc!=null?x.fsc:(x.fsc=recScore(x.d,FV.qa&&FV.qa.length?dishRel(FV.qa,x.d).r:null))):-1;FV.items=FV.items.filter(x=>!x.fail);if(!FV.hold)FV.items=dedup(FV.items.filter(x=>x.d),x=>x.d,fs).concat(FV.items.filter(x=>!x.d));const rated=FV.items.some(x=>x.d&&x.d.rt);$("#fso").innerHTML=FV.items.length>1?`<button class="ghost" id="fsort" style="width:100%;padding:10px;margin-bottom:8px"${rated?"":" disabled"}>${_t("Seřadit podle hodnocení")}</button>`:"";putCards($("#fr"),FV.items.slice(0,40),x=>x.d?recInfo(x.d):"")},lz=()=>{clearTimeout(FV.dt);const w=700-(Date.now()-(FV.tch||0));if(w>0)FV.dt=setTimeout(lz,w);else if($("#fr"))list()};
+ let fb0=0;const netShow=()=>{const e=$("#fnet");if(e)e.textContent=_t("Staženo")+" "+netMB(fb0)+(RXB?"":" ("+_t("bez náhledových fotek")+")")};
  const enrich=async()=>{const g=++eg,q=FV.items.filter(x=>x.src==="url"&&!x.d&&!x.list&&!x.fail).slice(0,15);
   const one=async()=>{for(;;){if(NETB-fb0>31457280)return;const x=q.shift();if(!x||g!==eg)return;try{x.d=await urlImport(x.id);if(algAvoid()&&algHits(x.d.ing).length){x.fail=1;x.algx=1}}catch(e){if(e&&e.noparse&&e.links&&e.links.length){x.list=1;x.links=e.links;
      const qw=qWords(FV.q||""),seen=new Set(FV.items.map(y=>y.id)),add=e.links.filter(l=>!seen.has(l.id)).map(l=>Object.assign(l,{sc:simScore(qw,l.name+" "+safeDec(l.id))})).filter(l=>!qw.length||l.sc>=0.5).sort((a,b)=>b.sc-a.sc).slice(0,8);
-     const i=FV.items.indexOf(x);FV.items.splice(i,1,...add);q.push(...add)}else x.fail=1}if(g===eg&&$("#fr"))list()}};
-  await Promise.all([one(),one(),one()]);if(g===eg)netShow()};
+     const i=FV.items.indexOf(x);FV.items.splice(i,1,...add);q.push(...add)}else x.fail=1}if(g===eg)lz()}};
+  await Promise.all([one(),one(),one(),one(),one()]);await netNow();if(g===eg)netShow()};
  const go=async()=>{STOP=false;let q=$("#fq").value.trim();{const u=pickUrl(q);if(u&&q!==u&&/\s/.test(q)){q=u;$("#fq").value=u}else if(u)q=u}if(!q)return;
   if(/^https?:\/\//i.test(q)){imp({src:"url",id:q});return}
   if(isBad(q)){msg(_t("Tohle hledání není povoleno."));return}
   if(OFFL()){msg(_t("Musíte být připojeni k internetu."));return}
   {const au=authOf(q);if(au){q=au.q;$("#fq").value=q;$("#fs").value=""}}
-  const site=$("#fs").value;FV.q=$("#fq").value;FV.site=site;FV.hold=0;FV.qa=[qTok(q)];msg(_t("Hledám…"),1);$("#fr").innerHTML="";fb0=NETB;
+  const site=$("#fs").value;FV.q=$("#fq").value;FV.site=site;FV.hold=0;FV.qa=[qTok(q)];msg(_t("Hledám…"),1);$("#fr").innerHTML=$("#fso").innerHTML="";SDBG=[];fb0=await netNow();
   try{
    if(site==="wb"){if(/[^\x00-\x7f]/.test(q))q=await mm(q,"en","cs");q=q.replace(/[.!?]+$/,"");FV.items=await wbSearch(q)}
    else{let fe=null;try{FV.items=await webSearch(q,site)}catch(e){FV.items=[];fe=e}
@@ -2075,13 +2100,14 @@ function findview(){
    msg("");list();enrich()}
   catch(e){errBox($("#fm2"),e)}};
  // jakmile uživatel na seznam sáhne, pořadí se už pod prstem nemění
- $("#fr").addEventListener("pointerdown",()=>{FV.hold=1});
+ $("#fr").addEventListener("pointerdown",()=>{FV.hold=1;FV.tch=Date.now()});
+ $("#fso").onclick=e=>{if(!e.target.closest("#fsort"))return;FV.hold=1;FV.items.sort((a,b)=>rScore(b)-rScore(a));list()};
  $("#ffo").onchange=e=>{S.fo=e.target.checked?1:0;save()};
  $("#fadd").onclick=()=>{const v=prompt(_t("Adresa webu s recepty (např. cookpad.com)"));if(!v)return;const h=hostOf(/^https?:/i.test(v)?v:"https://"+v.trim());if(!h||h.indexOf(".")<0)return;S.sites=[...new Set([...(S.sites||[]),h])];save();findview();$("#fs").value=h};
  $("#fdel").onclick=()=>{const v=$("#fs").value;if((S.sites||[]).includes(v)){if(confirm(_t("Odebrat web")+" "+v+"?")){S.sites=S.sites.filter(x=>x!==v);save();findview()}}else msg(_t("Vyber vlastní web v seznamu."))};
  $("#fg").onclick=go;$("#fq").onkeydown=e=>{if(e.key==="Enter")go()};$("#fq").addEventListener("paste",e=>{const t=e.clipboardData&&e.clipboardData.getData("text/plain");const u=pickUrl(t);if(u&&u!==String(t).trim()){e.preventDefault();$("#fq").value=u;go()}});
  if(FV.auto){FV.auto=0;$("#fq").value=FV.q;go()}
- $("#fr").onclick=e=>{if(e.target.closest("#fsort")){FV.hold=1;FV.items.sort((a,b)=>rScore(b)-rScore(a));list();return}const b=e.target.closest("[data-i]");if(b)imp(FV.items[+b.dataset.i])}
+ $("#fr").onclick=e=>{const b=e.target.closest("[data-i]");if(b)imp(FV.items[+b.dataset.i])}
  if(FV.q!=null){$("#fq").value=FV.q;if(FV.site!=null)$("#fs").value=FV.site;if(FV.items.length){list();enrich()}if(FV.m)msg(FV.m)}}
 
 const KH={fav:350,snidane:42,rychlovky:200,polevky:38,hlavni:16,prilohy:95,sladke:335,slane:205,pecene:25,nepecene:270,svacina:60,ostatni:180,napoje:190,salaty:120};
@@ -2444,7 +2470,7 @@ const loadImg=(src,cors)=>new Promise((ok,no)=>{const im=new Image();if(cors)im.
 async function fetchImg(url,alt){try{return await loadImg(url,true)}catch(e){}try{return await nativeImg(url)}catch(e){}if(alt&&alt!==url){try{return await nativeImg(alt)}catch(e){}}const b=await(await fetch(url)).blob();return await loadImg(URL.createObjectURL(b),false)}
 async function nativeImg(url){const C=window.Capacitor;if(!(C&&C.nativePromise))throw new Error("no native");
  const r=await C.nativePromise("CapacitorHttp","request",{url:url,method:"GET",responseType:"blob",headers:{"User-Agent":UA,"Accept":"image/*"}});
- if(!(r.status>=200&&r.status<300)||typeof r.data!=="string")throw new Error("HTTP "+r.status);NETB+=Math.round(r.data.length*0.75);
+ if(!(r.status>=200&&r.status<300)||typeof r.data!=="string")throw new Error("HTTP "+r.status);await netAdd(Math.round(r.data.length*0.75));
  const h=r.headers||{},ct=(h["Content-Type"]||h["content-type"]||"image/jpeg").split(";")[0];
  return loadImg(r.data.startsWith("data:")?r.data:"data:"+ct+";base64,"+r.data,false)}
 const SW=/^(recept|recepty|recipe|jidlo|food|dish|domaci|nejlepsi|jednoduchy|rychly|s|se|a|na|do|ze|z|od|pro|bez|jako|with|and|the|of|в|с|и|на)$/;
@@ -2476,9 +2502,9 @@ async function siteImgs(q,max){let r=[];const info={zdroj:"receptové weby"};IDB
   const rc=ldRecipe(doc);if(!rc)return;const im=Array.isArray(rc.image)?rc.image[0]:rc.image;let u=typeof im==="string"?im:im&&im.url;if(!u||/logo|icon|favicon|placeholder|default|avatar|sprite|banner/i.test(u))return;
   const sc=simScore(qWords(q),ltx(rc.name)+" "+x.name);if(u&&/^https?:/.test(u)&&!isBad(x.name))o.push({th:https(u),full:https(u),t:x.name+" · "+x.sub,sc:sc})}catch(e){}}));return o.sort((a,b)=>b.sc-a.sc)}
 async function ddgImgs(q,qw0){const qw=qw0||qWords(q),o=[],info={zdroj:"duckduckgo"};IDBG.push(info);
- if(Date.now()-DDGB<20*60000){info.preskoceno="DDG chtěl ověření před chvílí";return o}
+ if(eOff("ddg")){info.preskoceno="DDG chtěl ověření před chvílí";return o}
  try{const h=await hget("https://duckduckgo.com/?q="+encodeURIComponent(q)+"&iax=images&ia=images&kp=1",{ua:1});info.status=LASTH.status;
-  const m=h.match(/vqd=["']?([\d-]+)/)||h.match(/"vqd"\s*:\s*"([\d-]+)"/);if(!m){info.text="token nenalezen · "+h.replace(/\s+/g," ").slice(0,120);if(LASTH.status===202)DDGB=Date.now();return o}
+  const m=h.match(/vqd=["']?([\d-]+)/)||h.match(/"vqd"\s*:\s*"([\d-]+)"/);if(!m){info.text="token nenalezen · "+h.replace(/\s+/g," ").slice(0,120);if(LASTH.status===202)eBlk("ddg",20);return o}
   const t=await hget("https://duckduckgo.com/i.js?l=cz-cs&o=json&q="+encodeURIComponent(q)+"&vqd="+m[1]+"&f=,,,,,&p=1",{ua:1,hdr:{"Referer":"https://duckduckgo.com/","Accept":"application/json, text/javascript, */*; q=0.01","X-Requested-With":"XMLHttpRequest"}});
   info.len=t.length;let j={};try{j=JSON.parse(t)}catch(e){info.text=t.replace(/\s+/g," ").slice(0,120)}
   const rs=j.results||[];info.nalezeno=rs.length;rs.forEach(x=>imgPush(o,qw,x.image,x.thumbnail,(x.title||"")+" "+(x.source||""),x.url));info.poFiltru=o.length}
@@ -3358,8 +3384,8 @@ const isCyr=t=>/[Ѐ-ӿ]/.test(t);
 let IREV=null;
 async function toCs(t){t=t.replace(/\s*\(.*?\)/g,"").trim();if(!isCyr(t))return t;
  if(!IREV){IREV={};[IRU,IUK,IRX].forEach(D=>Object.entries(D).forEach(([c,r])=>{const k=_nz(r);if(!IREV[k])IREV[k]=c}))}
- const k=_nz(t);if(IREV[k])return IREV[k];
- const ws=k.match(/[\u0430-\u045f\u0491-\u04ff]{3,}/g)||[];for(const w of ws){const st=w.slice(0,Math.max(3,w.length-2));const hit=Object.keys(IREV).find(v=>v.split(/\s+/).some(x=>x.startsWith(st)));if(hit)return IREV[hit]}try{return(await mm(t,"cs","ru")).replace(/[.!?]+$/,"")}catch(e){return t}}
+ const k=_nz(t),dt=dishT(t,"cs"),uk=/[іїєґ]/i.test(t);if(dt&&!dt.rest)return dt.v[0];if(IREV[k])return IREV[k];{const c=nameCs(t,uk?"uk":"ru");if(c)return c}
+ const ws=k.match(/[\u0430-\u045f\u0491-\u04ff]{3,}/g)||[];if(ws.length<2)for(const w of ws){const st=w.slice(0,Math.max(3,w.length-2));const hit=Object.keys(IREV).find(v=>v.split(/\s+/).some(x=>x.startsWith(st)));if(hit)return IREV[hit]}try{return(await mm(t,"cs",uk?"uk":"ru")).replace(/[.!?]+$/,"")}catch(e){return t}}
 async function toRu(t){t=t.replace(/\s*\(.*?\)/g,"").trim();return isCyr(t)?t:trIng(t,"ru")}
 const STW=/^(nebo|pro|bez|cerstv|konzerv|mlet|sladk|hladk|polohrub|hrub|для|или|консерв|свеж|молот)/;
 const stemsOf=t=>(_nz(t).match(/[a-zа-џґ-ӿ]{3,}/g)||[]).filter(w=>!STW.test(w)).map(w=>w.length<=4?[w.slice(0,3),w.length+2]:[w.slice(0,Math.max(4,w.length-2)),99]);
@@ -3405,71 +3431,88 @@ function inspview(){
  const scr=x=>x.sc!=null?x.sc:(x.sc=recScore(x.d,itemRel(x.d,V.items))+(x.tm?1:0)-x.miss.length*2);
  const avail=()=>dedup(V.good.filter(x=>!V.used.has(x)),x=>x.d,scr);
  const pageNow=()=>{let p=avail().slice(0,N);if(p.length<N&&!V.cand.length)p=p.concat(dedup(V.part.filter(x=>!V.used.has(x)),x=>x.d,x=>scr(x)).sort((a,b)=>a.miss.length-b.miss.length||scr(b)-scr(a)).slice(0,N-p.length));return p};
- const render=pick=>{pick=pick.slice().sort((a,b)=>a.miss.length-b.miss.length||scr(b)-scr(a));$("#ir").innerHTML=pick.map((x,i)=>rcard(x,i,recInfo(x.d)+(x.miss.length?`<small class="sub">${_t("pozor")}: ${esc(x.miss.join(", "))}</small>`:""))).join("");$("#ir").pick=pick;V.pick=pick;
+ const cardX=x=>recInfo(x.d)+(x.miss.length?`<small class="sub">${_t("pozor")}: ${esc(x.miss.join(", "))}</small>`:"");
+ const render=pick=>{pick=pick.slice().sort((a,b)=>a.miss.length-b.miss.length||scr(b)-scr(a));putCards($("#ir"),pick,cardX);$("#ir").pick=pick;V.pick=pick;
   $("#in").style.display=(V.cand.length||V.good.length+V.part.length>V.used.size+pick.length)?"block":"none"};
+ // karty naskakují průběžně, ale nikdy pod prstem
+ const calm=()=>700-(Date.now()-(V.tch||0)),draw=()=>{clearTimeout(V.dt);if(calm()>0){V.dt=setTimeout(draw,calm());return}const a=avail();if(a.length&&$("#ir"))render(a.slice(0,N))};
+ $("#ir").addEventListener("pointerdown",()=>{V.tch=Date.now()});setTimeout(detD,500);
  const kaOn=()=>{try{const T=TN();if(T&&T.keepAlive)T.keepAlive({on:true,text:_t("Receptář hledá recepty…")}).catch(()=>{})}catch(e){}};
  const kaOff=()=>{try{const T=TN();if(T&&T.keepAlive)T.keepAlive({on:false}).catch(()=>{});if(document.visibilityState==="hidden"){const L=LN();if(L)L.schedule({notifications:[{id:7701,title:_t("Hledání receptů je hotové"),body:_t("Nalezeno receptů")+": "+(V.good.length+V.part.length)}]}).catch(()=>{})}}catch(e){}};
- const show=async next=>{kaOn();try{return await show1(next)}finally{kaOff()}};
- const show1=async next=>{const g=V.gen;if(next&&$("#ir").pick)$("#ir").pick.forEach(x=>V.used.add(x));$("#in").disabled=true;if(next){$("#ir").innerHTML="";V.lim=V.checked+(S.idepth===2?60:20);V.mbl=S.idepth===2?Infinity:NETB-V.b0+30*1048576}
-  const enough=()=>{const a=avail();return a.length>=N&&(V.checked>=(S.idepth===2?30:16)||a.filter(x=>recQ(x.d)>=5.5).length>=N)};
-  while(!enough()&&V.cand.length&&V.checked<(V.lim||20)&&NETB-V.b0<(V.mbl||31457280)&&g===V.gen){let b=V.cand.splice(0,6);b=b.filter(it=>{if(!it.fl&&!isRecUrl(it.id)&&V.lstN>=5){V.log.push([it.id,"přeskočeno (už 5 seznamů)"]);return false}return true});if(!b.length)continue;msg(_t("Kontroluji recepty…")+" "+V.checked+"/"+(V.checked+V.cand.length+b.length)+" · "+netMB(V.b0),1);
-   await Promise.all(b.map(async it=>{try{let d;try{d=await Promise.race([urlImport(it.id),new Promise((_,k)=>setTimeout(()=>k({net:1,d:"timeout 12 s"}),12000))])}catch(e){if(e&&e.noparse&&e.links&&e.links.length&&!it.fl){const st=V.items.flatMap(x=>x.st),sc=x=>(V.tyx&&TYC[V.tyx]&&TYC[V.tyx].test(x.name)?2:0)+simScore(st.map(z=>z[0]),x.name);
-  const L0=e.links.filter(x=>!V.seenC[x.id]&&!ARTU.test(x.id)&&!CATU.test(x.id)&&!/^https?:\/\/[^\/]+\/?$/.test(x.id)),Lh=st.length?L0.filter(x=>sc(x)>0):L0,L=(Lh.length?Lh:L0.filter(x=>isRecUrl(x.id)).slice(0,6)).sort((a,b)=>sc(b)-sc(a)).slice(0,12);L.forEach(x=>{x.fl=1;V.seenC[x.id]=1});V.cand.unshift(...L);it.lst=1;V.lstN++;V.st.seznam++;V.log.push([it.id,"seznam → "+L.length+" odkazů"]);return}throw e}if(!d){V.log.push([it.id,"prázdné"]);return}
-  if(algAvoid()&&algHits(d.ing).length){V.st.alergen=(V.st.alergen||0)+1;V.log.push([it.id,"alergen: "+algNames(algHits(d.ing))+" · "+d.n]);return}
-  if(!dishOk(d,V.items)){V.st.jineJidlo++;V.log.push([it.id,"jiné jídlo: "+d.n]);const ms0=chk(d);if(!ms0.length||ms0.length<V.items.length)V.tbad.push({it:it,d:d,miss:[_t("jiné jídlo")].concat(ms0)});return}
-  if(V.tyx&&typeBad(V.tyx,d)){V.st.jinyTyp++;V.log.push([it.id,"jiný typ: "+d.n]);V.tbad.push({it:it,d:d,miss:[_t("asi to není")+": "+_t(TYPS.find(x=>x[0]===V.tyx)[1]).toLowerCase()]});return}
-  const ms=chk(d);(ms.length?V.part:V.good).push({it:it,d:d,miss:ms,tm:typHit(V.tyx,d)?1:0});V.st.ok++;V.log.push([it.id,"OK: "+d.n+(ms.length?" ("+ms.join(", ")+")":"")])}catch(e){V.lastErr=e;V.st.chyba++;V.log.push([it.id,"chyba: "+(e&&(e.noparse?"nenašel recept na stránce":e.block?"web blokuje":e.net?"síť/timeout "+String(e.d||"").slice(0,60):e.social?"sociální síť":String(e.message||e).slice(0,60)))])}}));V.checked+=b.filter(x=>!x.lst).length;
-   if(g!==V.gen||!$("#ir"))return;if(avail().length)render(avail().slice(0,N))}
-  if(g!==V.gen||!$("#ir"))return;
-  // málo výsledků na dlouhý dotaz → zkusit jen jádro („trhané maso“ bez „přes noc naložené“)
-  if(!next&&!V.core&&avail().length<5){V.core=1;const co=V.items.map(x=>x.dish?(x.cs.match(/[\p{L}\d]+/gu)||[]).filter(w=>{const t=qTok(w);return t.length&&t[0].w===1}).join(" "):x.cs).join(" ").trim();if(co&&_nz(co)!==_nz(V.qs[1])&&_nz(co)!==_nz(V.qs[0])){try{msg(_t("Hledám…"),1);const r2=(await webSearch("recept "+co,"")).filter(x=>!V.seenC[x.id]&&!ARTU.test(x.id));r2.forEach(x=>V.seenC[x.id]=1);if(g===V.gen&&r2.length){V.cand=r2.slice(0,16);V.lim=V.checked+14;return show1()}}catch(e){}if(g!==V.gen||!$("#ir"))return}}
+ const show=async next=>{kaOn();const g=V.gen;try{return await show1(next)}finally{if(g===V.gen)kaOff()}};
+ // stránka z výsledků → recept, nebo seznam dalších odkazů
+ const load=async it=>{let d;try{try{d=await Promise.race([urlImport(it.id),new Promise((_,k)=>setTimeout(()=>k({net:1,d:"timeout 12 s"}),12000))])}catch(e){if(!(e&&e.noparse&&e.links&&e.links.length&&!it.fl))throw e;
+    const st=V.items.flatMap(x=>x.st),sc=x=>(V.tyx&&TYC[V.tyx]&&TYC[V.tyx].test(x.name)?2:0)+simScore(st.map(z=>z[0]),x.name),L0=e.links.filter(x=>!V.seenC[x.id]&&!ARTU.test(x.id)&&!CATU.test(x.id)&&!/^https?:\/\/[^\/]+\/?$/.test(x.id)),Lh=st.length?L0.filter(x=>sc(x)>0):L0,L=(Lh.length?Lh:L0.filter(x=>isRecUrl(x.id)).slice(0,6)).sort((a,b)=>sc(b)-sc(a)).slice(0,12);
+    L.forEach(x=>{x.fl=1;V.seenC[x.id]=1});V.cand.unshift(...L);it.lst=1;V.lstN++;V.st.seznam++;V.log.push([it.id,"seznam → "+L.length+" odkazů"]);return}
+   if(!d){V.log.push([it.id,"prázdné"]);return}
+   if(algAvoid()&&algHits(d.ing).length){V.st.alergen=(V.st.alergen||0)+1;V.log.push([it.id,"alergen: "+algNames(algHits(d.ing))+" · "+d.n]);return}
+   if(!dishOk(d,V.items)){V.st.jineJidlo++;V.log.push([it.id,"jiné jídlo: "+d.n]);const ms0=chk(d);if(!ms0.length||ms0.length<V.items.length)V.tbad.push({it:it,d:d,miss:[_t("jiné jídlo")].concat(ms0)});return}
+   if(V.tyx&&typeBad(V.tyx,d)){V.st.jinyTyp++;V.log.push([it.id,"jiný typ: "+d.n]);V.tbad.push({it:it,d:d,miss:[_t("asi to není")+": "+_t(TYPS.find(x=>x[0]===V.tyx)[1]).toLowerCase()]});return}
+   const ms=chk(d);(ms.length?V.part:V.good).push({it:it,d:d,miss:ms,tm:typHit(V.tyx,d)?1:0});V.st.ok++;V.log.push([it.id,"OK: "+d.n+(ms.length?" ("+ms.join(", ")+")":"")])}
+  catch(e){V.lastErr=e;V.st.chyba++;V.log.push([it.id,"chyba: "+(e&&(e.noparse?"nenašel recept na stránce":e.block?"web blokuje":e.net?"síť/timeout "+String(e.d||"").slice(0,60):e.social?"sociální síť":String(e.message||e).slice(0,60)))])}};
+ // jádro dlouhého dotazu („trhané maso“ bez „přes noc naložené“)
+ const coreQ=()=>{const nm=x=>LANG==="ru"?x.ru||x.raw:x.cs,co=V.items.map(x=>x.dish?(nm(x).match(/[\p{L}\d]+/gu)||[]).filter(z=>{const t=qTok(z);return t.length&&t[0].w===1}).join(" "):nm(x)).join(" ").trim();return co&&!V.qs.some(q=>_nz(q)===_nz(co))?({ru:"рецепт",en:"recipe"}[LANG]||"recept")+" "+co:""};
+ const show1=async next=>{const g=V.gen,big=S.idepth===2;if(next&&$("#ir").pick)$("#ir").pick.forEach(x=>V.used.add(x));$("#in").disabled=true;if(next){$("#ir").innerHTML="";V.lim=V.checked+(big?60:20);V.mbl=big?Infinity:NETB-V.b0+30*1048576;V.t0=Date.now()}
+  const enough=()=>{const a=avail();return a.length>=N&&(V.checked>=(big?30:16)||a.filter(x=>recQ(x.d)>=5.5).length>=N)||!big&&a.length>=5&&Date.now()-V.t0>20000};
+  // šest stránek najednou; na pomalou se nečeká, hotovo je, jakmile je z čeho vybírat
+  let run=0,fin=0;await new Promise(done=>{const step=()=>{if(fin)return;if(g!==V.gen||!$("#ir")||enough())return done();
+    while(run<6&&V.cand.length&&V.checked+run<(V.lim||20)&&NETB-V.b0<(V.mbl||31457280)){const it=V.cand.shift();if(!it.fl&&!isRecUrl(it.id)&&V.lstN>=5){V.log.push([it.id,"přeskočeno (už 5 seznamů)"]);continue}
+     run++;load(it).then(()=>{run--;if(!it.lst)V.checked++;if(fin||g!==V.gen)return;draw();step()})}
+    if(!run)return done();msg(_t("Kontroluji recepty…")+" "+V.checked+"/"+Math.min(V.lim||20,V.checked+run+V.cand.length)+" · "+netMB(V.b0),1)};step()});
+  fin=1;clearTimeout(V.dt);if(g!==V.gen||!$("#ir"))return;
+  // málo výsledků na dlouhý dotaz → zkusit jen jádro
+  if(!next&&!V.core&&avail().length<5){V.core=1;const co=coreQ();if(co){msg(_t("Hledám…"),1);const r2=(await webSearch(co,"").catch(()=>[])).filter(x=>!V.seenC[x.id]&&!ARTU.test(x.id));if(g!==V.gen||!$("#ir"))return;r2.forEach(x=>V.seenC[x.id]=1);if(r2.length){V.cand=r2.slice(0,16);V.lim=V.checked+14;V.t0=Date.now();return show1()}}}
+  await netNow();while(calm()>0)await new Promise(r=>setTimeout(r,calm()));if(g!==V.gen||!$("#ir"))return;
   $("#in").disabled=false;const pick=pageNow();
   if(!pick.length&&V.tbad.length&&!V.used.size){const tp=V.tbad.slice(0,N);msg(_t("Přesně tenhle typ jídla jsem nenašel, tady jsou nejbližší recepty.")+" "+_t("Staženo")+" "+netMB(V.b0));render(tp);dbgAttach($("#im"),dbgI());return}
   if(!pick.length){if(V.used.size&&V.good.length+V.part.length){V.used.clear();return show()}
    msg((V.items.length||V.tyx||V.tmx?_t("Nenašel jsem recept, který splňuje všechno. Zkus méně podmínek nebo jinou kuchyni."):_t("Nic nenalezeno. Zkus jiné slovo."))+" "+_t("Prošel jsem stránek")+": "+(V.checked+V.st.seznam)+" ("+_t("nenačteno")+" "+V.st.chyba+", "+_t("jiné jídlo")+" "+V.st.jineJidlo+", "+_t("jiný typ")+" "+V.st.jinyTyp+") · "+_t("Staženo")+" "+netMB(V.b0));dbgAttach($("#im"),dbgI());$("#ir").innerHTML="";return}
   msg((pick.every(x=>x.miss.length)?_t("Recept, který splňuje všechno, jsem nenašel, tady jsou nejbližší.")+" ":"")+_t("Staženo")+" "+netMB(V.b0));render(pick);dbgAttach($("#im"),dbgI())};
- const dbgI=()=>({hledani:{kuchyne_typ_cas:V.f,suroviny:V.sel},souhrn:V.st,stranky:V.log.map(x=>x[1]+" · "+x[0]),vyhledavac:SDBG,posledniChyba:V.lastErr&&V.lastErr.dbg||undefined});
+ const dbgI=()=>({hledani:{kuchyne_typ_cas:V.f,suroviny:V.sel},souhrn:V.st,cas:Math.round((Date.now()-V.t1)/100)/10+" s",stranky:V.log.map(x=>x[1]+" · "+x[0]),vyhledavac:SDBG,posledniChyba:V.lastErr&&V.lastErr.dbg||undefined});
  const go=async()=>{flush();
   if(OFFL()){msg(_t("Musíte být připojeni k internetu."));return}
   msgFix="";V.sel=V.sel.map(x=>{const f=dishFix(x);if(f)msgFix=f;return f||x});
   const c=$("#iu").value,ty=$("#ity").value;V.f=[c,ty,$("#itm").value];V.tyx=ty;V.tmx=+$("#itm").value||0;V.b0=NETB;V.used=new Set();V.seenC={};if(!V.sel.length&&!c&&!ty&&!V.tmx){msg(_t("Vyber typ jídla, čas, kuchyni nebo přidej surovinu."));return}
-  kaOn();STOP=false;const g=++V.gen;msg(msgFix?_t("Hledám")+" „"+msgFix+"“…":_t("Hledám…"),1);$("#ir").innerHTML="";$("#in").style.display="none";V.cand=[];V.good=[];V.part=[];V.shown=0;V.lastErr=null;V.checked=0;V.lim=S.idepth===2?60:20;V.lstN=0;V.log=[];V.mbl=S.idepth===2?Infinity:30*1048576;V.tbad=[];V.core=0;V.st={ok:0,chyba:0,seznam:0,jineJidlo:0,jinyTyp:0};
-  try{const KZ=new Set([...ING0,...Object.values(IRU),...KN].map(x=>_nz(x)));V.items=await Promise.all(V.sel.map(async raw=>{const cs=await toCs(raw),ru=await toRu(cs);
-    const kz5=new Set([...KZ].map(z=>z.slice(0,5))),inKZ=x=>{const z=_nz(x);return KZ.has(z)||z.length>=5&&kz5.has(z.slice(0,5))||/^(kartosh|kartopl|kapust|morkov|morkv|cybul|luk$|chesn|carot|potat|cabbag|onion)/.test(z)||/^(картош|картоп|капуст|морков|морква|цибул|лук|часник|чеснок|буряк|свекл|гриб|сир|сыр|яйц|яйк|курк|куряч|свин|ялович|говяд)/.test(z)};
-    const ws=_nz(raw).split(/\s+/).concat(_nz(cs).split(/\s+/));const rw=wordsOf(raw).filter(w=>!QFILL.test(w)&&w.length>2);const dish=!KZ.has(_nz(raw))&&!KZ.has(_nz(cs))&&rw.length>=2&&!rw.every(w=>inKZ(w))||!!dishT(cs,"en")&&!KZ.has(_nz(cs))||!inKZ(raw)&&!inKZ(cs)&&(ws.some(w=>DISHW.test(w)&&!/^(sunk|kure|kurec|vepr|hovez|ryb|bramb|zelen|chick|pollo|кур)/.test(w))||raw.trim().split(/\s+/).length>=2&&!raw.trim().split(/\s+/).every(w=>inKZ(w)));
-    return{raw:raw,cs:cs,ru:ru,dish:dish,st:dish?stemsOf(raw):[...stemsOf(raw),...stemsOf(cs),...stemsOf(ru)],al:[raw,cs].map(t=>qA(t)).concat(((dishT(cs,'cs')||{rest:1}).rest?[]:['cs','en','ru','uk'].flatMap(l=>dishT(cs,l).v)).map(t=>qA(t)),[qA(ru,.85)])}}));V.qs=[V.items.map(x=>x.raw).join(' '),V.items.map(x=>x.cs).join(' '),V.items.map(x=>x.ru).join(' ')];
-   const csq=V.items.map(x=>x.cs).join(" "),ruq=V.items.map(x=>x.ru).join(" ");let r;
-   const G=GRP[c],LG=G?G.l:"cs",ex=((ty?TYW[ty][LG]+" ":"")+(V.tmx?TMW[LG](V.tmx)+" ":"")).trim(),exs=ex?" "+ex:"";
-   const grpQ=async cc=>{const G2=GRP[cc],L=G2.l,e2=((ty&&TYW[ty]?(TYW[ty][L]||TYW[ty].en)+" ":"")+(V.tmx&&TMW[L]?TMW[L](V.tmx)+" ":"")).trim(),es=e2?" "+e2:"";
-    if(L==="cs")return webSearch("recept "+csq+es,"grp:"+cc);
-    const tq=await Promise.all(V.items.map(async x=>{let t;const qd=QDICT[_nz(x.cs).trim()],dt=dishT(x.cs,L);if(dt&&!dt.rest)t=dt.v[0];else if(qd&&qd[L])t=qd[L];else if(L==="ru")t=x.ru;else if(L==="uk")t=await trIng(x.cs,"uk");else{try{t=(await mm(x.cs,L,"cs")).replace(/[.!?]+$/,"")}catch(e){t=x.cs}}x.st=x.st.concat(stemsOf(t));x.al.push(qA(t,known(x.cs,L)?1:.75));return t}));V.qs.push(tq.join(" "));
-    return webSearch(G2.w+" "+tq.join(" ")+es,"grp:"+cc)};
-   const known=(t,L)=>{const d=dishT(t,L);return!!(d&&!d.rest)};const mix=(a,b)=>{const sn={},m=[];for(let i=0;i<Math.max(a.length,b.length);i++)[a[i],b[i]].forEach(x=>{if(x&&!sn[x.id]){sn[x.id]=1;m.push(x)}});return m};
-   const LP=!c?{ru:["ru","ua"],en:["us","gb"]}[LANG]:null;let lpR=[];
-   if(LP){const rs=await Promise.all(LP.map(cc=>grpQ(cc).catch(()=>[])));lpR=mix(rs[0],rs[1])}
+  kaOn();STOP=false;const g=++V.gen;msg(msgFix?_t("Hledám")+" „"+msgFix+"“…":_t("Hledám…"),1);$("#ir").innerHTML="";$("#in").style.display="none";V.cand=[];V.good=[];V.part=[];V.shown=0;V.lastErr=null;V.checked=0;V.lim=S.idepth===2?60:20;V.lstN=0;V.log=[];V.mbl=S.idepth===2?Infinity:30*1048576;V.tbad=[];V.core=0;V.cy=0;V.t0=V.t1=Date.now();SDBG=[];V.st={ok:0,chyba:0,seznam:0,jineJidlo:0,jinyTyp:0};
+  try{V.b0=await netNow();const KZ=new Set([...ING0,...Object.values(IRU),...KN].map(x=>_nz(x))),kz5=new Set([...KZ].map(z=>z.slice(0,5))),inKZ=x=>{const z=_nz(x);return KZ.has(z)||z.length>=5&&kz5.has(z.slice(0,5))||/^(kartosh|kartopl|kapust|morkov|morkv|cybul|luk$|chesn|carot|potat|cabbag|onion)/.test(z)||/^(картош|картоп|капуст|морков|морква|цибул|лук|часник|чеснок|буряк|свекл|гриб|сир|сыр|яйц|яйк|курк|куряч|свин|ялович|говяд)/.test(z)};
+   // „…, pomalu pečené“ není samostatné jídlo, patří k tomu předchozímu
+   const sel=[];V.sel.forEach(x=>{const t=qTok(x);if(sel.length&&t.every(q=>q.w<1))sel[sel.length-1]+=" "+x;else sel.push(x)});
+   V.items=await Promise.all(sel.map(async raw=>{const cy=isCyr(raw),cs=await toCs(raw),own=cy?/[іїєґ]/i.test(raw)?"uk":"ru":LANG==="en"?"en":"cs",ru=own==="ru"?raw:LANG==="ru"?await toRu(cs):IRU[cs.toLowerCase()]||"";
+    const ws=_nz(raw).split(/\s+/).concat(_nz(cs).split(/\s+/)),rw=wordsOf(raw).filter(w=>!QFILL.test(w)&&w.length>2),kz=KZ.has(_nz(raw))||KZ.has(_nz(cs)),mw=raw.trim().split(/\s+/),dc=dishT(cs,"cs");
+    const dish=!kz&&(rw.length>=2&&!rw.every(w=>inKZ(w))||!!dc)||!inKZ(raw)&&!inKZ(cs)&&(ws.some(w=>DISHW.test(w)&&!/^(sunk|kure|kurec|vepr|hovez|ryb|bramb|zelen|chick|pollo|кур)/.test(w))||mw.length>=2&&!mw.every(w=>inKZ(w)));
+    return{raw,cs,ru,dish,own,tr:{[own]:raw},st:dish?stemsOf(raw):[...stemsOf(raw),...stemsOf(cs),...stemsOf(ru)],al:[raw,cs].map(t=>qA(t)).concat((!dc||dc.rest?[]:["cs","en","ru","uk"].flatMap(l=>dishT(cs,l).v)).map(t=>qA(t)),[qA(ru,.85)])}}));
+   const csq=V.items.map(x=>x.cs).join(" ");V.qs=[...new Set([V.items.map(x=>x.raw).join(" "),csq,V.items.map(x=>x.ru).join(" ").trim()])].filter(Boolean);let r;
+   // jméno jídla či suroviny v jiném jazyce: tabulka jídel → slovník → překladač, pro každý jazyk jen jednou
+   const nameIn=(x,L)=>x.tr[L]||(x.tr[L]=(async()=>{const dt=dishT(x.cs,L),qd=QDICT[_nz(x.cs).trim()],DI=L==="ru"?IRU:L==="uk"?IUK:null,ok=!!dt&&!dt.rest;let t=ok?dt.v[0]:qd&&qd[L]||DI&&DI[x.cs.toLowerCase()];
+     if(!t)try{t=x.own==="cs"&&DI?await trIng(x.cs,L):(await mm(x.raw,L,x.own)).replace(/[.!?]+$/,"")}catch(e){t=x.cs}
+     x.st=x.st.concat(stemsOf(t));x.al.push(qA(t,ok?1:.75));return t})());
+   const names=async L=>{const q=(await Promise.all(V.items.map(x=>nameIn(x,L)))).join(" ").trim();if(q&&!V.qs.includes(q))V.qs.push(q);return q};
+   const G=GRP[c],LG=G?G.l:"cs",exIn=L=>((ty&&TYW[ty]?(TYW[ty][L]||TYW[ty].en)+" ":"")+(V.tmx&&TMW[L]?TMW[L](V.tmx):"")).trim(),J=(...a)=>a.filter(Boolean).join(" "),ex=exIn(LG),WS=(q,s)=>webSearch(q,s).catch(()=>[]);
+   const grpQ=async cc=>{const G2=GRP[cc],L=G2.l;return webSearch(J(G2.w,L==="cs"?csq:await names(L),exIn(L)),"grp:"+cc)},gQ=cc=>grpQ(cc).catch(()=>[]);
+   const mix=(...A)=>{const sn={},m=[];for(let i=0;i<Math.max(0,...A.map(a=>a.length));i++)A.forEach(a=>{const x=a[i];if(x&&!sn[x.id]){sn[x.id]=1;m.push(x)}});return m};
    const WH=c?(S.iwh||"land"):"",TR=c&&S.itrad&&TRAD[c]?TRAD[c]:null;V.trad=TR;
    const TD=!V.items.length&&TRAD[c]?TRAD[c]:null,pick=n=>TD.slice().sort(()=>Math.random()-.5).slice(0,n);
-   const czQ=async()=>{const pl=()=>webSearch(("recept "+CZA[c]+" "+csq+exs).trim(),"grp:cz");if(TD){const qs=pick(TR?3:2).map(d=>webSearch("recept "+d[0]+exs,"grp:cz").catch(()=>[]));if(!TR)qs.push(pl().catch(()=>[]));return(await Promise.all(qs)).reduce((x,y)=>mix(x,y),[])}return pl()};
-   const landQ=async()=>{if(TD&&G){const L=G.l;const qs=pick(TR?3:2).map(d=>webSearch(G.w+" "+(L==="cs"?d[0]:d[1])+(ex?" "+ex:""),"grp:"+c).catch(()=>[]));if(!TR)qs.push(grpQ(c).catch(()=>[]));return(await Promise.all(qs)).reduce((a,b)=>mix(a,b),[])}return grpQ(c)};
-   if(c&&WH==="cz"){r=await czQ();if(!r.length)throw{empty:1}}
-   else if(G&&WH==="land"){r=await landQ();if(!r.length)throw{empty:1}}
-   else if(G&&WH==="all"){const rs=await Promise.all([landQ().catch(()=>[]),czQ().catch(()=>[])]);r=mix(rs[0],rs[1]);if(!r.length)throw{empty:1}}
-   else if(LP&&lpR.length>=8)r=lpR;
-   else{let fe=null;const cy=!c&&LANG!=="ru"&&LANG!=="uk"&&V.sel.some(isCyr),A=await Promise.all([webSearch(((CUQ[c]||"")+" "+csq+exs).trim()||"recept","").catch(e=>{fe=e;return[]}),LANG==="cs"&&!c&&csq?webSearch(("recept "+csq+exs).trim(),"grp:cz").catch(()=>[]):[],cy?grpQ("ru").catch(()=>[]):[],cy?grpQ("ua").catch(()=>[]):[]]);r=mix(mix(A[0],A[1]),mix(A[2],A[3]));V.cy=cy
-    const FX=S.fo!==0?(CUF[c]||(!c?["en","recipe",""]:null)):null;
-    if(FX){const [L,w,cn]=FX;try{const tq=await Promise.all(V.items.map(async x=>{let t;const dt=dishT(x.cs,L);if(dt&&!dt.rest)t=dt.v[0];else try{t=(await mm(x.cs,L,"cs")).replace(/[.!?]+$/,"")}catch(e){t=x.cs}x.st=x.st.concat(stemsOf(t));x.al.push(qA(t,known(x.cs,L)?1:.75));return t}));V.qs.push(tq.join(" "));
-      const ty=V.tyx?((TYF[V.tyx]||{})[L]||(TYW[V.tyx]||{}).en||""):"",tm=V.tmx?(L==="en"?"quick "+V.tmx+" minute":V.tmx+" min"):"";
-      const r2=await webSearch([w,cn,ty,tm,...tq].filter(Boolean).join(" "),"");const sn={};r.forEach(x=>sn[x.id]=1);const f=r2.filter(x=>!sn[x.id]);const m=[];for(let i=0;i<Math.max(r.length,f.length);i++){if(f[i])m.push(f[i]);if(r[i])m.push(r[i])}r=m}catch(e){}}
-    if(!r.length&&fe)throw fe;
-    if(r.length<15&&!CUQ[c]&&!(LANG==="cs"&&!c&&csq)){try{const r2=await webSearch(("recept "+csq+exs).trim(),"grp:cz");const sn={};r.forEach(x=>sn[x.id]=1);r=r.concat(r2.filter(x=>!sn[x.id]))}catch(e){}}
-    if(lpR.length)r=mix(lpR,r)}
-   if(g!==V.gen)return;
+   const czQ=async()=>{const pl=()=>webSearch(J("recept",CZA[c],csq,ex),"grp:cz");if(!TD)return pl();const qs=pick(TR?3:2).map(d=>WS(J("recept",d[0],ex),"grp:cz"));if(!TR)qs.push(pl().catch(()=>[]));return mix(...await Promise.all(qs))};
+   const landQ=async()=>{if(!TD)return grpQ(c);const qs=pick(TR?3:2).map(d=>WS(J(G.w,LG==="cs"?d[0]:d[1],ex),"grp:"+c));if(!TR)qs.push(gQ(c));return mix(...await Promise.all(qs))};
+   if(c&&WH==="cz")r=await czQ();
+   else if(G&&WH==="land")r=await landQ();
+   else if(G&&WH==="all")r=mix(...await Promise.all([landQ().catch(()=>[]),czQ().catch(()=>[])]));
+   else{// všechny zdroje najednou: volné hledání v jazyce appky, ověřené weby s hodnocením, zahraniční weby
+    const own={ru:["ru","рецепт",["ru","ua"]],en:["en","recipe",["us","gb"]]}[LANG],FX=S.fo!==0?(CUF[c]||(!c?["en","recipe",""]:null)):null,cy=!own&&!c&&V.items.some(x=>isCyr(x.raw));V.cy=cy;
+    const fQ=async()=>{if(!FX||own&&!c)return[];const [L,w,cn]=FX;return webSearch(J(w,cn,V.tyx?((TYF[V.tyx]||{})[L]||(TYW[V.tyx]||{}).en||""):"",V.tmx?(L==="en"?"quick "+V.tmx+" minute":V.tmx+" min"):"",await names(L)),"")};
+    let fe=null;const free=own&&!c?names(own[0]).then(q=>webSearch(J(own[1],q,exIn(own[0])),"")):webSearch(J(CUQ[c],csq,ex)||"recept","");
+    r=mix(...await Promise.all([free.catch(e=>{fe=e;return[]}),!own&&!c&&csq?WS(J("recept",csq,ex),"grp:cz"):[],fQ().catch(()=>[]),...(own&&!c?own[2]:cy?["ru","ua"]:[]).map(gQ)]));
+    if(r.length<8&&!CUQ[c]&&(own||!csq))r=mix(r,await WS(J("recept",csq,ex),"grp:cz"));
+    if(!r.length){V.core=1;const co=coreQ();if(co)r=await WS(co,"")}
+    if(!r.length&&fe)throw fe}
+   if(g!==V.gen)return;if(!r.length)throw{empty:1,dbg:SDBG};
    r=r.filter(x=>!ARTU.test(x.id)&&!/^https?:\/\/[^\/]+\/?$/.test(x.id));for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]]}
-   const trS=V.trad?V.trad.flatMap(d=>[d[0],d[1]]).flatMap(w=>_nz(w).split(/\s+/)).filter(w=>w.length>=4).map(w=>w.slice(0,5)):[],pst=V.items.flatMap(x=>x.st).map(z=>z[0]),psc=x=>(trS.length&&trS.some(t=>_nz(x.name+" "+safeDec(x.id)).replace(/[^\p{L}\d ]/gu," ").split(/\s+/).some(w=>w.startsWith(t)))?3:0)+(V.tyx&&TYC[V.tyx]&&TYC[V.tyx].test(x.name)?2:0)+(pst.length?simScore(pst,x.name+" "+safeDec(x.id))*2:0)+(isRecUrl(x.id)?1:0);
-   const QA=V.qs.map(q=>qA(q)).concat(V.items.length===1&&V.items[0].dish?V.items[0].al:[]).filter(a=>a.length),su=new Map();r=r.filter(x=>{const k=urlKey(x.id);if(su.has(k)){su.get(k).rr=(su.get(k).rr||0)+(x.rr||0);return false}su.set(k,x);return true});r.forEach(x=>x.ps=psc(x)-(pst.length?simScore(pst,x.name+" "+safeDec(x.id))*2:0));const cs0=x=>candS(x,QA)+x.ps*.5;r.sort((a,b)=>cs0(b)-cs0(a));{const n={},P=r.map(x=>[x,cs0(x)]);r=[];while(P.length){let b=0,bs=-1e9;P.forEach((p,i)=>{const v=p[1]-(n[hostOf(p[0].id)]||0)*.35;if(v>bs){bs=v;b=i}});const x=P.splice(b,1)[0][0],h=hostOf(x.id);n[h]=(n[h]||0)+1;r.push(x)}}V.cand=r.slice(0,S.idepth===2?60:30);V.cand.forEach(x=>V.seenC[x.id]=1);
+   const trS=V.trad?V.trad.flatMap(d=>[d[0],d[1]]).flatMap(w=>_nz(w).split(/\s+/)).filter(w=>w.length>=4).map(w=>w.slice(0,5)):[],bon=x=>(trS.length&&trS.some(t=>wordsOf(x.name+" "+safeDec(x.id)).some(w=>w.startsWith(t)))?1.5:0)+(V.tyx&&TYC[V.tyx]&&TYC[V.tyx].test(x.name)?1:0)+(isRecUrl(x.id)?.5:0);
+   const QA=V.qs.map(q=>qA(q)).concat(V.items.length===1&&V.items[0].dish?V.items[0].al:[]).filter(a=>a.length),su=new Map();r=r.filter(x=>{const k=urlKey(x.id);if(su.has(k)){su.get(k).rr=(su.get(k).rr||0)+(x.rr||0);return false}su.set(k,x);return true});
+   V.cand=spread(r,QA,bon).slice(0,S.idepth===2?60:30);V.cand.forEach(x=>V.seenC[x.id]=1);
    if(!V.cand.length){msg(_t("Vyhledávač nic nevrátil. Zkus jiné slovo nebo vlož přímo odkaz na recept."));return}
-   await show()}
-  catch(e){if(g===V.gen)errBox($("#im"),e)}};
+   await show1()}
+  catch(e){if(g===V.gen)errBox($("#im"),e)}finally{if(g===V.gen)kaOff()}};
  $("#ii").oninput=()=>{const v=$("#ii").value;if(/[,;]/.test(v)){const p=v.split(/[,;]/);$("#ii").value=p.pop();add(p.join(","))}sug()};
  $("#ii").onkeydown=e=>{if(e.key==="Enter")flush()};$("#ii").addEventListener("paste",e=>{const t=e.clipboardData&&e.clipboardData.getData("text/plain");const u=pickUrl(t);if(u){e.preventDefault();msg(_t("Našel jsem odkaz, načítám recept…"),1);add(u)}});
  $("#ifo").onchange=e=>{S.fo=e.target.checked?1:0;save()};const iwhU=()=>{const c=$("#iu").value,b=$("#iwhb");if(!b)return;b.style.display=c?"":"none";$("#iwht").textContent=whHint(c,S.iwh||"land");$("#itrl").textContent=(TRAD[c]||[]).slice(0,5).map(x=>x[0]).join(", ")+"…"};$("#iu").addEventListener("change",iwhU);$("#iwh").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;S.iwh=b.dataset.w;save();$("#iwh").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));iwhU()};$("#itr").onchange=e=>{S.itrad=e.target.checked;save()};setTimeout(iwhU,0);
