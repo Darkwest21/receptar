@@ -189,6 +189,10 @@ if os.environ.get("MODE")=="hled":
                 k=nm(N[j])
                 if k not in seen: seen.add(k); T[k]=T.get(k,0)+x
                 j=par.get(j)
+        P={}
+        for n in pr["nodes"]:
+            for t in n.get("positionTicks",[]): k=nm(n)+" ř."+str(t["line"]); P[k]=P.get(k,0)+t["ticks"]
+        print("PROFIL řádky"," | ".join(f"{x} {k}" for k,x in sorted(P.items(),key=lambda z:-z[1])[:30]))
         for t,D in (("vlastní",S),("včetně volaných",T)): print("PROFIL",t," | ".join(f"{x/1000:.0f} ms {k}" for k,x in sorted(D.items(),key=lambda z:-z[1])[:26]))
     print("JÁDRO",js("""(()=>{const t=f=>{const a=performance.now();f();return Math.round((performance.now()-a)*10)/10},S='2 lžíce hladké mouky – мука 200 г';let x=0;return JSON.stringify({ua:(navigator.userAgent.match(/Chrome\\/[\\d.]+/)||[])[0],smycka:t(()=>{for(let i=0;i<3e7;i++)x=(x+i)%1000}),pL_iu:t(()=>{for(let i=0;i<5;i++)new RegExp('^\\\\p{L}+x'+i,'iu').exec(S)}),vycet_iu:t(()=>{for(let i=0;i<5;i++)new RegExp('^[a-zß-öø-ɏа-ԯ]+x'+i,'iu').exec(S)}),fromBase64:!!Uint8Array.fromBase64})})()"""))
     first=1; cdp("Profiler.enable"); cdp("Profiler.setSamplingInterval",interval=1000)
