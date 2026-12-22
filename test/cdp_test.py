@@ -169,6 +169,22 @@ if os.environ.get("MODE")=="det":
     adb("shell","svc","wifi","enable"); adb("shell","svc","data","enable")
     report["det"]=out; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("PROBLÉMY:",json.dumps(P,ensure_ascii=False)); sys.exit(1 if P else 0)
+if os.environ.get("MODE")=="hled":
+    # vyhledávače přes nativní síť telefonu + skutečné hledání v appce
+    js(HOOK); out={}
+    r=js("""(async()=>{const o=[];for(const e of ENG){SDBG=[];const t0=Date.now();const L=await engine(e,'recept svíčková na smetaně').catch(x=>[]);const d=SDBG[0]||{};o.push({e:e[0],n:L.length,ms:Date.now()-t0,status:d.status,len:d.len,title:d.title,chyba:d.chyba,text:L.length?'':(d.text||'').slice(0,160),metoda:d.metoda,ex:L.slice(0,3).map(x=>x.name.slice(0,50)+' · '+x.sub)})}return JSON.stringify(o)})()""")
+    for x in json.loads(r or "[]"): print("VYHLEDÁVAČ",json.dumps(x,ensure_ascii=False))
+    out["eng"]=r
+    for q in ["svíčková","сырники","trhané maso přes noc naložené, pomalu pečené","losos v troubě"]:
+        r=js("""(async q=>{IV=null;S.idepth=1;S.fo=1;location.hash='';await new Promise(r=>setTimeout(r,300));location.hash='insp';for(let i=0;i<50&&!document.querySelector('#ii');i++)await new Promise(r=>setTimeout(r,100));
+ const t0=Date.now();document.querySelector('#ii').value=q;document.querySelector('#ig').click();await new Promise(r=>setTimeout(r,1500));
+ while(Date.now()-t0<150000){await new Promise(r=>setTimeout(r,400));const m=document.querySelector('#im');if(m&&!m.classList.contains('busy')&&!document.querySelector('#in').disabled)break}
+ return JSON.stringify({ms:Date.now()-t0,mb:netMB(IV.b0),chk:IV.checked,m:document.querySelector('#im').textContent,eng:SDBG.map(x=>x.engine+' '+x.nalezeno+(x.chyba?' '+x.chyba:'')+(x.preskoceno?' přeskočeno':'')),P:(document.querySelector('#ir').pick||[]).map(x=>x.d.n+' · '+hostOf(x.d.src||'')+' · '+(x.d.rt?'★'+x.d.rt.v+'/'+x.d.rt.c:'-')+' · '+(x.d.lg||'cs')+(x.miss.length?' POZOR '+x.miss.join(', '):''))})})("""+json.dumps(q)+")")
+        d=json.loads(r or "{}"); print("HLEDÁM",q,d.get("ms"),"ms",d.get("mb"),"stránek",d.get("chk"),d.get("eng"),d.get("m")); [print("   ",x) for x in d.get("P",[])]
+        ashot("hled-"+str(len(out))); out[q]=d
+    e=js("JSON.stringify(window.__errs||[])"); print("chyby JS:",e)
+    report["hled"]=out; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    ok=len(json.loads(r or "{}").get("P",[]))>2; print("HLED HOTOVO"); sys.exit(0 if ok else 1)
 if os.environ.get("MODE")=="tk":
     res=js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
  for(const [q,site] of [['těhotnej kuchař guláš',''],['těhotnej kuchař','denik.cz'],['těhotnej kuchař recept','']]){const k=q+'@'+site;o[k]={};try{const r=await Promise.race([webSearch(q,site),T(60000)]);o[k].links=(r||[]).slice(0,6).map(x=>x.id);
