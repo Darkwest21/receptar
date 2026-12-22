@@ -59,6 +59,19 @@ PAGES = {
  "https://web.ua/syrnyky": ("""<html><head><title>Сирники | Блог</title></head><body><nav>Головна Рецепти</nav><article><h1>Сирники</h1><h2>Інгредієнти</h2><ul><li>500 г кисломолочного сиру</li><li>2 яйця</li><li>3 ст. л. борошна</li><li>щіпка солі</li></ul><h2>Приготування</h2><ol><li>Сир розітріть з яйцями і сіллю.</li><li>Додайте борошно та замісіть тісто.</li><li>Обсмажте на олії до золотистої скоринки.</li></ol><div class="comments"><p>Дуже смачно! Додала 200 г родзинок.</p></div></article></body></html>""", "uk", 4, [[500,"g","Кисломолочний сир"],[2,"ks","Яйця"],[3,"lžíce","Борошно"],[None,"špetka","Сіль"]], 3),
  "https://web.cz/pernik": ("""<html><head><title>Perník</title></head><body><div class="menu">Domů | Recepty</div><main><h1>Babiččin perník</h1><p>Pekla ho každou neděli.</p><p><b>Budeme potřebovat:</b><br>2 hrnky polohrubé mouky<br>1 hrnek cukru<br>1/2 hrnku oleje<br>2 vejce<br>1 prášek do pečiva</p><p><b>Postup:</b></p><p>Všechny suché suroviny smícháme v míse. Přidáme vejce a olej.</p><p>Pečeme při 180 °C asi 30 minut.</p></main></body></html>""", "cs", 4, [[2,"hrnek","Polohrubá mouka"],[1,"hrnek","Cukr"],[0.5,"hrnek","Olej"],[2,"ks","Vejce"],[1,"balíček","Prášek do pečiva"]], 2),
  "https://web.cz/kontakt": ("<html><head><title>Kontakt</title></head><body><h1>Kontakty</h1><p>Zavolejte nám na 123 456 789. Otevřeno 8–16 h.</p></body></html>", None, 0, None, 0)}
+# ---------- vyhledávač: falešné výsledky vyhledávačů, v pořadí od nejhoršího ----------
+def RC(n, rt=None, ni=6, ns=4, img=1, extra="", cas="PT45M", ing0=()):
+    ing = ["1 kg vepřové plece", "2 lžíce třtinového cukru", "1 lžíce soli", "1 lžička uzené papriky", "3 stroužky česneku", "200 ml BBQ omáčky", "1 cibule", "2 lžíce octa"][:ni]; ing[:len(ing0)] = ing0
+    d = {"@context": "https://schema.org", "@type": "Recipe", "name": n, "recipeIngredient": ing, "totalTime": cas, "recipeInstructions": [{"@type": "HowToStep", "text": f"Krok {i}: maso potři kořením, nech odležet a pomalu peč. {extra}"} for i in range(ns)]}
+    if img: d["image"] = "https://x.cz/f.jpg"
+    if rt: d["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": rt[0], "ratingCount": rt[1]}
+    return LD(d)
+HITS = [("https://zpravy.cz/clanky/kde-koupit-maso-levne", "Kde koupit maso levně", "<html><body><h1>Kde koupit maso levně</h1><p>Článek bez receptu.</p></body></html>"),
+ ("https://web1.cz/recept/salat-s-okurkou-a-koprem", "Recept: salát s okurkou", RC("Okurkový salát s koprem", (5, 900))),
+ ("https://web2.cz/recept/trhane-maso-bez-postupu", "Trhané maso rychle", RC("Trhané maso rychle", None, 3, 0, 0)),
+ ("https://web3.cz/recept/trhane-veprove-maso-obycejne", "Trhané vepřové maso", RC("Trhané vepřové maso obyčejné", (3.1, 40), ing0=("800 g krkovice", "1 lžička kmínu", "500 ml piva"))),
+ ("https://web4.cz/recept/trhane-maso-jeden-hlas", "Trhané maso recept", RC("Trhané maso z trouby", (5, 1))),
+ ("https://web5.cz/recept/nejlepsi-trhane-veprove-maso", "Trhané vepřové – recept", RC("Trhané vepřové maso pečené přes noc", (4.8, 640), 8, 5, 1, "Naložené nech přes noc v lednici."))]
 SHARE = [
  ("odkaz", "https://web.cz/svickova", "#e-new", None),
  ("recept s odkazem", "Bramboráky\n\n1 kg brambor\n2 vejce\n4 stroužky česneku\n100 g hladké mouky\nsůl, majoránka\n\nBrambory nastrouhej, přidej vejce, česnek, mouku a koření. Smaž dozlatova.\n\nhttps://www.facebook.com/x/123", "#e-new", "Bramboráky"),
@@ -74,12 +87,16 @@ def main():
         pg.on("pageerror", lambda e: errs.append(str(e)[:400]))
         def net(r):
             u = r.request.url; base = u.split("?")[0]
-            if base in PAGES: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=PAGES[base][0])
+            H = {h[0]: h[2] for h in HITS}
+            if SR["on"] and "duckduckgo.com/html" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<h2><a class="result__a" href="{h[0]}">{h[1]}</a></h2>' for h in HITS) + "</body></html>")
+            elif SR["on"] and "bing.com/search" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body><ol>" + "".join(f'<li class="b_algo"><h2><a href="{h[0].replace("https://", "https://www.")}/?utm_source=x">{h[1]}</a></h2></li>' for h in HITS[1:]) + "</ol></body></html>")
+            elif SR["on"] and base.replace("https://www.", "https://").rstrip("/") in H: SR["n"].append(base); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=H[base.replace("https://www.", "https://").rstrip("/")])
+            elif base in PAGES: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=PAGES[base][0])
             elif "translate.googleapis.com" in u and TR["on"]:
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0]; TR["n"] += 1
                 r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([[["«" + q + "»", q, None, None, 1]], None, "ru"], ensure_ascii=False))
             else: r.abort()
-        TR = {"on": 0, "n": 0}
+        TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": []}
         ctx.route(re.compile(r"^https?://"), net)
         pg.goto("file://" + ROOT + "/index.html"); pg.wait_for_timeout(700)
         for f, t, q, w in NAMES:
@@ -114,6 +131,18 @@ def main():
             ok([g[0] for g in o["ing"]] == gi and o["ing"][0][1][0] == first, "překlad skupin", i, o["ing"]); ok([x[:2] for g in o["ing"] for x in g[1]] == [x[:2] for g in a["ing"] for x in g[1]], "množství po překladu", i)
             ok([len(g[1]) for g in o["st"]] == [len(g[1]) for g in a["st"]], "kroky po překladu", i); ok(TR["n"] <= n + 2, "zbytečné překlady surovin přes internet", i, TR["n"], "kroků", n)
         TR["on"] = 0
+        # druhý recept poslaný přes Sdílet, když je první ještě otevřený v editoru
+        for t, n in (("Lívance\n200 g mouky\n250 ml mléka\n1 vejce\nVše smíchej a smaž na pánvi.", "Lívance"), ("Rizoto\n300 g rýže\n1 l vývaru\n50 g parmazánu\nRýži opeč, podlévej vývarem a nakonec vmíchej parmazán.", "Rizoto")):
+            pg.evaluate("t=>{SHL='';shareIn(t)}", t); pg.wait_for_timeout(700); g = pg.evaluate("()=>[...document.querySelectorAll('#app input')].map(x=>x.value).join('|')"); ok(n in g, "druhý sdílený recept", n, g[:200])
+        # vyhledávač: nejlepší recept nahoře, nesmysly pryč, žádné duplicity, stránky se nestahují dvakrát
+        SR["on"] = 1
+        for view in ("insp", "find"):
+            SR["n"] = []
+            r = pg.evaluate("""async v=>{IV=null;FV=null;S.fo=0;location.hash='';await new Promise(r=>setTimeout(r,200));location.hash=v;await new Promise(r=>setTimeout(r,300));const f=v==='insp';document.querySelector(f?'#ii':'#fq').value='trhané maso přes noc naložené';document.querySelector(f?'#ig':'#fg').click();
+ for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,150));if(i>6&&(f?!document.querySelector('#im').classList.contains('busy')&&!document.querySelector('#in').disabled:!document.querySelector('#fr .busy')&&FV.items.length))break}return[...document.querySelectorAll('.opt.rc b')].map(x=>x.textContent)}""", view)
+            ok(r and r[0].startswith("Trhané vepřové maso pečené přes noc"), "nejlepší recept nahoře", view, r); ok(len(r) == len(set(r)), "duplicity ve výsledcích", view, r); L = [x.replace("www.", "").rstrip("/") for x in SR["n"] if "web2" not in x]; ok(len(L) == len(set(L)), "stránka stažená dvakrát", view, SR["n"])
+            if view == "insp": ok(not any("Okurkový" in x or "koupit" in x for x in r), "nesouvisející výsledek", r); ok(r.index("Trhané maso z trouby") < r.index("Trhané vepřové maso obyčejné") if "Trhané maso z trouby" in r and "Trhané vepřové maso obyčejné" in r else False, "špatně hodnocený recept výš", r)
+        SR["on"] = 0
         # hlavní obrazovky ve všech jazycích
         for lang in ("cs", "en", "ru", "uk"):
             pg.evaluate("l=>{S.lang=l;save()}", lang); pg.reload(); pg.wait_for_timeout(500)

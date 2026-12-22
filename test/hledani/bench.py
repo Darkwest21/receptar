@@ -42,4 +42,20 @@ def main():
                 ctx.close(); time.sleep(4)
     print("\n===== SOUHRN"); 
     for k, T in tot.items(): n = len(T); print(f"{k}: známka prvních 5: {sum(t[0] for t in T) / n:.2f} | prvních 10: {sum(t[1] for t in T) / n:.2f} | správné jídlo v prvních 5: {sum(t[2] for t in T)}/{n * 5} | čas {sum(t[3] for t in T) / n:.0f} s | data {sum(t[4] for t in T) / n:.1f} MB")
-main()
+FORMS = """async([site,q,re])=>{const R=new RegExp(re,'i'),out=[];const get=async u=>{try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});return{s:r.status,u:r.url,t:await r.text()}}catch(e){return{s:0,u,t:''}}};
+ let h=await get('https://www.'+site+'/');if(!h.t)h=await get('https://'+site+'/');const o=new URL(h.u).origin,T=[];const d=new DOMParser().parseFromString(h.t,'text/html');const F=[];
+ d.querySelectorAll('form').forEach(f=>{const i=[...f.querySelectorAll('input')].find(x=>/^(q|s|search|query|text|hledat|hledej|term|keyword|k|key|w|what|find|str|sq|name|recipe|ricerca|suche|rechercher|buscar|st|tx_[a-z_]+)$/i.test(x.name)||x.type==='search');if(!i||!i.name)return;const m=(f.getAttribute('method')||'get').toLowerCase(),a=new URL(f.getAttribute('action')||h.u,h.u).href;F.push(m+' '+a+' '+i.name);if(m==='get'){const hid=[...f.querySelectorAll('input[type=hidden]')].filter(x=>x.name&&x.value&&x.value.length<40).map(x=>'&'+x.name+'='+encodeURIComponent(x.value)).join('');T.push(a.split('?')[0]+'?'+i.name+'='+encodeURIComponent(q)+hid)}});
+ for(const g of ['/?s=','/search?q=','/search/?q=','/hledat?q=','/hledani/?q=','/vyhledavani?q=','/vyhledavani/?q=','/recepty?q=','/recepty?search=','/hledej?q=','/vyhladavanie?q=','/recipes/search?q=','/ricerca/?q=','/recherche?q=','/suche?q=','/buscar?q='])T.push(o+g+encodeURIComponent(q));
+ const seen=new Set();for(const u of T){if(seen.has(u)||out.length>=2||seen.size>14)continue;seen.add(u);const r=await get(u);if(r.s<200||r.s>=300)continue;const D=new DOMParser().parseFromString(r.t,'text/html'),L=new Map();D.querySelectorAll('a[href]').forEach(a=>{let x;try{x=new URL(a.getAttribute('href'),r.u).href.split('#')[0]}catch(e){return}if(/[?&](q|s|query|search|term|str)=/.test(x)||!x.startsWith('http'))return;const n=(a.textContent.trim()||a.title||(a.querySelector('img')||{}).alt||'').replace(/\\s+/g,' ');if(R.test(n+' '+decodeURIComponent(x))&&isRecUrl(x))L.set(x,n)});
+  if(L.size>=3)out.push([decodeURIComponent(u),L.size,Math.round(r.t.length/1024),[...L].slice(0,2).map(x=>x.join(' ').slice(0,140)),/ratingValue|aggregateRating/.test(r.t)]);await new Promise(z=>setTimeout(z,300))}
+ return{home:h.s,F,out}}"""
+def weby():
+    D = {"cs": ("guláš", "gul[aá]"), "sk": ("guláš", "gul[aá]"), "ru": ("борщ", "борщ|borsch|borsh"), "uk": ("борщ", "борщ|borsch|borsh"), "en": ("chicken curry", "curry"), "it": ("lasagne", "lasagn"), "fr": ("quiche", "quiche"), "de": ("gulasch", "gulasch"), "es": ("tacos", "taco"), "tr": ("köfte", "k[oö]fte")}
+    with sync_playwright() as p:
+        b = p.chromium.launch(channel="chrome", args=["--disable-web-security", "--disable-site-isolation-trials"]); ctx = b.new_context(user_agent=UA, locale="cs-CZ"); pg = ctx.new_page(); pg.goto("file://" + ROOT + "/index.html"); pg.wait_for_timeout(700)
+        G = pg.evaluate("()=>Object.entries(GRP).flatMap(([k,g])=>g.s.map(s=>[k,g.l,s]))")
+        for k, l, site in G:
+            try: r = pg.evaluate(FORMS, [site, *D[l]])
+            except Exception as e: print("✗", k, site, "chyba", str(e)[:120]); continue
+            print("✓" if r["out"] else "✗", k, site, r["home"], json.dumps(r["out"], ensure_ascii=False)[:700] if r["out"] else " ; ".join(r["F"])[:200], flush=True)
+weby() if os.environ.get("CO") == "weby" else main()
