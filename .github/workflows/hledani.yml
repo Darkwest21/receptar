@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       co:
-        description: 'test / weby'
+        description: 'test / weby / motory'
         default: 'test'
       dotazy:
         description: 'jen tyto dotazy (oddělené |)'
@@ -25,5 +25,6 @@ jobs:
           CO: ${{ inputs.co }}
           DOTAZY: ${{ inputs.dotazy }}
         run: |
+          if [ "$CO" = motory ]; then node test/hledani/motory.mjs; exit 0; fi
           python3 -m pip install --break-system-packages -q playwright
           python3 -u test/hledani/bench.py
