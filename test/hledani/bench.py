@@ -9,6 +9,7 @@ Q = [("svíčková", r"svickov", ""), ("guláš", r"gulas|goulash", ""), ("trhan
      ("kuřecí, smetana, žampiony", "", "kure|kurac|chicken;smetan|slehack|cream;zampion|hub|mushroom"), ("cuketa, feta", "", "cuket|zucchini|courgette;fet|balkan"), ("bramborové knedlíky", r"knedl.*bramb|bramb.*knedl|potato dumpl", ""),
      ("panettone", r"panettone", ""), ("borščč", r"bors|борщ|borscht", ""), ("krémová dýňová polévka", r"dyn.*(pol|krem)|(pol|krem).*dyn|pumpkin.*soup|squash.*soup", ""), ("losos v troubě", r"losos|salmon", ""),
      ("vanilkové rohlíčky", r"vanilkov.*rohl|rohl.*vanilk|vanilla.*(cresc|kipfer)", ""), ("tvarohové knedlíky s jahodami", r"tvaroh.*knedl|knedl.*(tvaroh|jahod)|(ovocn|jahod).*knedl", ""), ("сырники", r"сырник|syrnik|сирник", "")]
+ONLY = os.environ.get("DOTAZY", "").startswith("!"); os.environ["DOTAZY"] = os.environ.get("DOTAZY", "").lstrip("!")
 if os.environ.get("DOTAZY"): sel = [nz(x.strip()) for x in os.environ["DOTAZY"].split("|")]; Q = [q for q in Q if any(s in nz(q[0]) for s in sel)] or [(x, "", "") for x in os.environ["DOTAZY"].split("|")]
 UA = "Mozilla/5.0 (Linux; Android 14; moto g87) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36"
 RUN = """async q=>{IV=null;S.idepth=1;S.fo=1;location.hash='';await new Promise(r=>setTimeout(r,200));location.hash='insp';for(let i=0;i<50&&!document.querySelector('#ii');i++)await new Promise(r=>setTimeout(r,100));
@@ -28,7 +29,7 @@ def main():
     with sync_playwright() as p:
         b = p.chromium.launch(channel="chrome", args=["--disable-web-security", "--disable-site-isolation-trials", "--allow-running-insecure-content"])
         for q in Q:
-            for name, f in (("stará", old), ("nová ", ROOT + "/index.html")):
+            for name, f in (("stará", old), ("nová ", ROOT + "/index.html"))[1 if ONLY else 0:]:
                 ctx = b.new_context(user_agent=UA, viewport={"width": 412, "height": 915}, locale="cs-CZ"); pg = ctx.new_page(); pg.on("pageerror", lambda e: print("   JS chyba:", str(e)[:200]))
                 ctx.route(re.compile(r"\.(png|jpe?g|webp|gif|svg|woff2?)(\?|$)"), lambda r: r.abort())
                 pg.goto("file://" + f); pg.wait_for_timeout(900)
