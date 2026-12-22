@@ -247,6 +247,20 @@ if os.environ.get("MODE")=="share":
     report["share"]=out
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("SHARE DONE"); sys.exit(0)
+if os.environ.get("MODE")=="znovu":
+    # Android appku opakovaně obnoví (změna velikosti písma) → Sdílet, Zpět i tlačítka časovače musí dál fungovat
+    P=report["problems"]; js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); R=[]
+    for i,(fs,w) in enumerate([("1.1",3),("1.0",4),("1.15",5),("1.0",3),("1.1",6),("1.0",4)]):
+        adb("shell","settings","put","system","font_scale",fs); time.sleep(w)
+        try: WS[0].close()
+        except Exception: pass
+        WS[0]=connect(); cdp("Runtime.enable"); js("S.cart=[];save();location.hash='';1"); time.sleep(.5)
+        adb("shell",f"am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Nákupní seznam: Mléko {i+2} l, Rohlíky 5 ks' -n cz.darkwest.receptar/.MainActivity"); time.sleep(4)
+        a1=js("location.hash+' '+JSON.stringify((S.cart||[]).map(x=>[x.n,x.q]))"); adb("shell","input","keyevent","4"); time.sleep(1.5); a2=js("location.hash+' '+(document.hidden?'zavřená':'otevřená')")
+        ok1="#cart" in str(a1) and "léko" in str(a1); ok2="#cart" not in str(a2) and "otevřená" in str(a2); R.append([fs,a1,a2]); print("ZNOVU",i+1,fs,"sdílení","OK" if ok1 else "CHYBA",a1,"| zpět","OK" if ok2 else "CHYBA",a2)
+        if not ok1: P.append(f"po obnovení {i+1} nešlo sdílení: {a1}")
+        if not ok2: P.append(f"po obnovení {i+1} nešlo Zpět: {a2}")
+    print("DENÍK",js("JSON.stringify(LOG.slice(-12))")); report["znovu"]=R; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1); print("ZNOVU HOTOVO",P); sys.exit(1 if P else 0)
 if os.environ.get("MODE")=="ring":
     res=js("""(async()=>{const T=Capacitor.Plugins.TimerNotif;const o={};try{o.exact=await T.exactOk()}catch(e){o.ee=String(e)}tmStart(15,'E2E ring');await new Promise(r=>setTimeout(r,2500));return JSON.stringify(o)})()""")
     print("RING",res)
