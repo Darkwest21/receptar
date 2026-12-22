@@ -178,11 +178,26 @@ if os.environ.get("MODE")=="hled":
     js("""(()=>{const C=window.Capacitor,o=C.nativePromise.bind(C);window.__net=[];C.nativePromise=(p,m,a)=>{const t0=performance.now(),r=o(p,m,a);if(p==='CapacitorHttp'){const e={u:a.url,t0:Math.round(t0)};__net.push(e);r.then(x=>{e.t1=Math.round(performance.now());e.n=(x&&x.data||'').length;e.s=x.status},x=>{e.t1=Math.round(performance.now());e.err=String(x&&x.message||x).slice(0,60)})}return r};
  window.__lt=[];try{new PerformanceObserver(l=>l.getEntries().forEach(x=>__lt.push([Math.round(x.startTime),Math.round(x.duration)]))).observe({entryTypes:['longtask']})}catch(e){}
  const _e=window.engine;window.__eng=[];window.engine=async(e,q)=>{const t0=performance.now(),r=await _e(e,q),i=SDBG.slice().reverse().find(x=>x.q===q&&x.engine===e[0])||{};__eng.push({e:e[0],q:q.slice(0,160),t:Math.round(t0),ms:Math.round(performance.now()-t0),n:r.length,st:i.status,len:i.len,ti:i.title,ch:i.chyba,tx:i.text,pr:i.preskoceno});return r};return 1})()""")
+    def profil(pr):
+        N={n["id"]:n for n in pr["nodes"]}; par={c:n["id"] for n in pr["nodes"] for c in n.get("children",[])}; v={}
+        for i,d in zip(pr["samples"],pr["timeDeltas"]): v[i]=v.get(i,0)+d
+        nm=lambda n:(n["callFrame"]["functionName"] or "(anon)")+":"+str(n["callFrame"]["lineNumber"]+1)+(" "+n["callFrame"]["url"][-24:] if "index" not in n["callFrame"]["url"] and n["callFrame"]["url"] not in("","https://localhost/") else "")
+        S={};T={}
+        for i,x in v.items():
+            S[nm(N[i])]=S.get(nm(N[i]),0)+x; seen=set(); j=i
+            while j is not None:
+                k=nm(N[j])
+                if k not in seen: seen.add(k); T[k]=T.get(k,0)+x
+                j=par.get(j)
+        for t,D in (("vlastní",S),("včetně volaných",T)): print("PROFIL",t," | ".join(f"{x/1000:.0f} ms {k}" for k,x in sorted(D.items(),key=lambda z:-z[1])[:26]))
+    first=1; cdp("Profiler.enable"); cdp("Profiler.setSamplingInterval",interval=1000)
     for q in ["svíčková","сырники","trhané maso přes noc naložené, pomalu pečené","losos v troubě"]:
+        if first: cdp("Profiler.start")
         r=js("""(async q=>{IV=null;S.idepth=1;S.fo=1;location.hash='';await new Promise(r=>setTimeout(r,300));location.hash='insp';for(let i=0;i<50&&!document.querySelector('#ii');i++)await new Promise(r=>setTimeout(r,100));
  const t0=Date.now();document.querySelector('#ii').value=q;document.querySelector('#ig').click();await new Promise(r=>setTimeout(r,1500));
  let first=null;while(Date.now()-t0<150000){await new Promise(r=>setTimeout(r,200));if(first==null&&document.querySelector('#ir .rcw'))first=Date.now()-t0;const m=document.querySelector('#im');if(m&&!m.classList.contains('busy')&&!document.querySelector('#in').disabled)break}
  return JSON.stringify({ms:Date.now()-t0,first:first,mb:netMB(IV.b0),chk:IV.checked,m:document.querySelector('#im').textContent,eng:SDBG.map(x=>x.engine+' '+x.nalezeno+(x.chyba?' '+x.chyba:'')+(x.preskoceno?' přeskočeno':'')),P:(document.querySelector('#ir').pick||[]).map(x=>x.d.n+' · '+hostOf(x.d.src||'')+' · '+(x.d.rt?'★'+x.d.rt.v+'/'+x.d.rt.c:'-')+' · '+(x.d.lg||'cs')+(x.miss.length?' POZOR '+x.miss.join(', '):''))})})("""+json.dumps(q)+")")
+        if first: first=0; profil(cdp("Profiler.stop").get("profile",{"nodes":[],"samples":[],"timeDeltas":[]}))
         tl=json.loads(js("""(()=>{const t0=window.__t0||0;const o={eng:__eng.splice(0),net:__net.splice(0),lt:__lt.splice(0)};return JSON.stringify(o)})()""") or "{}")
         d=json.loads(r or "{}"); print("ZÁTĚŽ",q,"dlouhé úlohy",sum(x[1] for x in tl.get("lt",[])),"ms, nejdelší",sorted([x[1] for x in tl.get("lt",[])])[-6:],"požadavků",len(tl.get("net",[])))
         z=min([x["t0"] for x in tl.get("net",[])] or [0])
