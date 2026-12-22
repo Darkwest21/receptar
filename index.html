@@ -1949,9 +1949,6 @@ function headList(doc,re,kind){
  return[]}
 // recept pro stroje (ld+json) je v hlavičce: stačí rozebrat ji, ne celý web
 const liteDoc=h=>{const L=h.match(/<script[^>]*ld\+json[^>]*>[\s\S]*?<\/script>/gi);if(!L||!/"recipeIngredient"/.test(L.join("")))return null;return new DOMParser().parseFromString((h.match(/<html[^>]*>/i)||["<html>"])[0]+"<head>"+(h.match(/<title[^>]*>[\s\S]*?<\/title>/i)||[""])[0]+(h.match(/<meta[^>]+property=["']?og:[^>]+>/gi)||[]).join("")+L.join("")+"</head><body></body></html>","text/html")};
-// „Pravá hospodská klasika“ neříká, co to je: když název nesedí s adresou stránky, vezme se ten z titulku
-function nameBy(n,doc,url){let p="";try{p=safeDec(new URL(url).pathname).split("/").filter(x=>/\p{L}{4}/u.test(x)).pop()||""}catch(e){}const U=wordsOf(p).filter(w=>w.length>3&&!QFILL.test(w)),hit=t=>wordsOf(t).some(w=>w.length>3&&U.some(u=>u.slice(0,5)===w.slice(0,5)));if(!n||!U.length||hit(n))return n;
- for(const e of ['meta[property="og:title"]',"h1","title"].map(q=>doc.querySelector(q))){const x=e?(e.getAttribute("content")||e.textContent||"").replace(/\s+/g," ").trim():"";if(x&&x.length<140&&hit(x))return x}return n}
 function extractRecipe(doc,url){const how=[];let ings=[],st=[],name="",thumb="",cat="",por=4,cas="";
  const rc=ldRecipe(doc);
  if(rc){ings=[].concat(rc.recipeIngredient||rc.ingredients||[]).map(ltx).filter(Boolean);st=lsteps(rc.recipeInstructions);name=ltx(rc.name);
@@ -2010,9 +2007,9 @@ async function urlImport0(url,retry){url=normU(url);
  if(!ex)ex=extractRecipe(doc,url);
  // web bez strojově čitelného receptu: přečíst text stránky detektorem
  if(!ex.ok&&!CATU.test(url)){try{const d0=DT.text(pageText(doc)),nq=d0.info.nq;logEv("detektor na stránce "+hostOf(url)+": jistota "+d0.conf+", "+d0.info.ni+"/"+d0.info.ns);
-   if(d0.conf>=68&&d0.info.ni>2&&nq>2&&d0.info.ns){const nm=String(ex.name||"").replace(/\s*[|–»-]\s*[^|–»-]{2,40}$/,"").trim();return detDraft(d0,{n:nm.length>2&&nm.length<110?DT.title(nm):d0.n,src:url,sub:hostOf(url),thumb:https(ex.thumb||""),kat:(ex.cat||"").slice(0,200),rt:rateOf(ex.rc,doc)||undefined})}}catch(e){logEv("detektor na stránce chyba: "+(e&&e.message||e))}
+   if(d0.conf>=68&&d0.info.ni>2&&nq>2&&d0.info.ns){const nm=String(ex.name||"").replace(/\s*[|–»-]\s*[^|–»-]{2,40}$/,"").trim();return detDraft(d0,{n:nm.length>2&&nm.length<110?DT.title(nm,"",hostOf(url)):d0.n,src:url,sub:hostOf(url),thumb:https(ex.thumb||""),kat:(ex.cat||"").slice(0,200),rt:rateOf(ex.rc,doc)||undefined})}}catch(e){logEv("detektor na stránce chyba: "+(e&&e.message||e))}
   const L0=ldListLinks(doc,url),sn={};const L=L0.concat(recLinks(doc,url)).filter(x=>!sn[x.id]&&(sn[x.id]=1));if(!retry&&!L.length&&html.length<200000){try{return await urlImport(url,1)}catch(e){}}throw{noparse:1,links:L,dbg:pageDbg(doc,html,ex)}}
- let{ings,st,name,thumb,cat,por,cas,rc}=ex;cat+=" "+(name||"");name=DT.title(nameBy(name,doc,url))||hostOf(url);
+ let{ings,st,name,thumb,cat,por,cas,rc}=ex;cat+=" "+(name||"");name=DT.title(name,"",hostOf(url))||hostOf(url);
  let lang=(doc.documentElement.getAttribute("lang")||(rc&&rc.inLanguage)||"").toString().slice(0,2).toLowerCase();
  const all=ings.join(" ")+" "+st.join(" ");
  const dl=DT.lang(all);if(dl.lg&&dl.p>.55)lang=dl.lg; // web často hlásí špatný jazyk, rozhoduje text
@@ -3328,9 +3325,15 @@ const shotsText=shots=>{const L=geoLines(mergeShots(shots.map(layout))),o=[];unw
 // názvy, které appka už zná: doplní diakritiku a potraviny
 const learn=(lg,A)=>{(A||[]).forEach(n=>{const w=String(n).toLowerCase().replace(/\s*\(.*$/,"").match(/[\p{L}']{3,}/gu)||[];if(lg==="cs")w.forEach(x=>{const k=fold(x);if(k!==x&&!own(PROP,k))PROP[k]=x});if(w.length===1&&w[0].length>3)FOOD[fold(w[0])]=1})};
 // název receptu z webu: bez „recept krok za krokem“, „nejlepší recept…“ a reklamních vět
-const HYPE=/recept|krok|návod|babič|nejlep|nejrychl|nejjedn|(?:^|\s)(?:tip|jak|jen|stačí|як|как)(?:\s|$)|video|rozpl|stačí|hotov|\d+\s*min|minut|jednoduch|dokonal|podle|ingredien|zamiluj|skvěl|famóz|výborn|rodin|milovat|překvap|expres|voňav|пошагов|рецепт|фото|приготов|вкусн|лучш|самый|recipe|step|easy|best|how to|simple|покроков|смачн|найкращ/i;
-const webTitle=(t,lg)=>{let s=cleanTitle(String(t||"").replace(/\s*\([^()]*(?:recipe|recept|рецепт)[^()]*\)/gi,""),lg||"");const fd=x=>(fold(x).match(/[a-zа-яіїєґ]{3,}/g)||[]).filter(w=>isFood(w)||hasDish(w)).length;
- for(let i=0;i<2;i++){const m=s.match(/^(.{4,90}?)(?:\s+[—–|-]\s+|[:.!?…]\s+)(.{4,})$/);if(!m)break;const a=fd(m[1]),b=fd(m[2]);if(a&&HYPE.test(m[2]))s=m[1];else if(!a&&b&&HYPE.test(m[1]))s=m[2];else break}
+const HYPE=/recept|krok|návod|babič|nejlep|rychl|nejjedn|hodin|(?:^|\s)(?:tip|jak|jen|stačí|máme|як|как)(?:\s|$)|video|rozpl|hotov|\d+\s*min|minut|jednoduch|dokonal|podle|ingredien|zamiluj|skvěl|famóz|výborn|tradičn|poctiv|klasik|luxus|prostřeno|rodin|milovat|překvap|expres|voňav|пошагов|рецепт|фото|приготов|вкусн|лучш|самый|домашних услов|recipe|step|easy|quick|best|how to|simple|покроков|смачн|найкращ/i;
+const SITEX=/\s*(?:\s[–—-]\s+|[|•·]\s*)[\p{L}\d-]{2,30}\.\s?(?:cz|sk|com|net|org|eu|ru|ua|pl|de|at|it|fr|es|info)(?![\p{L}\d]).*$/iu;
+const webTitle=(t,lg,host)=>{const fd=x=>(fold(x).match(/[a-zа-яіїєґ]{3,}/g)||[]).filter(w=>isFood(w)||hasDish(w)).length;let s=String(t||"").replace(/\s*\([^()]*(?:recipe|recept|рецепт)[^()]*\)/gi,"").replace(/\s+/g," ").trim().replace(SITEX,"");
+ // jméno webu na konci („… | Prima Fresh“, „… - Cafe Delites“)
+ if(/\s[|•·]\s/.test(s)){const P=s.split(/\s+[|•·]\s+/).filter(Boolean);s=P[Math.max(0,P.findIndex(x=>fd(x)>0))]}
+ const hb=fold(String(host||"").replace(/^(?:www|m|cz)\./,"").split(".")[0]).replace(/[^a-z\d]/g,""),hm=hb.length>2&&s.match(/^(.{3,}?)\s+[–—-]\s+([^–—-]{3,40})$/);if(hm){const c=fold(hm[2]).replace(/[^a-z\d]/g,"");if(c===hb||c.length>4&&(hb.startsWith(c)||c.startsWith(hb)))s=hm[1]}
+ // podtitulek („Vepřový guláš: nejlepší recept na pravou hospodskou klasiku“ → Vepřový guláš)
+ for(let i=0;i<3;i++){const m=s.match(/^(.{4,90}?)(?:\s+[—–|-]\s+|\s+aneb\s+|[:.!?…]+\s+|,\s+(?=рецепт|recept|recipe))(.{4,})$/i);if(!m)break;const a=fd(m[1]),b=fd(m[2]);if(a&&(HYPE.test(m[2])||!b&&m[2].split(/\s+/).length>2))s=m[1];else if(!a&&b&&HYPE.test(m[1]))s=m[2];else break}
+ s=cleanTitle(s,lg||"").replace(/\s+(?:рецепт\p{L}*\s+приготовлен\p{L}*|на\s+зависть.*|na\s+světě)$/iu,"");
  s=s.replace(/^(?:recept|recipe|рецепт)\s*(?:na|for|:|–|-)\s*/i,"").replace(/^(?:the\s+)?(?:best|easy|simple|perfect|ultimate|amazing)(?:\s+(?:and|&)\s+(?:easy|quick|simple))?\s+(?=\S+\s?)/i,"").replace(/^(?:nejlepší|dokonal[ýáé]|výborn[ýáé]|skvěl[ýáé]|ověřen[ýáé]|famózní|luxusní|самый\s+вкусный|самые\s+вкусные|вкусн(?:ый|ая|ые|ое)|смачн(?:ий|а|і|е))\s+(?=\S)/i,"").replace(/\s+(?:[-–—(]\s*)?(?:recept|recipe|рецепт)(?=\)?\s*(?:$|\())\)?/i,"").replace(/[\s,:;–—-]+$/,"").replace(/\s+(?:a|i|s|se|na|and|with|и|с|на|та|з)$/i,"").trim();
  return s?cap(s):String(t||"").trim()};
 return{text:DETECT,photo:DETPHOTO,shotsText,ings,list:listIng,steps:listSt,title:webTitle,lang,vocab:latinOk,learn,fold}})());

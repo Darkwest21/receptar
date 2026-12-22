@@ -88,7 +88,11 @@ def main():
         def net(r):
             u = r.request.url; base = u.split("?")[0]
             H = {h[0]: h[2] for h in HITS}
-            if SR["on"] and "duckduckgo.com/html" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<h2><a class="result__a" href="{h[0]}">{h[1]}</a></h2>' for h in HITS) + "</body></html>")
+            m = re.match(r"https://([^/]+)/.*?[?&](?:q|p|str|search|s|query|param)=([^&]*)", u)
+            if SR["down"] and m: SR["q"].append((m[1], urllib.parse.unquote(m[2])))
+            if SR["down"] and "labuznik.cz/hledani" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<a href="/recept/trhane-maso-varianta-{i}1234/">Trhané maso varianta {i}</a>' for i in range(8)) + '<a href="/recept/okurkovy-salat-s-koprem-9999/">Okurkový salát</a></body></html>')
+            elif SR["down"] and "labuznik.cz/recept/trhane" in u: i = int(re.search(r"varianta-(\d)", u)[1]); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=RC(f"Trhané maso varianta {i}", (4.5, 10 + i), ing0=(f"{i + 2} kg plece", f"{i + 1} lžíce medu", f"{i + 3} ks cibule")))
+            elif SR["on"] and "duckduckgo.com/html" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<h2><a class="result__a" href="{h[0]}">{h[1]}</a></h2>' for h in HITS) + "</body></html>")
             elif SR["on"] and "bing.com/search" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body><ol>" + "".join(f'<li class="b_algo"><h2><a href="{h[0].replace("https://", "https://www.")}/?utm_source=x">{h[1]}</a></h2></li>' for h in HITS[1:]) + "</ol></body></html>")
             elif SR["on"] and base.replace("https://www.", "https://").rstrip("/") in H: SR["n"].append(base); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=H[base.replace("https://www.", "https://").rstrip("/")])
             elif base in PAGES: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=PAGES[base][0])
@@ -96,7 +100,7 @@ def main():
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0]; TR["n"] += 1
                 r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([[["«" + q + "»", q, None, None, 1]], None, "ru"], ensure_ascii=False))
             else: r.abort()
-        TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": []}
+        TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": [], "down": 0, "q": []}
         ctx.route(re.compile(r"^https?://"), net)
         pg.goto("file://" + ROOT + "/index.html"); pg.wait_for_timeout(700)
         for f, t, q, w in NAMES:
@@ -143,6 +147,21 @@ def main():
             ok(r and r[0].startswith("Trhané vepřové maso pečené přes noc"), "nejlepší recept nahoře", view, r); ok(len(r) == len(set(r)), "duplicity ve výsledcích", view, r); L = [x.replace("www.", "").rstrip("/") for x in SR["n"] if "web2" not in x]; ok(len(L) == len(set(L)), "stránka stažená dvakrát", view, SR["n"])
             if view == "insp": ok(not any("Okurkový" in x or "koupit" in x for x in r), "nesouvisející výsledek", r); ok(r.index("Trhané maso z trouby") < r.index("Trhané vepřové maso obyčejné") if "Trhané maso z trouby" in r and "Trhané vepřové maso obyčejné" in r else False, "špatně hodnocený recept výš", r)
         SR["on"] = 0
+        # všechny vyhledávače mlčí → appka se zeptá přímo receptových webů
+        GO = """async([l,q,c])=>{IV=null;Object.keys(EBLK).forEach(k=>delete EBLK[k]);S.fo=1;S.iwh='land';location.hash='';await new Promise(r=>setTimeout(r,150));location.hash='insp';for(let i=0;i<40&&!document.querySelector('#ii');i++)await new Promise(r=>setTimeout(r,50));document.querySelector('#iu').value=c;document.querySelector('#ii').value=q;document.querySelector('#ig').click();for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,100));if(i>5&&!document.querySelector('#im').classList.contains('busy'))break}return[...document.querySelectorAll('#ir .opt.rc b')].map(x=>x.textContent)}"""
+        SR["down"] = 1; r = pg.evaluate(GO, ["cs", "trhané maso", ""]); ok(len(r) >= 6 and all(x.startswith("Trhané maso varianta") for x in r), "vyhledávače mlčí → přímé hledání na webech", r)
+        # dotazy ve správném jazyce, nic se nepřekládá dvakrát, jméno jídla z tabulky, ne doslova
+        TR["on"] = 1
+        for l, q, c, must, never in (("cs", "svíčková", "", ["svíčková recept", "recipe svickova"], r"tenderloin|рецепт"), ("cs", "guláš", "it", ["ricetta gulasch"], r"ricetta.*ricetta"), ("ru", "борщ", "", ["рецепт борщ"], r"^recipe|«борщ»"), ("en", "pulled pork", "", ["recipe pulled pork"], r"рецепт"), ("cs", "сырники", "", ["syrniky recept", "рецепт сырники", "рецепт сирники"], r"cheesecake"), ("ru", "вареники з вишнями", "", ["рецепт вареники з вишнями"], r"$^")):
+            pg.evaluate("l=>{S.lang=l;save()}", l); pg.reload(); pg.wait_for_timeout(400); SR["q"] = []; pg.evaluate(GO, [l, q, c]); L = [re.sub(r"^\(site:[^)]*\) ", "", x[1]) for x in SR["q"]]
+            ok(all(any(m in x for x in L) for m in must), "chybí dotaz", l, q, must, L); ok(not any(re.search(never, x) for x in L), "špatný dotaz", l, q, never, L)
+        pg.evaluate("()=>{S.lang='cs';save()}"); pg.reload(); pg.wait_for_timeout(400); SR["down"] = TR["on"] = 0
+        # názvy z webů, stránka čtená po částech = celá stránka, weby co odmítají až poslední, karty se nepřekreslují
+        for t, h, w in json.load(open(f"{ROOT}/test/titles.json", encoding="utf-8")): g = pg.evaluate("([t,h])=>detD().title(t,'',h)", [t, h]); ok(g == w, "název z webu", t, "→", g, "má být", w)
+        for u, x in [(k, v[0]) for k, v in PAGES.items()] + [(h[0], h[2]) for h in HITS]:
+            r = pg.evaluate("""([u,h])=>{const a=liteDoc(h),b=new DOMParser().parseFromString(h,'text/html'),f=d=>{const x=extractRecipe(d,u);return JSON.stringify([x.ings,x.st,x.name,x.thumb,x.cas,x.por,rateOf(x.rc,d)])};return a?[f(a),f(b)]:null}""", [u, x]); ok(r is None or r[0] == r[1] or not json.loads(r[1])[1], "zrychlené čtení stránky", u, r)
+        r = pg.evaluate("""()=>{localStorage.removeItem('receptarWeby');HBAD=null;const u='https://odmita.cz/recept/gulas-123',A=[qTok('guláš')],x={id:u,name:'Guláš',rr:0},a=candS(x,A);hostNote(u,1);const b=candS(x,A);hostNote(u,1);const c=candS(x,A);hostNote(u);const d=candS(x,A);return[a===b,c<b-2,d===a]}"""); ok(r == [True, True, True], "weby, které odmítají", r)
+        r = pg.evaluate("""()=>{const b=document.createElement('div'),L=[1,2,3,4].map(i=>({id:'https://a.cz/'+i,d:{n:'R'+i,sub:'a.cz',src:'https://a.cz/'+i,ing:[['S',[[1,'g','X']]]],st:[]}})),e=()=>'';putCards(b,L,e);const o=[...b.children];putCards(b,[L[3],L[0],L[2]],e);const n=[...b.children];return[n.length===3&&n[0]===o[3]&&n[1]===o[0]&&n[2]===o[2],n.map(x=>x.querySelector('[data-i]').dataset.i).join()]}"""); ok(r == [True, "0,1,2"], "karty výsledků", r)
         # hlavní obrazovky ve všech jazycích
         for lang in ("cs", "en", "ru", "uk"):
             pg.evaluate("l=>{S.lang=l;save()}", lang); pg.reload(); pg.wait_for_timeout(500)
