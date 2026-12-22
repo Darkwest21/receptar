@@ -63,6 +63,8 @@ jobs:
           for l in rus ukr; do gunzip -c node_modules/@tesseract.js-data/$l/4.0.0_best_int/$l.traineddata.gz > www/tess/$l.traineddata; done
           ls -l www/tess; test "$(ls www/tess | wc -l)" = 5
           npx cap init "Receptář" cz.darkwest.receptar --web-dir www
+          # ladicí výpis každého volání telefonu vypnutý i v testu, ať se měří to, co má uživatel
+          node -e 'const fs=require("fs"),f="capacitor.config.json",c=JSON.parse(fs.readFileSync(f));c.loggingBehavior="none";fs.writeFileSync(f,JSON.stringify(c,null,2))'
           npx cap add android
       - name: Notification permissions
         run: |
