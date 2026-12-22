@@ -89,6 +89,11 @@ def main():
             u = r.request.url; base = u.split("?")[0]
             H = {h[0]: h[2] for h in HITS}
             m = re.match(r"https://([^/]+)/.*?[?&](?:q|p|str|search|s|query|param)=([^&]*)", u)
+            if SR["race"]:
+                x = urllib.parse.unquote_plus(u); k = re.search(r"//(gulas|svickova)(\d+)\.cz", x); body = "<html></html>"
+                if "seznam.cz/" in x: w = "gulas" if "guláš" in x else "svickova" if "svíčková" in x else ""; n = 12 if "from=10" in x else 0; body = "".join(f'<a data-e-a="heading" title="Přejít na: https://{w}{i}.cz" href="https://{w}{i}.cz/recept/{1000+i}-{w}-domaci-recept">{w} {i}</a>' for i in range(n, n + 12)) if w else ""
+                elif k: i = int(k[2]); body = RC(("Guláš č. " if k[1] == "gulas" else "Svíčková č. ") + str(i), (4 + i % 10 / 10, 20 + i), ing0=(f"{i+1} kg masa číslo {i}", f"{i+2} ks cibule", "1 lžíce soli"))
+                return r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=body)
             if SR["down"] and m: SR["q"].append((m[1], urllib.parse.unquote(m[2])))
             if SR["down"] and "labuznik.cz/hledani" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<a href="/recept/trhane-maso-varianta-{i}1234/">Trhané maso varianta {i}</a>' for i in range(8)) + '<a href="/recept/okurkovy-salat-s-koprem-9999/">Okurkový salát</a></body></html>')
             elif SR["down"] and "labuznik.cz/recept/trhane" in u: i = int(re.search(r"varianta-(\d)", u)[1]); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=RC(f"Trhané maso varianta {i}", (4.5, 10 + i), ing0=(f"{i + 2} kg plece", f"{i + 1} lžíce medu", f"{i + 3} ks cibule")))
@@ -100,7 +105,7 @@ def main():
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0]; TR["n"] += 1
                 r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([[["«" + q + "»", q, None, None, 1]], None, "ru"], ensure_ascii=False))
             else: r.abort()
-        TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": [], "down": 0, "q": []}
+        TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": [], "down": 0, "q": [], "race": 0}
         ctx.route(re.compile(r"^https?://"), net)
         pg.goto("file://" + ROOT + "/index.html"); pg.wait_for_timeout(700)
         for f, t, q, w in NAMES:
@@ -156,6 +161,18 @@ def main():
             pg.evaluate("l=>{S.lang=l;save()}", l); pg.reload(); pg.wait_for_timeout(400); SR["q"] = []; pg.evaluate(GO, [l, q, c]); L = [re.sub(r"^\(site:[^)]*\) ", "", x[1]) for x in SR["q"]]
             ok(all(any(m in x for x in L) for m in must), "chybí dotaz", l, q, must, L); ok(not any(re.search(never, x) for x in L), "špatný dotaz", l, q, never, L)
         pg.evaluate("()=>{S.lang='cs';save()}"); pg.reload(); pg.wait_for_timeout(400); SR["down"] = TR["on"] = 0
+        # dvě hledání rychle po sobě, odchod uprostřed a návrat, otevření receptu a zpět, nic nenalezeno
+        SR["race"] = 1; pg.evaluate("()=>{IV=null;Object.keys(EBLK).forEach(k=>delete EBLK[k]);const h=hget;window.hget=async(u,o)=>{await new Promise(r=>setTimeout(r,/seznam|yahoo|bing|duck/.test(u)?250:150+Math.random()*250));return h(u,o)};location.hash=''}"); pg.wait_for_timeout(200); pg.evaluate("()=>{location.hash='insp'}"); pg.wait_for_timeout(250)
+        def go(q): pg.evaluate("q=>{IV.sel=[];document.querySelector('#ic').innerHTML='';document.querySelector('#ii').value=q;document.querySelector('#ig').click()}", q)
+        def hotovo(w):
+            try: pg.wait_for_function("()=>{const m=document.querySelector('#im');return m&&!m.classList.contains('busy')&&!document.querySelector('#in').disabled&&document.querySelectorAll('#ir .rcw').length}", timeout=15000)
+            except Exception: pass
+            r = pg.evaluate("()=>[...document.querySelectorAll('#ir .opt.rc b')].map(x=>x.textContent)"); ok(len(r) == 10 and all(w in x for x in r), "souběh hledání", w, r); return r
+        go("guláš"); pg.wait_for_timeout(700); go("svíčková"); a = hotovo("Svíčková"); pg.click("#in"); z = hotovo("Svíčková"); ok(not set(a) & set(z), "jiné návrhy se opakují", a, z)
+        go("guláš"); pg.wait_for_function("()=>document.querySelectorAll('#ir .rcw').length>1", timeout=9000); pg.evaluate("()=>{location.hash='cart'}"); pg.wait_for_timeout(300); pg.evaluate("()=>{location.hash='insp'}"); hotovo("Guláš")
+        go("svíčková"); pg.wait_for_function("()=>document.querySelectorAll('#ir .rcw').length>1", timeout=9000); pg.click("#ir .opt.rc"); pg.wait_for_timeout(400); ok(pg.evaluate("()=>location.hash") == "#e-new", "otevření receptu během hledání"); pg.evaluate("()=>{location.hash='insp'}"); hotovo("Svíčková")
+        go("xyzkrakonos"); pg.wait_for_function("()=>!document.querySelector('#im').classList.contains('busy')&&document.querySelector('#im').textContent", timeout=20000); r = pg.evaluate("()=>[IV.sel,document.querySelector('#im').textContent,[...document.querySelectorAll('#ir .opt.rc b')].map(x=>x.textContent)]"); ok(not r[2], "nesmyslný dotaz něco našel", r); go("guláš"); hotovo("Guláš")
+        SR["race"] = 0; pg.reload(); pg.wait_for_timeout(400)
         # názvy z webů, stránka čtená po částech = celá stránka, weby co odmítají až poslední, karty se nepřekreslují
         for t, h, w in json.load(open(f"{ROOT}/test/titles.json", encoding="utf-8")): g = pg.evaluate("([t,h])=>detD().title(t,'',h)", [t, h]); ok(g == w, "název z webu", t, "→", g, "má být", w)
         for u, x in [(k, v[0]) for k, v in PAGES.items()] + [(h[0], h[2]) for h in HITS]:
