@@ -128,19 +128,47 @@ if os.environ.get("MODE")=="upd":
     report["upd"]=R
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("UPD", json.dumps(R, ensure_ascii=False)); sys.exit(0)
-if os.environ.get("MODE")=="tess":
-    import base64
-    out={}
-    for n in ["ru_real","uk_dark","ru_light","uk_light"]:
-        b64=base64.b64encode(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),"ocr_"+n+".jpg"),"rb").read()).decode()
-        js("window.__IMG='data:image/jpeg;base64,"+b64+"';1")
-        res=js("""(async()=>{const o={};const pe={set textContent(v){o.last=v}};let tx='';try{const r=await LAI().ocr({image:window.__IMG});tx=String(r.text);o.garble=cyrGarble(tx)}catch(e){o.me=String(e)}
- const t0=Date.now();if(o.garble){try{tx=await Promise.race([tessOcr(window.__IMG,pe),new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),240000))]);o.ms=Date.now()-t0}catch(e){o.te=String(e&&e.message||e)}}
- o.text=tx;try{const m=ocrMerge([{n:'a.jpg',m:1,t:tx}]);o.merged=m;const p=parseAny(m);o.n=p.n;o.lg=p.lg;o.ing=p.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.st=p.st.flatMap(g=>g[1]);STOP=false;const t=await Promise.race([trForeign(Object.assign({},p),()=>{}),new Promise((_,k)=>setTimeout(()=>k(new Error('tr timeout')),180000))]);o.cs_n=t.n;o.cs_ing=t.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.cs_st=t.st.flatMap(g=>g[1]);o.trq=t.trq}catch(e){o.pe=String(e&&e.message||e)}return JSON.stringify(o)})()""")
-        print("TESS",n,res); out[n]=res
-    report["tess"]=out
-    json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
-    print("TESS DONE"); sys.exit(0)
+if os.environ.get("MODE")=="det":
+    # detektor na skutečném Androidu: čtení fotek (ML Kit + přibalený Tesseract) a vložený text, všechno BEZ internetu
+    P=report["problems"]; out={}
+    js(HOOK); adb("shell","svc","wifi","disable"); adb("shell","svc","data","disable"); time.sleep(4)
+    print("offline:", js("navigator.onLine"), adb("shell","ping","-c","1","-W","2","8.8.8.8").strip().splitlines()[-1:])
+    D=os.path.join(os.path.dirname(os.path.abspath(__file__)),"foto")
+    js("""window.__foto=async(names)=>{location.hash='';await new Promise(r=>setTimeout(r,400));draft=null;ADDSHOW=0;location.hash='add';for(let i=0;i<40&&!document.querySelector('#pof');i++)await new Promise(r=>setTimeout(r,100));
+ const dt=new DataTransfer();names.forEach((n,i)=>{const b=atob(window.__IMG[n]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);dt.items.add(new File([u],n+'.jpg',{type:'image/jpeg',lastModified:1000+i}))});
+ const el=document.querySelector('#pof'),t0=Date.now();el.files=dt.files;el.dispatchEvent(new Event('change'));
+ while(Date.now()-t0<200000){await new Promise(r=>setTimeout(r,250));if(location.hash==='#e-new'&&document.querySelector('#detb'))break;const pe=document.querySelector('#pe');if(pe&&/Zkontroluj text|nenašel|nepovedlo|Telefon si/i.test(pe.textContent))break}
+ await new Promise(r=>setTimeout(r,400));const pe=document.querySelector('#pe'),d=location.hash==='#e-new';
+ return JSON.stringify({ms:Date.now()-t0,h:location.hash,pe:pe?pe.textContent:'',info:(document.querySelector('#detb p')||{}).textContent||'',txt:d?ADDTX:(document.querySelector('#pt')||{}).value,log:(typeof LOG!=='undefined'?LOG:[]).slice(-6)})};window.__IMG={};1""")
+    EXP={"kniha-2-sloupce":("cs",8,4),"tabulka-kniha":("cs",6,3),"cislovane-kroky-3-sloupce":("",5,3),"anglicka-kniha":("en",5,3),"screenshot-ig":("",4,2),"azbuka-ru_real":("ru",4,2),"azbuka-uk_dark":("uk",5,1),"azbuka-ru_light":("ru",5,1),"azbuka-uk_light":("uk",5,1)}
+    for n,(lg,ni,ns) in EXP.items():
+        b64=base64.b64encode(open(os.path.join(D,n+".jpg"),"rb").read()).decode()
+        js("window.__IMG["+json.dumps(n)+"]='"+b64+"';1")
+        r=json.loads(js("__foto(["+json.dumps(n)+"])") or "{}"); 
+        ed=json.loads(js("""JSON.stringify((()=>{const q=s=>[...document.querySelectorAll(s)];return{n:(document.querySelector('#app input')||{}).value||'',v:q('#app input').map(x=>x.value).filter(Boolean).slice(0,70),t:q('#app textarea').map(x=>x.value).slice(0,20)}})())""") or "{}")
+        d=json.loads(js("JSON.stringify((()=>{const d=detD().text(ADDTX||'');return{n:d.n,lg:d.lg,conf:d.conf,ing:d.ing,st:d.st,por:d.por,cas:d.cas}})())") or "{}")
+        r["editor"]=ed; r["znovu"]=d; out[n]=r; ashot("det-"+n)
+        gi=sum(len(g[1]) for g in d.get("ing",[])); gs=sum(len(g[1]) for g in d.get("st",[]))
+        print("FOTO",n,r.get("ms"),"ms",r.get("h"),"|",r.get("info") or r.get("pe"),"|",d.get("lg"),gi,gs)
+        print(json.dumps(r,ensure_ascii=False)[:3500])
+        if r.get("h")!="#e-new": P.append("fotka se neotevřela v editoru: "+n)
+        elif lg and d.get("lg")!=lg or gi<ni or gs<ns: P.append(f"fotka přečtena špatně: {n} {d.get('lg')} {gi}/{gs}")
+    # dvě fotky najednou
+    r=json.loads(js("__foto(['azbuka-ru_light','azbuka-uk_light'])") or "{}"); print("DVĚ FOTKY",json.dumps(r,ensure_ascii=False)[:600])
+    # recept poslaný přes Sdílet
+    adb("shell","am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Palačinky od babičky. Suroviny: 2 vejce, 250 ml mléka, 150 g hladké mouky, špetka soli. Postup: Vejce rozšlehej s mlékem a solí. Přidej mouku a vymíchej hladké těsto. Smaž na pánvi z obou stran.' -n cz.darkwest.receptar/.MainActivity")
+    time.sleep(6); h=js("location.hash+' | '+((document.querySelector('#detb p')||{}).textContent||'')"); print("SDÍLENÝ TEXT",h); ashot("det-sdileny")
+    if "#e-new" not in str(h): P.append("sdílený recept se neotevřel v editoru: "+str(h))
+    # nákupní seznam poslaný přes Sdílet (rusky)
+    js("S.cart=[];save();1")
+    adb("shell","am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'Список покупок: • Фарш говяжий 1 кг • Яйца 10 шт • Масло сливочное • Сметана 20%' -n cz.darkwest.receptar/.MainActivity")
+    time.sleep(8); c=js("location.hash+' | '+JSON.stringify((S.cart||[]).map(x=>[x.n,x.q,x.u]))"); print("SDÍLENÝ SEZNAM",c); ashot("det-kosik")
+    if "#cart" not in str(c) or "Máslo" not in str(c): P.append("sdílený nákupní seznam nešel do košíku: "+str(c))
+    e=js("JSON.stringify(window.__errs||[])"); print("chyby JS:",e)
+    if e and e!="[]": P.append("chyby JS: "+str(e)[:300])
+    adb("shell","svc","wifi","enable"); adb("shell","svc","data","enable")
+    report["det"]=out; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
+    print("PROBLÉMY:",json.dumps(P,ensure_ascii=False)); sys.exit(1 if P else 0)
 if os.environ.get("MODE")=="tk":
     res=js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
  for(const [q,site] of [['těhotnej kuchař guláš',''],['těhotnej kuchař','denik.cz'],['těhotnej kuchař recept','']]){const k=q+'@'+site;o[k]={};try{const r=await Promise.race([webSearch(q,site),T(60000)]);o[k].links=(r||[]).slice(0,6).map(x=>x.id);
@@ -153,7 +181,7 @@ if os.environ.get("MODE")=="share":
     out={}
     res=js("""(async()=>{const o={};for(const eu of ['https://www.instagram.com/p/C/embed/captioned/','https://www.instagram.com/p/C/']){try{const h=await hget(eu);const doc=new DOMParser().parseFromString(h,'text/html');o['raw '+eu]={len:h.length,title:doc.title,cap:!!doc.querySelector('.Caption'),ogd:((doc.querySelector('meta[property="og:description"]')||{}).content||'').slice(0,150),img:!!doc.querySelector('.EmbeddedMediaImage'),login:/login/i.test(h.slice(0,5000))}}catch(e){o['raw '+eu]={err:String(e&&(e.message||e.d)||JSON.stringify(e)).slice(0,200)}}}
  for(const u of ['https://www.instagram.com/p/C/']){try{const d=await igImport(u);o[u]={n:d.n,ing:JSON.stringify(d.ing).slice(0,300),st:JSON.stringify(d.st).slice(0,200),img:!!d.thumb}}catch(e){o[u]={err:JSON.stringify(e).slice(0,300)}}}
- const cap=`Nejlepší banánový chlebíček 🍌\n\n🛒 Ingredience:\n▪️ 3 zralé banány\n▪️ 2 vejce\n▪️ 200 g hladké mouky\n\n👩‍🍳 Postup:\n1. Banány rozmačkejte.\n2. Přidejte vejce a mouku a pečte 50 minut.\n\n#recept`;const p=parseRecipe(igClean(cap));o.parse=JSON.stringify(p).slice(0,500);return JSON.stringify(o)})()""")
+ const cap=`Nejlepší banánový chlebíček 🍌\n\n🛒 Ingredience:\n▪️ 3 zralé banány\n▪️ 2 vejce\n▪️ 200 g hladké mouky\n\n👩‍🍳 Postup:\n1. Banány rozmačkejte.\n2. Přidejte vejce a mouku a pečte 50 minut.\n\n#recept`;const p=detD().text(cap);o.parse=JSON.stringify([p.n,p.ing,p.st]).slice(0,500);return JSON.stringify(o)})()""")
     print("SHARE ig",res); out["ig"]=res
     print(adb("shell","am start -a android.intent.action.SEND -t text/plain --es android.intent.extra.TEXT 'https://www.instagram.com/p/C/?igsh=abc' -n cz.darkwest.receptar/.MainActivity"))
     time.sleep(12)
