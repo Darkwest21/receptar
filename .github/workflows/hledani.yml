@@ -1,0 +1,31 @@
+name: Laboratoř vyhledávače
+on:
+  workflow_dispatch:
+    inputs:
+      co:
+        description: 'formy / test'
+        default: 'test'
+      dotazy:
+        description: 'jen tyto dotazy (oddělené |)'
+        default: ''
+permissions:
+  contents: read
+jobs:
+  lab:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: ${{ inputs.co == 'formy' }}
+        run: npm i jsdom@24 --no-save --silent && cp test/hledani/formy.mjs . && node formy.mjs
+      - if: ${{ inputs.co == 'test' }}
+        env:
+          DOTAZY: ${{ inputs.dotazy }}
+        run: |
+          python3 -m pip install --break-system-packages -q playwright
+          python3 -u test/hledani/bench.py
