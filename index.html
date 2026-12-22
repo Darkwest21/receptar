@@ -1829,7 +1829,8 @@ function dishT(t,L){const i={en:1,ru:2,uk:3,cs:0}[L];if(i==null)return null;cons
 // pojmenování jídla s důvěrou (strojový překlad může mířit vedle)
 const qA=(t,tr)=>{const a=qTok(t);a.tr=tr||1;return a};
 const HOMEU={cs:/\.(cz|sk)$/,sk:/\.(cz|sk)$/,ru:/\.(ru|by|kz|ua|su)$|1000\.menu$/,uk:/\.(ua|ru)$|klopotenko\.com$|cookorama\.net$|novastrava\.com$/};
-const homeU=u=>{const r=HOMEU[LANG];return r&&r.test(hostOf(u))?1:0};
+const cyQ=()=>{try{return IV&&IV.cy}catch(e){return 0}}; // dotaz azbukou v české appce → ruské a ukrajinské weby jsou taky „domácí“
+const homeU=u=>{const r=HOMEU[LANG],h=hostOf(u);return r&&r.test(h)||cyQ()&&HOMEU.ru.test(h)?1:0};
 
 // ===== výběr dobrých receptů: nejdřív stahovat nadějné stránky, pak řadit podle shody s dotazem, hodnocení a úplnosti =====
 // slova dotazu: výplň pryč, způsob přípravy váží méně než jídlo („trhané maso přes noc naložené“ → hlavní je trhané maso)
@@ -1846,7 +1847,7 @@ function dishRel(alts,d){const T=wordsOf(d.n+" "+(d.kat||"")),B=d._bw||(d._bw=wo
 function recQ(d){const I=d.ing.flatMap(g=>g[1]),S1=d.st.flatMap(g=>g[1]),ni=I.length,ns=S1.length,len=S1.join(" ").length,nq=I.filter(x=>x[0]!=null).length/Math.max(1,ni),r=d.rt;let q=0;
  if(r&&r.v){const c=r.c||1;q+=((r.v*c+4.1*6)/(c+6)-3.2)*2.2+Math.min(1.8,Math.log10(1+c)*.65)}else q+=1.4;
  q+=ni>=4?1:ni===3?.3:-2.5;q+=ns>=3||len>250?1:ns&&len>60?.4:-3;q+=nq>=.6?.8:nq>=.3?.2:-.8;if(d.thumb)q+=.8;if(casMin(d.cas))q+=.3;return q}
-const myLg=l=>{l=l||"cs";return LANG==="cs"?l==="cs"?1:l==="sk"?.8:0:LANG==="ru"||LANG==="uk"?/^(ru|uk)$/.test(l)?1:0:l===LANG?1:0};
+const myLg=l=>{l=l||"cs";if(cyQ()&&/^(ru|uk)$/.test(l))return 1;return LANG==="cs"?l==="cs"?1:l==="sk"?.8:0:LANG==="ru"||LANG==="uk"?/^(ru|uk)$/.test(l)?1:0:l===LANG?1:0};
 const recScore=(d,rel)=>recQ(d)+(rel==null?0:rel*5)+myLg(d.lg)*1.6;
 // weby, kde bývají ověřené recepty s hodnocením
 const SITEQ={"recepty.cz":1,"toprecepty.cz":1,"apetitonline.cz":1,"kuchynelidlu.cz":1.1,"vareni.cz":.8,"varecha.pravda.sk":.8,"dobruchut.aktuality.sk":.9,"bbcgoodfood.com":1.1,"allrecipes.com":1.1,"recipetineats.com":1.2,"seriouseats.com":1.1,"tasteofhome.com":.9,"foodnetwork.com":.9,"budgetbytes.com":.9,"onceuponachef.com":1.1,"cookieandkate.com":1,"giallozafferano.it":1.2,"cucchiaio.it":.9,"marmiton.org":1,"chefkoch.de":1.1,"1000.menu":.8,"povarenok.ru":.7,"povar.ru":.7,"russianfood.com":.6,"eda.ru":.8,"klopotenko.com":1.1,"kiwilimon.com":.9,"nefisyemektarifleri.com":.9};
