@@ -82,7 +82,7 @@ jobs:
           rm -f shots/logcat-full.txt
           cd shots && git init -q && git checkout -q -b test-results && git add -A
           git -c user.name=test -c user.email=test@local commit -q -m "Test ${{ github.run_id }}"
-          git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-results
+          for i in 1 2 3 4; do git push -q -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" test-results && break; sleep $((i*7)); done # dva testy naráz si nepřekážejí
       - uses: actions/upload-artifact@v4
         if: always()
         with:

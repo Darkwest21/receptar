@@ -2,6 +2,7 @@ package cz.darkwest.receptar;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Rect;
 import android.util.Base64;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -64,6 +65,34 @@ public class LocalAIPlugin extends Plugin {
             .addOnFailureListener(e -> call.reject(String.valueOf(e.getMessage())));
     }
 
+    // řádek s polohou: t text, x y w h rámeček, a sklon, e slova [text, x0, x1, jistota, y0, y1] – podle toho detektor pozná sloupce a tabulky
+    private static JSObject line(Text.Line l) {
+        Rect r = l.getBoundingBox();
+        if (r == null) return null;
+        JSObject j = new JSObject();
+        j.put("t", l.getText());
+        j.put("x", r.left);
+        j.put("y", r.top);
+        j.put("w", r.width());
+        j.put("h", r.height());
+        j.put("a", Math.round(l.getAngle()));
+        JSArray e = new JSArray();
+        for (Text.Element w : l.getElements()) {
+            Rect q = w.getBoundingBox();
+            if (q == null) continue;
+            JSArray k = new JSArray();
+            k.put(w.getText());
+            k.put(q.left);
+            k.put(q.right);
+            k.put(Math.round(w.getConfidence() * 100));
+            k.put(q.top);
+            k.put(q.bottom);
+            e.put(k);
+        }
+        j.put("e", e);
+        return j;
+    }
+
     @PluginMethod
     public void ocr(PluginCall call) {
         try {
@@ -77,12 +106,20 @@ public class LocalAIPlugin extends Plugin {
             rec.process(InputImage.fromBitmap(bm, 0))
                 .addOnSuccessListener(res -> {
                     StringBuilder sb = new StringBuilder();
+                    JSArray lines = new JSArray();
                     for (Text.TextBlock b : res.getTextBlocks()) {
-                        for (Text.Line l : b.getLines()) sb.append(l.getText()).append('\n');
+                        for (Text.Line l : b.getLines()) {
+                            sb.append(l.getText()).append('\n');
+                            JSObject j = line(l);
+                            if (j != null) lines.put(j);
+                        }
                         sb.append('\n');
                     }
                     JSObject o = new JSObject();
                     o.put("text", sb.toString());
+                    o.put("lines", lines);
+                    o.put("w", bm.getWidth());
+                    o.put("h", bm.getHeight());
                     call.resolve(o);
                 })
                 .addOnFailureListener(e -> call.reject("ocr: " + e.getMessage()));

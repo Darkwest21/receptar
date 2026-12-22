@@ -178,6 +178,14 @@ public class TimerNotifPlugin extends Plugin {
         }
     }
 
+    // kolik bajtů appka opravdu stáhla (po zabalení), měří systém
+    @PluginMethod
+    public void rx(PluginCall call) {
+        JSObject r = new JSObject();
+        r.put("rx", android.net.TrafficStats.getUidRxBytes(android.os.Process.myUid()));
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void keepAlive(PluginCall call) {
         try {

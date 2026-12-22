@@ -1,0 +1,191 @@
+#!/usr/bin/env python3
+"""Rychlé testy celé appky v prohlížeči (bez telefonu, bez internetu). Spouští se před každým sestavením.
+   python3 test/app_test.py            potřebuje: pip install playwright + Chrome (na GitHubu už je)"""
+import json, os, re, sys, urllib.parse
+from playwright.sync_api import sync_playwright
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+bad = 0; tot = 0
+def ok(c, what, *info):
+    global bad, tot
+    tot += 1
+    if not c:
+        bad += 1
+        if bad < 40: print("✗", what, *[str(x)[:600] for x in info])
+def cases():
+    out = []
+    for f in sorted(os.listdir(f"{ROOT}/test/det/cases")):
+        t = open(f"{ROOT}/test/det/cases/{f}", encoding="utf-8").read()
+        for b in re.split(r"^@@ ", t, flags=re.M):
+            if b.strip():
+                i, _, x = b.partition("\n"); out.append((i.strip(), x.strip("\n")))
+    return out
+
+# ---------- názvy surovin bez internetu ----------
+NAMES = json.load(open(f"{ROOT}/test/names.json", encoding="utf-8"))
+# ---------- množství v postupu ----------
+FILL = [
+ ("máslo ve dvou skupinách", [["Na těsto", [[250,"g","Máslo"],[500,"g","Mouka"]]],["Na krém",[[200,"g","Máslo"],[150,"g","Cukr"]]]], ["Máslo zpracuj s moukou v těsto.","Na krém vyšlehej máslo s cukrem."], ["Máslo (250 g) zpracuj s moukou (500 g) v těsto.","Na krém vyšlehej máslo (200 g) s cukrem (150 g)."]),
+ ("krém dřív než těsto", [["Na těsto",[[250,"g","Máslo"]]],["Na krém",[[200,"g","Máslo"]]]], ["Na krém vyšlehej máslo do pěny.","Z másla a mouky vypracuj těsto."], ["Na krém vyšlehej máslo (200 g) do pěny.","Z másla (250 g) a mouky vypracuj těsto."]),
+ ("jen jedna zmínka", [["Na těsto",[[250,"g","Máslo"]]],["Na krém",[[200,"g","Máslo"]]]], ["Rozpusť máslo."], ["Rozpusť máslo (250 g + 200 g)."]),
+ ("dva cukry", [["Suroviny",[[100,"g","Cukr krupice"],[50,"g","Moučkový cukr"]]]], ["Vyšlehej cukr s vejci.","Posyp moučkovým cukrem."], ["Vyšlehej cukr (100 g) s vejci.","Posyp moučkovým cukrem (50 g)."]),
+ ("moučkovým a vanilkovým cukrem", [["Suroviny",[[250,"g","Moučkový cukr"],[1,"balíček","Vanilkový cukr"]]]], ["Sýr prošlehej s moučkovým a vanilkovým cukrem."], ["Sýr prošlehej s moučkovým (250 g) a vanilkovým cukrem (1 balíček)."]),
+ ("čtyři brambory", [["Suroviny",[[4,"ks","Brambory"],[1,"ks","Cibule"]]]], ["Oloupej brambory a cibuli.","Brambory uvař."], ["Oloupej brambory (4 ks) a cibuli (1 ks).","Brambory uvař."]),
+ ("už napsané množství", [["Suroviny",[[200,"g","Mouka"]]]], ["Přidej 200 g mouky."], ["Přidej 200 g mouky."]),
+ ("množství slovem", [["Suroviny",[[1,"lžíce","Olej"]]]], ["Na lžíci rozpáleného oleje osmaž cibuli."], ["Na lžíci rozpáleného oleje osmaž cibuli."]),
+ ("jen část", [["Suroviny",[[500,"g","Mouka"]]]], ["Polovinu mouky prosej."], ["Polovinu mouky (z 500 g) prosej."]),
+ ("všechno na marinádu", [["Na marinádu",[[1,"lžíce","Zázvor"]]],["Na omáčku",[[2,"lžíce","Zázvor"]]]], ["Smíchej všechny ingredience na marinádu.","Osmaž zázvor."], ["Smíchej všechny ingredience na marinádu.","Osmaž zázvor (2 lžíce)."]),
+ ("čas v závorce", [["Suroviny",[[1,"ks","Cibule"]]]], ["Osmaž cibuli (asi 5 minut)."], ["Osmaž cibuli (1 ks) (asi 5 minut)."]),
+ ("ukrajinsky", [["Suroviny",[[2,"ks","Яйця"],[200,"g","Цукор"]]]], ["Збийте яйця, додайте цукор."], ["Збийте яйця (2 ks), додайте цукор (200 g)."]),
+ ("rusky", [["Suroviny",[[3,"ks","Огурцы"],[200,"g","Сливки"]]]], ["Нарежьте огурец, влейте сливки."], ["Нарежьте огурец (3 ks), влейте сливки (200 g)."]),
+ ("jedlá soda", [["Suroviny",[[1,"lžička","Prášek do pečiva"],[0.5,"lžička","Jedlá soda"]]]], ["Přidej prášek do pečiva a jedlou sodu."], ["Přidej prášek do pečiva (1 lžička) a jedlou sodu (½ lžičky)."]),
+]
+SCALE = """()=>{const U=["g","kg","ml","l","dl","ks",...Object.keys(UINF)],N=[.25,1/3,.5,2/3,.75,1,1.25,1.5,2,2.5,3,4,5,8,10,12,250,500,[2,3],[.5,1],[4,6]],F=[1,.5,2,1.5,3,.25,1/3,.75,5];let n=0;const bad=[];
+ for(const u of U)for(const q of N){const w={ing:[["Suroviny",[[q,u,"Mrkev"],[300,"g","Hovězí maso"]]]],st:[["Postup",["Maso opeč, přidej mrkev a dus do měkka."]]]};fillAmts(w);
+  for(const f of F){if(/^(g|kg|ml|l|dl)$/.test(u)&&(q===1/3||q===2/3||f===1/3||f===.75||q===1.25))continue;n++;const d=document.createElement("div");d.innerHTML=stp(w.st[0][1][0],f);const exp="Maso ("+qty(300,"g",f).trim()+") opeč, přidej mrkev ("+qty(q,u,f).trim()+") a dus do měkka.";if(d.textContent!==exp||stpT(w.st[0][1][0],f)!==exp)bad.push([u,q,f,d.textContent,exp])}}
+ return{n,bad:bad.slice(0,10),nb:bad.length}}"""
+TEXTS = [("Nakrájej na 2 cm kostky.",2,"Nakrájej na 2 cm kostky."),("Zázvor (2 cm) nastrouhej.",2,"Zázvor (4 cm) nastrouhej."),("Přidej ½ lžičky soli.",2,"Přidej 1 lžičku soli."),("Přidej ⅓ hrnku mléka.",2,"Přidej ⅔ hrnku mléka."),("Vmíchej 5 lžic mouky.",2,"Vmíchej 10 lžic mouky."),("Přidej 1 stroužek česneku.",3,"Přidej 3 stroužky česneku."),("Přilij 1 litr vývaru.",2,"Přilij 2 litry vývaru."),("S 1 lžičkou medu promíchej.",2,"S 2 lžičkami medu promíchej."),("Peč 20 minut při 180 °C.",2,"Peč 20 minut při 180 °C."),("Rozděl na 4 porce.",2,"Rozděl na 4 porce."),("Bake at 350°F for 20 minutes.",1,"Bake at 180 °C for 20 minutes.")]
+RAND = """()=>{const F=[["Máslo","máslo","máslem"],["Cukr","cukr","cukrem"],["Mouka hladká","mouku","moukou"],["Mléko","mléko","mlékem"],["Vejce","vejce","vejci"],["Česnek","česnek","česnekem"],["Cibule","cibuli","cibulí"],["Mrkev","mrkev","mrkví"],["Smetana ke šlehání","smetanu","smetanou"],["Olivový olej","olej","olejem"],["Rajčatový protlak","protlak","protlakem"],["Skořice","skořici","skořicí"],["Hovězí maso","maso","masem"],["Brambory","brambory","bramborami"],["Tvaroh","tvaroh","tvarohem"]],U=["g","ml","ks","lžíce","lžička","stroužek","hrnek","plechovka","svazek","kostka"];
+ let s=7;const rnd=n=>{s=(s*16807)%2147483647;return s%n};const bad=[];let n=0,J=JSON.stringify,cp=x=>JSON.parse(J(x));
+ for(let t=0;t<1500;t++){const k=2+rnd(5),A=F.slice(),P=[];for(let i=0;i<k;i++)P.push(A.splice(rnd(A.length),1)[0]);const ing=[["Suroviny",P.map(p=>[[1,2,3,.5,1/4,250,5][rnd(7)],U[rnd(U.length)],p[0]])]],st=[["Postup",[]]];let i=0;while(i<k){const a=P[i++],b=P[i++];st[0][1].push(b?`Smíchej ${a[1]} s ${b[2]} a nech stát.`:`Vmíchej ${a[1]} a promíchej.`)}st[0][1].push("Podávej teplé.");
+  const w={ing,st:cp(st)},c=fillAmts(w),T=w.st[0][1].join("|");n++;if(c!==k)bad.push(["počet",c,k,T]);ing[0][1].forEach(x=>{if(!T.includes("("+qty(x[0],x[1],1).trim()+")"))bad.push(["chybí",x,T])});
+  const w2=cp(w);fillAmts(w2);if(J(w2.st)!==J(w.st))bad.push(["dvakrát po sobě",w.st,w2.st]);if(J(st[0][1])!==J(w.st[0][1].map(annStrip)))bad.push(["odstranění",st,w.st]);
+  const w3=cp(w);w3.ing[0][1].forEach(x=>{x[0]=[7,1.5,2,40][rnd(4)]});fillAmts(w3,true);const w4={ing:w3.ing,st:cp(st)};fillAmts(w4);if(J(w3.st)!==J(w4.st))bad.push(["změna v editoru",w3.st,w4.st])}
+ return{n,nb:bad.length,bad:bad.slice(0,8)}}"""
+LD = lambda d: '<html><head><title>X</title><script type="application/ld+json">' + json.dumps(d, ensure_ascii=False) + "</script></head><body>…</body></html>"
+PAGES = {
+ "https://web.cz/svickova": (LD({"@context":"https://schema.org","@type":"Recipe","name":"Svíčková na smetaně","recipeYield":"6 porcí","totalTime":"PT2H30M","recipeIngredient":["1 kg hovězí zadní","4 kuličky nového koření","500 ml smetany ke šlehání (31%)","sůl","3 PL cukru krupice"],"recipeInstructions":[{"@type":"HowToStep","text":"Maso osol a opeč."},{"@type":"HowToStep","text":"Zjemni smetanou."}]}), "cs", 6, [[1,"kg","Hovězí zadní"],[4,"ks","Nové koření (kuličky)"],[500,"ml","Smetana ke šlehání (31%)"],[None,"","Sůl"],[3,"lžíce","Cukr krupice"]], 2),
+ "https://web.com/bread": (LD({"@context":"https://schema.org","@graph":[{"@type":"WebPage"},{"@type":"Recipe","name":"Banana Bread","recipeYield":["8","8 slices"],"recipeIngredient":["1 3/4 cups (260g) plain flour","1/2 cup / 115g unsalted butter , melted","1 tsp baking soda (bi-carb)","2 large eggs (55g/2oz each)"],"recipeInstructions":[{"@type":"HowToSection","name":"Batter","itemListElement":[{"@type":"HowToStep","text":"Preheat oven to 180°C/350°F."},{"@type":"HowToStep","text":"Mash bananas and bake 50 minutes."}]}]}]}), "en", 8, [[260,"g","Plain flour"],[115,"g","Unsalted butter (melted)"],[1,"lžička","Baking soda (bi-carb)"],[2,"ks","Eggs (55g each, large)"]], 2),
+ "https://web.ru/borsch": (LD({"@context":"http://schema.org","@type":"Recipe","name":"Борщ","recipeYield":"5","recipeIngredient":["Говядина — 500 Грамм","Картофель — 3-4 Штуки","Томатная паста — 2 Ст. ложки","Соль — По вкусу","Чеснок — 2 Зубчика"],"recipeInstructions":"Сварите бульон из говядины. Нарежьте овощи. Обжарьте свеклу. Добавьте картофель, варите 20 минут."}), "ru", 5, [[500,"g","Говядина"],[[3,4],"ks","Картофель"],[2,"lžíce","Томатная паста"],[None,"podle chuti","Соль"],[2,"stroužek","Чеснок"]], 1),
+ "https://web.ua/syrnyky": ("""<html><head><title>Сирники | Блог</title></head><body><nav>Головна Рецепти</nav><article><h1>Сирники</h1><h2>Інгредієнти</h2><ul><li>500 г кисломолочного сиру</li><li>2 яйця</li><li>3 ст. л. борошна</li><li>щіпка солі</li></ul><h2>Приготування</h2><ol><li>Сир розітріть з яйцями і сіллю.</li><li>Додайте борошно та замісіть тісто.</li><li>Обсмажте на олії до золотистої скоринки.</li></ol><div class="comments"><p>Дуже смачно! Додала 200 г родзинок.</p></div></article></body></html>""", "uk", 4, [[500,"g","Кисломолочний сир"],[2,"ks","Яйця"],[3,"lžíce","Борошно"],[None,"špetka","Сіль"]], 3),
+ "https://web.cz/pernik": ("""<html><head><title>Perník</title></head><body><div class="menu">Domů | Recepty</div><main><h1>Babiččin perník</h1><p>Pekla ho každou neděli.</p><p><b>Budeme potřebovat:</b><br>2 hrnky polohrubé mouky<br>1 hrnek cukru<br>1/2 hrnku oleje<br>2 vejce<br>1 prášek do pečiva</p><p><b>Postup:</b></p><p>Všechny suché suroviny smícháme v míse. Přidáme vejce a olej.</p><p>Pečeme při 180 °C asi 30 minut.</p></main></body></html>""", "cs", 4, [[2,"hrnek","Polohrubá mouka"],[1,"hrnek","Cukr"],[0.5,"hrnek","Olej"],[2,"ks","Vejce"],[1,"balíček","Prášek do pečiva"]], 2),
+ "https://web.cz/kontakt": ("<html><head><title>Kontakt</title></head><body><h1>Kontakty</h1><p>Zavolejte nám na 123 456 789. Otevřeno 8–16 h.</p></body></html>", None, 0, None, 0)}
+# ---------- vyhledávač: falešné výsledky vyhledávačů, v pořadí od nejhoršího ----------
+def RC(n, rt=None, ni=6, ns=4, img=1, extra="", cas="PT45M", ing0=()):
+    ing = ["1 kg vepřové plece", "2 lžíce třtinového cukru", "1 lžíce soli", "1 lžička uzené papriky", "3 stroužky česneku", "200 ml BBQ omáčky", "1 cibule", "2 lžíce octa"][:ni]; ing[:len(ing0)] = ing0
+    d = {"@context": "https://schema.org", "@type": "Recipe", "name": n, "recipeIngredient": ing, "totalTime": cas, "recipeInstructions": [{"@type": "HowToStep", "text": f"Krok {i}: maso potři kořením, nech odležet a pomalu peč. {extra}"} for i in range(ns)]}
+    if img: d["image"] = "https://x.cz/f.jpg"
+    if rt: d["aggregateRating"] = {"@type": "AggregateRating", "ratingValue": rt[0], "ratingCount": rt[1]}
+    return LD(d)
+HITS = [("https://zpravy.cz/clanky/kde-koupit-maso-levne", "Kde koupit maso levně", "<html><body><h1>Kde koupit maso levně</h1><p>Článek bez receptu.</p></body></html>"),
+ ("https://web1.cz/recept/salat-s-okurkou-a-koprem", "Recept: salát s okurkou", RC("Okurkový salát s koprem", (5, 900))),
+ ("https://web2.cz/recept/trhane-maso-bez-postupu", "Trhané maso rychle", RC("Trhané maso rychle", None, 3, 0, 0)),
+ ("https://web3.cz/recept/trhane-veprove-maso-obycejne", "Trhané vepřové maso", RC("Trhané vepřové maso obyčejné", (3.1, 40), ing0=("800 g krkovice", "1 lžička kmínu", "500 ml piva"))),
+ ("https://web4.cz/recept/trhane-maso-jeden-hlas", "Trhané maso recept", RC("Trhané maso z trouby", (5, 1))),
+ ("https://web5.cz/recept/nejlepsi-trhane-veprove-maso", "Trhané vepřové – recept", RC("Trhané vepřové maso pečené přes noc", (4.8, 640), 8, 5, 1, "Naložené nech přes noc v lednici."))]
+SHARE = [
+ ("odkaz", "https://web.cz/svickova", "#e-new", None),
+ ("recept s odkazem", "Bramboráky\n\n1 kg brambor\n2 vejce\n4 stroužky česneku\n100 g hladké mouky\nsůl, majoránka\n\nBrambory nastrouhej, přidej vejce, česnek, mouku a koření. Smaž dozlatova.\n\nhttps://www.facebook.com/x/123", "#e-new", "Bramboráky"),
+ ("zpráva bez receptu", "Ahoj, dneska přijdu až v sedm. Děkuju moc!", "#add", None),
+ ("ruský nákupní seznam", "Список покупок: • Фарш говяжий 1 кг • Яйца 10 шт • Масло сливочное • Памперсы", "#cart", ["Vejce", "Máslo", "Pleny"]),
+ ("český nákupní seznam", "Nákupní seznam:\n- mléko 2 l\n- chleba", "#cart", ["Mléko", "Chleba"])]
+
+def main():
+    with sync_playwright() as p:
+        try: b = p.chromium.launch(channel="chrome")
+        except Exception: b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 412, "height": 915}); pg = ctx.new_page(); errs = []
+        pg.on("pageerror", lambda e: errs.append(str(e)[:400]))
+        def net(r):
+            u = r.request.url; base = u.split("?")[0]
+            H = {h[0]: h[2] for h in HITS}
+            m = re.match(r"https://([^/]+)/.*?[?&](?:q|p|str|search|s|query|param)=([^&]*)", u)
+            if SR["race"]:
+                x = urllib.parse.unquote_plus(u); k = re.search(r"//(gulas|svickova)(\d+)\.cz", x); body = "<html></html>"
+                if "seznam.cz/" in x: w = "gulas" if "guláš" in x else "svickova" if "svíčková" in x else ""; n = 12 if "from=10" in x else 0; body = "".join(f'<a data-e-a="heading" title="Přejít na: https://{w}{i}.cz" href="https://{w}{i}.cz/recept/{1000+i}-{w}-domaci-recept">{w} {i}</a>' for i in range(n, n + 12)) if w else ""
+                elif k: i = int(k[2]); body = RC(("Guláš č. " if k[1] == "gulas" else "Svíčková č. ") + str(i), (4 + i % 10 / 10, 20 + i), ing0=(f"{i+1} kg masa číslo {i}", f"{i+2} ks cibule", "1 lžíce soli"))
+                return r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=body)
+            if SR["down"] and m: SR["q"].append((m[1], urllib.parse.unquote(m[2])))
+            if SR["down"] and "labuznik.cz/hledani" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<a href="/recept/trhane-maso-varianta-{i}1234/">Trhané maso varianta {i}</a>' for i in range(8)) + '<a href="/recept/okurkovy-salat-s-koprem-9999/">Okurkový salát</a></body></html>')
+            elif SR["down"] and "labuznik.cz/recept/trhane" in u: i = int(re.search(r"varianta-(\d)", u)[1]); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=RC(f"Trhané maso varianta {i}", (4.5, 10 + i), ing0=(f"{i + 2} kg plece", f"{i + 1} lžíce medu", f"{i + 3} ks cibule")))
+            elif SR["on"] and "duckduckgo.com/html" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body>" + "".join(f'<h2><a class="result__a" href="{h[0]}">{h[1]}</a></h2>' for h in HITS) + "</body></html>")
+            elif SR["on"] and "bing.com/search" in u: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body="<html><body><ol>" + "".join(f'<li class="b_algo"><h2><a href="{h[0].replace("https://", "https://www.")}/?utm_source=x">{h[1]}</a></h2></li>' for h in HITS[1:]) + "</ol></body></html>")
+            elif SR["on"] and base.replace("https://www.", "https://").rstrip("/") in H: SR["n"].append(base); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=H[base.replace("https://www.", "https://").rstrip("/")])
+            elif base in PAGES: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=PAGES[base][0])
+            elif "translate.googleapis.com" in u and TR["on"]:
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0]; TR["n"] += 1
+                r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([[["«" + q + "»", q, None, None, 1]], None, "ru"], ensure_ascii=False))
+            else: r.abort()
+        TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": [], "down": 0, "q": [], "race": 0}
+        ctx.route(re.compile(r"^https?://"), net)
+        pg.goto("file://" + ROOT + "/index.html"); pg.wait_for_timeout(700)
+        for f, t, q, w in NAMES:
+            g = pg.evaluate("([t,f,q])=>{const r=nameCsX(t,f,q);return r&&!r.rest?r.n:null}", [t, f, q]); ok(g == w, "název", f, t, q, "→", g, "má být", w)
+        r = pg.evaluate(SCALE); ok(r["nb"] == 0, "přepočet množství v postupu", r["nb"], r["bad"]); print("přepočet porcí:", r["n"], "kontrol")
+        for t, f, w in TEXTS: g = pg.evaluate("([t,f])=>stpT(t,f)", [t, f]); ok(g == w, "přepočet textu", t, "→", g, "má být", w)
+        for d, ing, st, w in FILL:
+            g = pg.evaluate("([ing,st])=>{const w={ing,st:[['Postup',st]]};fillAmts(w);return w.st[0][1]}", [ing, st]); ok(g == w, "množství do postupu:", d, g)
+        r = pg.evaluate(RAND); ok(r["nb"] == 0, "náhodné recepty", r["nb"], r["bad"]); print("náhodné recepty:", r["n"])
+        # vložený text → editor
+        C = cases()
+        for i, t in C:
+            pg.evaluate("()=>{ADDSHOW=0;location.hash='add'}"); pg.wait_for_selector("#pt", state="attached", timeout=5000); pg.wait_for_timeout(40)
+            pg.evaluate("t=>{document.querySelector('#pbox').style.display='block';document.querySelector('#pt').value=t;document.querySelector('#pg').click()}", t)
+            try: pg.wait_for_function("()=>location.hash==='#e-new'&&document.querySelector('#detb')", timeout=6000); ok(True, "")
+            except Exception: ok(False, "vložený text se neotevřel v editoru:", i, pg.evaluate("()=>(document.querySelector('#pe')||{}).textContent"))
+        # weby
+        for u, (h, lg, por, ing, ns) in PAGES.items():
+            r = pg.evaluate("async u=>{STOP=false;try{return await urlImport(u)}catch(e){return null}}", u)
+            if lg is None: ok(r is None, "stránka bez receptu se naimportovala", u, r); continue
+            ok(r and r["por"] == por and r.get("lg", "cs") == lg and [x for g in r["ing"] for x in g[1]] == ing and sum(len(g[1]) for g in r["st"]) == ns, "import z webu", u, json.dumps(r, ensure_ascii=False) if r else None)
+        # sdílení do appky
+        for d, t, h, w in SHARE:
+            pg.evaluate("()=>{S.cart=[];SHL='';location.hash='';draft=null}"); pg.wait_for_timeout(200); pg.evaluate("t=>shareIn(t)", t); pg.wait_for_timeout(1500)
+            g = pg.evaluate("()=>[location.hash,(S.cart||[]).map(x=>x.n)]"); ok(g[0] == h and (h != "#cart" or all(any(x in y for y in g[1]) for x in w)), "sdílení:", d, g)
+        # překlad: skupiny, množství i tipy zůstanou, suroviny česky bez internetu
+        TR["on"] = 1; D = dict(C)
+        for i, gi, first in (("ru-gruppy", ["Na těsto", "Na krém"], [500, "g", "Hladká mouka"]), ("en-groups", ["Na korpus", "Na krém"], [250, "g", "Hladká mouka"]), ("uk-grupy", ["Na těsto", "Na krém"], [500, "g", "Hladká mouka"])):
+            TR["n"] = 0
+            r = pg.evaluate("async t=>{STOP=false;const r=detDraft(await detText(t));const o=await trForeign(JSON.parse(JSON.stringify(r)),()=>{});return[r,o]}", D[i])
+            a, o = r; n = sum(len(g[1]) for g in a["st"])
+            ok([g[0] for g in o["ing"]] == gi and o["ing"][0][1][0] == first, "překlad skupin", i, o["ing"]); ok([x[:2] for g in o["ing"] for x in g[1]] == [x[:2] for g in a["ing"] for x in g[1]], "množství po překladu", i)
+            ok([len(g[1]) for g in o["st"]] == [len(g[1]) for g in a["st"]], "kroky po překladu", i); ok(TR["n"] <= n + 2, "zbytečné překlady surovin přes internet", i, TR["n"], "kroků", n)
+        TR["on"] = 0
+        # druhý recept poslaný přes Sdílet, když je první ještě otevřený v editoru
+        for t, n in (("Lívance\n200 g mouky\n250 ml mléka\n1 vejce\nVše smíchej a smaž na pánvi.", "Lívance"), ("Rizoto\n300 g rýže\n1 l vývaru\n50 g parmazánu\nRýži opeč, podlévej vývarem a nakonec vmíchej parmazán.", "Rizoto")):
+            pg.evaluate("t=>{SHL='';shareIn(t)}", t); pg.wait_for_timeout(700); g = pg.evaluate("()=>[...document.querySelectorAll('#app input')].map(x=>x.value).join('|')"); ok(n in g, "druhý sdílený recept", n, g[:200])
+        # vyhledávač: nejlepší recept nahoře, nesmysly pryč, žádné duplicity, stránky se nestahují dvakrát
+        SR["on"] = 1
+        for view in ("insp", "find"):
+            SR["n"] = []
+            r = pg.evaluate("""async v=>{IV=null;FV=null;S.fo=0;location.hash='';await new Promise(r=>setTimeout(r,200));location.hash=v;await new Promise(r=>setTimeout(r,300));const f=v==='insp';document.querySelector(f?'#ii':'#fq').value='trhané maso přes noc naložené';document.querySelector(f?'#ig':'#fg').click();
+ for(let i=0;i<60;i++){await new Promise(r=>setTimeout(r,150));if(i>6&&(f?!document.querySelector('#im').classList.contains('busy')&&!document.querySelector('#in').disabled:!document.querySelector('#fr .busy')&&FV.items.length))break}return[...document.querySelectorAll('.opt.rc b')].map(x=>x.textContent)}""", view)
+            ok(r and r[0].startswith("Trhané vepřové maso pečené přes noc"), "nejlepší recept nahoře", view, r); ok(len(r) == len(set(r)), "duplicity ve výsledcích", view, r); L = [x.replace("www.", "").rstrip("/") for x in SR["n"] if "web2" not in x]; ok(len(L) == len(set(L)), "stránka stažená dvakrát", view, SR["n"])
+            if view == "insp": ok(not any("Okurkový" in x or "koupit" in x for x in r), "nesouvisející výsledek", r); ok(r.index("Trhané maso z trouby") < r.index("Trhané vepřové maso obyčejné") if "Trhané maso z trouby" in r and "Trhané vepřové maso obyčejné" in r else False, "špatně hodnocený recept výš", r)
+        SR["on"] = 0
+        # všechny vyhledávače mlčí → appka se zeptá přímo receptových webů
+        GO = """async([l,q,c])=>{IV=null;Object.keys(EBLK).forEach(k=>delete EBLK[k]);S.fo=1;S.iwh='land';location.hash='';await new Promise(r=>setTimeout(r,150));location.hash='insp';for(let i=0;i<40&&!document.querySelector('#ii');i++)await new Promise(r=>setTimeout(r,50));document.querySelector('#iu').value=c;document.querySelector('#ii').value=q;document.querySelector('#ig').click();for(let i=0;i<150;i++){await new Promise(r=>setTimeout(r,100));if(i>5&&!document.querySelector('#im').classList.contains('busy'))break}return[...document.querySelectorAll('#ir .opt.rc b')].map(x=>x.textContent)}"""
+        SR["down"] = 1; r = pg.evaluate(GO, ["cs", "trhané maso", ""]); ok(len(r) >= 6 and all(x.startswith("Trhané maso varianta") for x in r), "vyhledávače mlčí → přímé hledání na webech", r)
+        # dotazy ve správném jazyce, nic se nepřekládá dvakrát, jméno jídla z tabulky, ne doslova
+        TR["on"] = 1
+        for l, q, c, must, never in (("cs", "svíčková", "", ["svíčková recept", "recipe svickova"], r"tenderloin|рецепт"), ("cs", "guláš", "it", ["ricetta gulasch"], r"ricetta.*ricetta"), ("ru", "борщ", "", ["рецепт борщ"], r"^recipe|«борщ»"), ("en", "pulled pork", "", ["recipe pulled pork"], r"рецепт"), ("cs", "сырники", "", ["syrniky recept", "рецепт сырники", "рецепт сирники"], r"cheesecake"), ("ru", "вареники з вишнями", "", ["рецепт вареники з вишнями"], r"$^")):
+            pg.evaluate("l=>{S.lang=l;save()}", l); pg.reload(); pg.wait_for_timeout(400); SR["q"] = []; pg.evaluate(GO, [l, q, c]); L = [re.sub(r"^\(site:[^)]*\) ", "", x[1]) for x in SR["q"]]
+            ok(all(any(m in x for x in L) for m in must), "chybí dotaz", l, q, must, L); ok(not any(re.search(never, x) for x in L), "špatný dotaz", l, q, never, L)
+        pg.evaluate("()=>{S.lang='cs';save()}"); pg.reload(); pg.wait_for_timeout(400); SR["down"] = TR["on"] = 0
+        # dvě hledání rychle po sobě, odchod uprostřed a návrat, otevření receptu a zpět, nic nenalezeno
+        SR["race"] = 1; pg.evaluate("()=>{IV=null;Object.keys(EBLK).forEach(k=>delete EBLK[k]);const h=hget;window.hget=async(u,o)=>{await new Promise(r=>setTimeout(r,/seznam|yahoo|bing|duck/.test(u)?250:150+Math.random()*250));return h(u,o)};location.hash=''}"); pg.wait_for_timeout(200); pg.evaluate("()=>{location.hash='insp'}"); pg.wait_for_timeout(250)
+        def go(q): pg.evaluate("q=>{IV.sel=[];document.querySelector('#ic').innerHTML='';document.querySelector('#ii').value=q;document.querySelector('#ig').click()}", q)
+        def hotovo(w):
+            try: pg.wait_for_function("()=>{const m=document.querySelector('#im');return m&&!m.classList.contains('busy')&&!document.querySelector('#in').disabled&&document.querySelectorAll('#ir .rcw').length}", timeout=15000)
+            except Exception: pass
+            r = pg.evaluate("()=>[...document.querySelectorAll('#ir .opt.rc b')].map(x=>x.textContent)"); ok(len(r) == 10 and all(w in x for x in r), "souběh hledání", w, r); return r
+        go("guláš"); pg.wait_for_timeout(700); go("svíčková"); a = hotovo("Svíčková"); pg.click("#in"); z = hotovo("Svíčková"); ok(not set(a) & set(z), "jiné návrhy se opakují", a, z)
+        go("guláš"); pg.wait_for_function("()=>document.querySelectorAll('#ir .rcw').length>1", timeout=9000); pg.evaluate("()=>{location.hash='cart'}"); pg.wait_for_timeout(300); pg.evaluate("()=>{location.hash='insp'}"); hotovo("Guláš")
+        go("svíčková"); pg.wait_for_function("()=>document.querySelectorAll('#ir .rcw').length>1", timeout=9000); pg.click("#ir .opt.rc"); pg.wait_for_timeout(400); ok(pg.evaluate("()=>location.hash") == "#e-new", "otevření receptu během hledání"); pg.evaluate("()=>{location.hash='insp'}"); hotovo("Svíčková")
+        go("xyzkrakonos"); pg.wait_for_function("()=>!document.querySelector('#im').classList.contains('busy')&&document.querySelector('#im').textContent", timeout=20000); r = pg.evaluate("()=>[IV.sel,document.querySelector('#im').textContent,[...document.querySelectorAll('#ir .opt.rc b')].map(x=>x.textContent)]"); ok(not r[2], "nesmyslný dotaz něco našel", r); go("guláš"); hotovo("Guláš")
+        SR["race"] = 0; pg.reload(); pg.wait_for_timeout(400)
+        # názvy z webů, stránka čtená po částech = celá stránka, weby co odmítají až poslední, karty se nepřekreslují
+        for t, h, w in json.load(open(f"{ROOT}/test/titles.json", encoding="utf-8")): g = pg.evaluate("([t,h])=>detD().title(t,'',h)", [t, h]); ok(g == w, "název z webu", t, "→", g, "má být", w)
+        for u, x in [(k, v[0]) for k, v in PAGES.items()] + [(h[0], h[2]) for h in HITS]:
+            r = pg.evaluate("""([u,h])=>{const a=liteDoc(h),b=new DOMParser().parseFromString(h,'text/html'),f=d=>{const x=extractRecipe(d,u);return JSON.stringify([x.ings,x.st,x.name,x.thumb,x.cas,x.por,rateOf(x.rc,d)])};return a?[f(a),f(b)]:null}""", [u, x]); ok(r is None or r[0] == r[1] or not json.loads(r[1])[1], "zrychlené čtení stránky", u, r)
+        r = pg.evaluate("""()=>{localStorage.removeItem('receptarWeby');HBAD=null;const u='https://odmita.cz/recept/gulas-123',A=[qTok('guláš')],x={id:u,name:'Guláš',rr:0},a=candS(x,A);hostNote(u,1);const b=candS(x,A);hostNote(u,1);const c=candS(x,A);hostNote(u);const d=candS(x,A);return[a===b,c<b-2,d===a]}"""); ok(r == [True, True, True], "weby, které odmítají", r)
+        r = pg.evaluate("""()=>{const b=document.createElement('div'),L=[1,2,3,4].map(i=>({id:'https://a.cz/'+i,d:{n:'R'+i,sub:'a.cz',src:'https://a.cz/'+i,ing:[['S',[[1,'g','X']]]],st:[]}})),e=()=>'';putCards(b,L,e);const o=[...b.children];putCards(b,[L[3],L[0],L[2]],e);const n=[...b.children];return[n.length===3&&n[0]===o[3]&&n[1]===o[0]&&n[2]===o[2],n.map(x=>x.querySelector('[data-i]').dataset.i).join()]}"""); ok(r == [True, "0,1,2"], "karty výsledků", r)
+        for a, w in (("PT180M", "3 h"), ("PT90M", "1 h 30 m"), ("PT45M", "45 m"), ("P0DT2H30M", "2 h 30 m"), ("P0Y0M0DT0H35M0.000S", "35 m"), ("P30M", "30 m"), ("P1DT2H", "26 h"), ("", ""), ("45 minut", "")): g = pg.evaluate("x=>isoMin(x)", a); ok(g == w, "čas z webu", a, "→", g, "má být", w)
+        # hlavní obrazovky ve všech jazycích
+        for lang in ("cs", "en", "ru", "uk"):
+            pg.evaluate("l=>{S.lang=l;save()}", lang); pg.reload(); pg.wait_for_timeout(500)
+            for h in ("", "add", "find", "cart", "set", "insp", "k-all"):
+                pg.evaluate("h=>{location.hash=h}", h); pg.wait_for_timeout(120)
+            ok(pg.evaluate("()=>document.querySelector('#app').textContent.length>20"), "prázdná obrazovka", lang)
+        ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
+    print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
+sys.exit(main())

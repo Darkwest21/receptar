@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       co:
-        description: 'formy / test'
+        description: 'test / weby / motory'
         default: 'test'
       dotazy:
         description: 'jen tyto dotazy (oddělené |)'
@@ -21,11 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - if: ${{ inputs.co == 'formy' }}
-        run: npm i jsdom@24 --no-save --silent && cp test/hledani/formy.mjs . && node formy.mjs
-      - if: ${{ inputs.co == 'test' }}
-        env:
+      - env:
+          CO: ${{ inputs.co }}
           DOTAZY: ${{ inputs.dotazy }}
         run: |
+          if [ "$CO" = motory ]; then node test/hledani/motory.mjs; exit 0; fi
           python3 -m pip install --break-system-packages -q playwright
           python3 -u test/hledani/bench.py
