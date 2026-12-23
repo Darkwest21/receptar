@@ -1,0 +1,1 @@
+{"app": "receptar", "v": 1, "kind": "recipe", "date": "2026-12-23T20:00:00Z", "S": {"mine": [{"id": "ntest1", "n": "Zkušební koláč ze souboru", "sub": "", "k": ["sladke"], "t": [], "cas": "30 m", "por": 4, "hue": 40, "ing": [["Suroviny", [[200, "g", "Mouka"], [2, "ks", "Vejce"]]]], "st": [["Postup", ["Smíchej mouku (200 g) a vejce (2 ks)."]]]}]}, "ph": {}}

@@ -14,6 +14,7 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 
 @CapacitorPlugin(name = "ShareIn")
@@ -21,6 +22,7 @@ public class ShareInPlugin extends Plugin {
     static ShareInPlugin inst;
     static String pending;
     static ArrayList<Uri> pendingImgs;
+    static Uri pendingFile;
 
     @Override
     public void load() { inst = this; }
@@ -46,9 +48,15 @@ public class ShareInPlugin extends Plugin {
             } else {
                 String t = i.getStringExtra(Intent.EXTRA_TEXT);
                 String s = i.getStringExtra(Intent.EXTRA_SUBJECT);
-                if (t == null) return;
-                if (s != null && !t.contains(s)) t = s + "\n" + t;
-                pending = t;
+                if (t == null) {
+                    // sdílený soubor (recept nebo záloha Receptáře)
+                    Uri u = Build.VERSION.SDK_INT >= 33 ? i.getParcelableExtra(Intent.EXTRA_STREAM, Uri.class) : i.getParcelableExtra(Intent.EXTRA_STREAM);
+                    if (u == null) return;
+                    pendingFile = u;
+                } else {
+                    if (s != null && !t.contains(s)) t = s + "\n" + t;
+                    pending = t;
+                }
             }
             Log.d("ShareIn", "take " + type + " inst=" + (inst != null));
             i.setAction(Intent.ACTION_MAIN);
@@ -75,6 +83,15 @@ public class ShareInPlugin extends Plugin {
                 } catch (Exception e) { Log.e("ShareIn", "img", e); }
             }
             o.put("imgs", arr);
+        }
+        if (pendingFile != null) {
+            Uri u = pendingFile; pendingFile = null;
+            try (InputStream in = getContext().getContentResolver().openInputStream(u)) {
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] b = new byte[65536]; int n;
+                while (in != null && (n = in.read(b)) > 0) { bo.write(b, 0, n); if (bo.size() > 40_000_000) break; }
+                o.put("file", new String(bo.toByteArray(), StandardCharsets.UTF_8));
+            } catch (Exception e) { Log.e("ShareIn", "file", e); }
         }
         call.resolve(o);
     }
