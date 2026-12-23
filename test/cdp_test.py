@@ -252,17 +252,19 @@ if os.environ.get("MODE")=="soubor":
     P=report["problems"]; js("(()=>{S.lang='cs';save();location.hash='add'})()"); time.sleep(1.5)
     if not js("!!document.querySelector('#pfb')&&!!document.querySelector('#pff')"): P.append("chybí tlačítko Recept ze souboru")
     shot("soubor-tlacitko"); js("location.hash=''"); time.sleep(.8)
-    adb("push","test/recept_soubor.json","/sdcard/Download/recept-zkouska.json")
-    adb("shell","am","broadcast","-a","android.intent.action.MEDIA_SCANNER_SCAN_FILE","-d","file:///sdcard/Download/recept-zkouska.json"); time.sleep(4)
-    import re as _re
-    q=adb("shell","content","query","--uri","content://media/external/file","--projection","_id:_display_name"); m=_re.search(r"_id=(\d+), _display_name=recept-zkouska\.json",q)
     for mime in ("application/json","application/octet-stream"):
         o=adb("shell","cmd","package","query-activities","--brief","-a","android.intent.action.SEND","-t",mime)
         if "cz.darkwest.receptar" not in o: P.append("appka se nenabízí pro "+mime)
-    if not m: P.append("testovací soubor není v MediaStore: "+q[-300:])
+    # skutečné sdílení přes Android: soubor pošle sama appka a v nabídce se vybere Receptář
+    txt=open("test/recept_soubor.json",encoding="utf-8").read()
+    js("shareFile("+json.dumps(txt)+",'recept-zkouska.json','Recept').catch(e=>logEv('test sdílení: '+e)),1"); time.sleep(5); ashot("soubor-nabidka")
+    tap=ui_tap(r"^Receptář$",12); print("NABÍDKA",tap)
+    if not tap: P.append("v nabídce Sdílet není Receptář")
     else:
-        uri="content://media/external/file/"+m.group(1)
-        print(adb("shell",f"am start -a android.intent.action.SEND -t application/json --eu android.intent.extra.STREAM {uri} --grant-read-uri-permission -n cz.darkwest.receptar/.MainActivity")); time.sleep(6)
+        time.sleep(6)
+        try: WS[0].close()
+        except Exception: pass
+        WS[0]=connect(); cdp("Runtime.enable")
         h=js("location.hash+' | '+((document.querySelector('#bkr')||{}).innerText||'')"); print("SOUBOR",h); shot("soubor-sdileny")
         if "Zkušební koláč ze souboru" not in str(h): P.append("sdílený soubor se nenačetl: "+str(h))
         else:
