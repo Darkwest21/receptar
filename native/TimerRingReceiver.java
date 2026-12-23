@@ -13,7 +13,7 @@ import android.net.Uri;
 import android.os.Build;
 
 public class TimerRingReceiver extends BroadcastReceiver {
-    static final String CH = "timer_ring2";
+    static final String CH = "timer_ring3";
 
     static void channel(Context c, String name) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -27,6 +27,7 @@ public class TimerRingReceiver extends BroadcastReceiver {
         ch.enableVibration(true);
         ch.setVibrationPattern(new long[]{0, 400, 200, 400, 200, 400});
         ch.setBypassDnd(true);
+        ch.setShowBadge(false);
         nm.createNotificationChannel(ch);
     }
 

@@ -16,7 +16,8 @@ public class UpdatedReceiver extends BroadcastReceiver {
         try {
             NotificationManager nm = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
             if (Build.VERSION.SDK_INT >= 26) {
-                NotificationChannel ch = new NotificationChannel("upd", "Aktualizace", NotificationManager.IMPORTANCE_HIGH);
+                NotificationChannel ch = new NotificationChannel("upd2", "Aktualizace", NotificationManager.IMPORTANCE_HIGH);
+                ch.setShowBadge(false);
                 nm.createNotificationChannel(ch);
             }
             Intent open = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
@@ -26,7 +27,7 @@ public class UpdatedReceiver extends BroadcastReceiver {
             String lang = java.util.Locale.getDefault().getLanguage();
             String t = "ru".equals(lang) || "uk".equals(lang) ? "Рецептарь обновлён" : "cs".equals(lang) ? "Receptář je aktualizovaný" : "Receptář updated";
             String b = "ru".equals(lang) || "uk".equals(lang) ? "Нажмите, чтобы открыть" : "cs".equals(lang) ? "Klepni a otevři novou verzi" : "Tap to open the new version";
-            NotificationCompat.Builder nb = new NotificationCompat.Builder(c, "upd")
+            NotificationCompat.Builder nb = new NotificationCompat.Builder(c, "upd2")
                 .setSmallIcon(c.getApplicationInfo().icon)
                 .setContentTitle(t).setContentText(b)
                 .setContentIntent(pi).setAutoCancel(true)

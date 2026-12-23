@@ -12,7 +12,7 @@ import android.os.IBinder;
 
 // Drží appku naživu, když běží hledání receptů a appka je schovaná
 public class KeepAliveService extends Service {
-    static final String CH = "work_bg";
+    static final String CH = "work_bg2";
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
@@ -22,6 +22,7 @@ public class KeepAliveService extends Service {
         if (Build.VERSION.SDK_INT >= 26 && nm.getNotificationChannel(CH) == null) {
             NotificationChannel ch = new NotificationChannel(CH, "Práce na pozadí", NotificationManager.IMPORTANCE_LOW);
             ch.setSound(null, null);
+            ch.setShowBadge(false);
             nm.createNotificationChannel(ch);
         }
         Notification.Builder b = Build.VERSION.SDK_INT >= 26 ? new Notification.Builder(this, CH) : new Notification.Builder(this);

@@ -21,7 +21,7 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 @CapacitorPlugin(name = "TimerNotif")
 public class TimerNotifPlugin extends Plugin {
     static TimerNotifPlugin inst;
-    static final String CH = "timer_live";
+    static final String CH = "timer_live2";
 
     static volatile boolean fg = true;
 
@@ -123,6 +123,7 @@ public class TimerNotifPlugin extends Plugin {
                 NotificationChannel ch = new NotificationChannel(CH, call.getString("channel", "Časovač"), NotificationManager.IMPORTANCE_LOW);
                 ch.setSound(null, null);
                 ch.enableVibration(false);
+                ch.setShowBadge(false);
                 nm.createNotificationChannel(ch);
             }
             int id = call.getInt("id", 1);

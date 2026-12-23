@@ -275,6 +275,21 @@ if os.environ.get("MODE")=="soubor":
             n=js("R.filter(r=>r.n==='Zkušební koláč ze souboru').length+' '+location.hash"); print("PO PŘIDÁNÍ",n); shot("soubor-pridany")
             if not str(n).startswith("1 #r-"): P.append("recept se nepřidal: "+str(n))
     print("DENÍK",js("JSON.stringify(LOG.slice(-10))")); json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1); print("SOUBOR HOTOVO",P); sys.exit(1 if P else 0)
+if os.environ.get("MODE")=="odznak":
+    # žádný kanál upozornění nesmí dovolit odznak na ikoně
+    P=report["problems"]; import re as _re
+    js("(async()=>{const T=Capacitor.Plugins.TimerNotif,L=Capacitor.Plugins.LocalNotifications;await T.show({id:11,title:'t',sub:'t',body:'',end:Date.now()+60000,left:0,paused:false,channel:'Časovač'});await T.keepAlive({on:true,text:'x'});await L.schedule({notifications:[{channelId:'info',id:7701,title:'hotovo',body:'x'}]});await T.ring({id:12,at:Date.now()+8000,title:'ring',body:'',chname:'Časovač hotov'});return 1})()")
+    adb("shell","input","keyevent","3"); time.sleep(14); js("Capacitor.Plugins.TimerNotif.keepAlive({on:false}).then(()=>1)")
+    adb("install","-r","receptar.apk"); time.sleep(8)
+    d=adb("shell","dumpsys","notification","--noredact")
+    ch={}
+    for m in _re.finditer(r"NotificationChannel\{mId='([^']+)'.*?mDeleted=(\w+).*?mShowBadge=(\w+)",d): ch[m.group(1)]=(m.group(2),m.group(3))
+    own={k:v for k,v in ch.items() if k in ("info","upd2","timer_live2","timer_ring3","work_bg2","upd","timer_ring2","timer_live","work_bg")}
+    print("KANÁLY",own); report["kanaly"]=own
+    for k in ("info","upd2","timer_live2","timer_ring3","work_bg2"):
+        if k not in own: P.append("chybí kanál "+k)
+        elif own[k][1]!="false": P.append("kanál s odznakem: "+k)
+    ashot("odznak"); json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1); print("ODZNAK HOTOVO",P); sys.exit(1 if P else 0)
 if os.environ.get("MODE")=="znovu":
     # Android appku opakovaně obnoví (změna velikosti písma) → Sdílet, Zpět i tlačítka časovače musí dál fungovat
     P=report["problems"]; js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); R=[]
@@ -299,7 +314,7 @@ if os.environ.get("MODE")=="ring":
     shot_ok=None
     adb("shell","input","keyevent","26"); time.sleep(1); adb("shell","input","keyevent","82")
     open(f"{OUT}/ring.png","wb").write(subprocess.run(["adb","exec-out","screencap","-p"],capture_output=True).stdout)
-    lines=[l.strip() for l in n.splitlines() if "timer_ring2" in l or "Časovač hotov" in l or "E2E ring" in l][:12]
+    lines=[l.strip() for l in n.splitlines() if "timer_ring3" in l or "Časovač hotov" in l or "E2E ring" in l][:12]
     report["ring"]={"res":res,"alarm":[l.strip() for l in al.splitlines() if "receptar" in l and ("RTC" in l or "alarmClock" in l or "RING" in l)][:6],"notif":lines}
     print("RING",report["ring"])
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
