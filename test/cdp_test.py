@@ -283,7 +283,10 @@ if os.environ.get("MODE")=="odznak":
     adb("install","-r","receptar.apk"); time.sleep(8)
     d=adb("shell","dumpsys","notification","--noredact")
     ch={}
-    for m in _re.finditer(r"NotificationChannel\{mId='([^']+)'.*?mDeleted=(\w+).*?mShowBadge=(\w+)",d): ch[m.group(1)]=(m.group(2),m.group(3))
+    for l in d.splitlines():
+        m=_re.search(r"NotificationChannel\{mId='([^']+)'",l); b=_re.search(r"mShowBadge=(\w+)",l); x=_re.search(r"mDeleted=(\w+)",l)
+        if m and b: ch[m.group(1)]=(x.group(1) if x else "?",b.group(1))
+    print("UKÁZKA",[l.strip()[:600] for l in d.splitlines() if "mId='" in l and "info" in l][:2])
     own={k:v for k,v in ch.items() if k in ("info","upd2","timer_live2","timer_ring3","work_bg2","upd","timer_ring2","timer_live","work_bg")}
     print("KANÁLY",own); report["kanaly"]=own
     for k in ("info","upd2","timer_live2","timer_ring3","work_bg2"):
