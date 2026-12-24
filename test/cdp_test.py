@@ -134,13 +134,14 @@ if os.environ.get("MODE")=="det":
     js(HOOK); adb("shell","svc","wifi","disable"); adb("shell","svc","data","disable"); time.sleep(4)
     print("offline:", js("navigator.onLine"), adb("shell","ping","-c","1","-W","2","8.8.8.8").strip().splitlines()[-1:])
     D=os.path.join(os.path.dirname(os.path.abspath(__file__)),"foto")
-    js("""window.__foto=async(names)=>{location.hash='';await new Promise(r=>setTimeout(r,400));draft=null;ADDSHOW=0;location.hash='add';for(let i=0;i<40&&!document.querySelector('#pof');i++)await new Promise(r=>setTimeout(r,100));
+    FOTO_JS="""window.__foto=async(names)=>{location.hash='';await new Promise(r=>setTimeout(r,400));draft=null;ADDSHOW=0;location.hash='add';for(let i=0;i<40&&!document.querySelector('#pof');i++)await new Promise(r=>setTimeout(r,100));
  const dt=new DataTransfer();names.forEach((n,i)=>{const b=atob(window.__IMG[n]),u=new Uint8Array(b.length);for(let k=0;k<b.length;k++)u[k]=b.charCodeAt(k);dt.items.add(new File([u],n+'.jpg',{type:'image/jpeg',lastModified:1000+i}))});
  const el=document.querySelector('#pof'),t0=Date.now();el.files=dt.files;el.dispatchEvent(new Event('change'));
  while(Date.now()-t0<200000){await new Promise(r=>setTimeout(r,250));if(location.hash==='#e-new'&&document.querySelector('#detb'))break;const pe=document.querySelector('#pe');if(pe&&/Zkontroluj text|nenašel|nepovedlo|Telefon si/i.test(pe.textContent))break}
  await new Promise(r=>setTimeout(r,400));const pe=document.querySelector('#pe'),d=location.hash==='#e-new';
- return JSON.stringify({ms:Date.now()-t0,h:location.hash,pe:pe?pe.textContent:'',info:(document.querySelector('#detb p')||{}).textContent||'',txt:d?ADDTX:(document.querySelector('#pt')||{}).value,log:(typeof LOG!=='undefined'?LOG:[]).slice(-6)})};window.__IMG={};1""")
-    EXP={"kniha-2-sloupce":("cs",8,4),"tabulka-kniha":("cs",6,3),"cislovane-kroky-3-sloupce":("",5,3),"anglicka-kniha":("en",5,3),"screenshot-ig":("",4,2),"azbuka-ru_real":("ru",4,2),"azbuka-uk_dark":("uk",5,1),"azbuka-ru_light":("ru",5,1),"azbuka-uk_light":("uk",5,1)}
+ return JSON.stringify({ms:Date.now()-t0,h:location.hash,pe:pe?pe.textContent:'',info:(document.querySelector('#detb p')||{}).textContent||'',txt:d?ADDTX:(document.querySelector('#pt')||{}).value,log:(typeof LOG!=='undefined'?LOG:[]).slice(-6)})};window.__IMG={};1"""
+    js(FOTO_JS)
+    EXP={"kniha-2-sloupce":("cs",8,4),"tabulka-kniha":("cs",6,3),"cislovane-kroky-3-sloupce":("",5,3),"anglicka-kniha":("en",5,3),"screenshot-ig":("",4,2),"azbuka-ru_snimek":("ru",4,2),"azbuka-uk_dark":("uk",5,1),"azbuka-ru_light":("ru",5,1),"azbuka-uk_light":("uk",5,1)}
     for n,(lg,ni,ns) in EXP.items():
         b64=base64.b64encode(open(os.path.join(D,n+".jpg"),"rb").read()).decode()
         js("window.__IMG["+json.dumps(n)+"]='"+b64+"';1")
@@ -166,6 +167,26 @@ if os.environ.get("MODE")=="det":
     if "#cart" not in str(c) or "Máslo" not in str(c): P.append("sdílený nákupní seznam nešel do košíku: "+str(c))
     e=js("JSON.stringify(window.__errs||[])"); print("chyby JS:",e)
     if e and e!="[]": P.append("chyby JS: "+str(e)[:300])
+    # ruština v appce po tom, co se dřív uložil špatně (latinkou) přečtený recept: tak to měla žena na Samsungu
+    n="azbuka-ru_snimek"; IMG="window.__IMG["+json.dumps(n)+"]='"+base64.b64encode(open(os.path.join(D,n+".jpg"),"rb").read()).decode()+"';1"
+    js(IMG)
+    bad=json.loads(js("(async()=>JSON.stringify(ocrL(await LAI().ocr({image:'data:image/jpeg;base64,'+__IMG['"+n+"']})).map(l=>l.t)))()") or "[]")
+    print("LATINKOU:",json.dumps(bad,ensure_ascii=False)[:900])
+    js("S.lang='ru';S.mine=[{id:'spatny',n:'Hrpefimehtbl',k:[],t:[],por:4,cas:'',sub:'',hue:0,ing:[['Suroviny',"+json.dumps([[None,"",x] for x in bad],ensure_ascii=False)+"]],st:[['Postup',["+json.dumps(" ".join(bad),ensure_ascii=False)+"]]]}];save();setTimeout(()=>location.reload(),100);1")
+    time.sleep(8); js(HOOK); js(FOTO_JS)
+    for n,lg,ni,ns in (("azbuka-ru_snimek","ru",4,2),("kniha-2-sloupce","cs",8,4)):
+        js("window.__IMG["+json.dumps(n)+"]='"+base64.b64encode(open(os.path.join(D,n+".jpg"),"rb").read()).decode()+"';1")
+        r=json.loads(js("__foto(["+json.dumps(n)+"])") or "{}"); ashot("det-po-spatnem-"+n)
+        d=json.loads(js("JSON.stringify((()=>{const d=detD().text(ADDTX||'');return{lg:d.lg,ing:d.ing,st:d.st}})())") or "{}")
+        ed=json.loads(js("JSON.stringify([...document.querySelectorAll('#app textarea')].map(x=>x.value))") or "[]")
+        gi=sum(len(g[1]) for g in d.get("ing",[])); gs=sum(len(g[1]) for g in d.get("st",[]))
+        print("PO ŠPATNÉM",n,r.get("h"),d.get("lg"),gi,gs,json.dumps(ed,ensure_ascii=False)[:900],json.dumps(r.get("log"),ensure_ascii=False)[:900])
+        out["po-spatnem-"+n]={"r":r,"d":d,"ed":ed}
+        if r.get("h")!="#e-new" or d.get("lg")!=lg or gi<ni or gs<ns: P.append(f"po špatném receptu přečteno špatně: {n} {d.get('lg')} {gi}/{gs}")
+        t=" ".join(ed)
+        if "ru" in lg and ("Добавьте" in t or "500 г" not in t or "plechovka" in t): P.append("ruský postup: cizí text nebo české jednotky: "+t[:300])
+    e=js("JSON.stringify(window.__errs||[])")
+    if e and e!="[]": P.append("chyby JS po obnovení: "+str(e)[:300])
     adb("shell","svc","wifi","enable"); adb("shell","svc","data","enable")
     report["det"]=out; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("PROBLÉMY:",json.dumps(P,ensure_ascii=False)); sys.exit(1 if P else 0)
