@@ -27,6 +27,10 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Číslo verze (jedno všude, u vydání musí být vyšší než poslední)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/verze.py ${{ inputs.release != 'no' && '--vydat' || '' }}
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -48,7 +52,7 @@ jobs:
           for f in index*.html; do t=$(git log -1 --format=%ct -- "$f"); [ -z "$t" ] && t=0; if [ "$t" -ge "$bt" ]; then bt=$t; best="$f"; fi; done
           echo "Používám: $best"
           cp "$best" www/index.html
-          B="build 0.2.${{ github.run_number }} · $(TZ=Europe/Prague date +'%-d. %-m. %Y %H:%M') · ${best} · ${GITHUB_SHA::7}"
+          B="$(TZ=Europe/Prague date +'%-d. %-m. %Y %H:%M') · ${best} · ${GITHUB_SHA::7}"
           B_ESC=$(printf '%s' "$B" | sed 's/[&|\\]/\\&/g')
           sed -i "s|__BUILD__|${B_ESC}|" www/index.html
           grep -o 'const BUILD="[^"]*"' www/index.html
@@ -125,8 +129,8 @@ jobs:
           ls -l $RUNNER_TEMP/receptar.keystore
       - name: Version number
         run: |
-          VC=$(( ${{ github.run_number }} + ${{ inputs.vbump || 0 }} ))
-          sed -i -E "s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"0.2.${{ github.run_number }}\"/" android/app/build.gradle
+          VC=$(( VERZE + ${{ inputs.vbump || 0 }} ))
+          sed -i -E "s/versionCode [0-9]+/versionCode $VC/; s/versionName \"[^\"]*\"/versionName \"$VC\"/" android/app/build.gradle
           grep -n "versionCode\|versionName" android/app/build.gradle
       - name: Build APK
         working-directory: android
@@ -162,5 +166,4 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk receptar.apk
           "$ANDROID_HOME"/build-tools/*/aapt dump badging receptar.apk 2>/dev/null | grep -i debuggable && { echo "::error::APK je debuggable"; exit 1; } || echo "APK není debuggable"
           ls -l receptar.apk
-          VER=$(grep -o 'const VER="[^"]*"' www/index.html | cut -d'"' -f2)
-          gh release create "v0.2.${{ github.run_number }}" receptar.apk --latest --title "Receptář verze $VER (build 0.2.${{ github.run_number }})" --notes "Receptář verze $VER · build 0.2.${{ github.run_number }}"
+          gh release create "apk-$VERZE" receptar.apk --latest --title "Receptář $VERZE" --notes "Receptář verze $VERZE"
