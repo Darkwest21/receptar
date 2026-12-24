@@ -185,6 +185,10 @@ if os.environ.get("MODE")=="det":
         if r.get("h")!="#e-new" or d.get("lg")!=lg or gi<ni or gs<ns: P.append(f"po špatném receptu přečteno špatně: {n} {d.get('lg')} {gi}/{gs}")
         t=" ".join(ed)
         if "ru" in lg and ("Добавьте" in t or "500 г" not in t or "plechovka" in t): P.append("ruský postup: cizí text nebo české jednotky: "+t[:300])
+    # po fotce musí být v hlášení oboje čtení
+    js("window.__IMG['azbuka-ru_snimek']='"+base64.b64encode(open(os.path.join(D,"azbuka-ru_snimek.jpg"),"rb").read()).decode()+"';1"); js("__foto(['azbuka-ru_snimek'])")
+    rep=str(js("reportText('')")); print("HLÁŠENÍ",len(rep.encode()),"bajtů\n"+rep)
+    if not ("latinkou" in rep and "azbukou (použito)" in rep and "Тесто" in rep and len(rep.encode())<=4096): P.append("v hlášení chybí text z fotky nebo je moc dlouhé")
     e=js("JSON.stringify(window.__errs||[])")
     if e and e!="[]": P.append("chyby JS po obnovení: "+str(e)[:300])
     adb("shell","svc","wifi","enable"); adb("shell","svc","data","enable")

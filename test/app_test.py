@@ -197,6 +197,13 @@ def main():
         pg.evaluate("()=>{S.mine=[];save()}")
         for x in ("Добавьте ответ...", "Добавьте комментарий…", "Додати коментар", "Додайте відповідь...", "Add a comment...", "Přidat komentář…"):
             st = pg.evaluate("x=>{const d=detD().photo([[['Ингредиенты',1],['Мука 500 г',2],['Яйца 2 шт',3],['Приготовление',4],['Смешайте муку и яйца.',5],['Выпекайте 25 минут при 180 градусах.',6],[x,9]].map(([t,i])=>({t,x:40,y:i*60,w:600,h:36}))]);return JSON.stringify(d.st)}", x); ok(x.rstrip(".…") not in st and "Выпекайте" in st, "text sociální sítě v postupu", x, st)
+        # hlášení: vejde se do 4096 bajtů, nejnovější kroky a text z poslední fotky v něm zůstanou
+        r = pg.evaluate("""()=>{LOG=[];logEv('CHYBA stará chyba');for(let i=0;i<99;i++)logEv('→ #cart krok '+i+' '+'ž'.repeat(i%40));
+          FOTO={at:Date.now(),p:[{lat:'TecTO cNoeHoe 500r '.repeat(60),cyr:'Тесто слоеное 500 г '.repeat(60),use:'cyr'}]};
+          const t=reportText('Ы'.repeat(3000));return{b:u8(t),new:t.includes('krok 98 '),old:t.includes('krok 40 '),err:t.includes('stará chyba'),cyr:t.includes('azbukou (použito)')&&t.includes('Тесто слоеное'),lat:t.includes('latinkou'),n:t.split('\\n').filter(x=>/krok \\d/.test(x)).length}}""")
+        ok(r["b"] <= 4096 and r["new"] and not r["old"] and r["cyr"] and r["lat"] and 10 <= r["n"] <= 30, "hlášení", r)
+        r = pg.evaluate("""()=>{LOG=[];logEv('CHYBA stará chyba');for(let i=0;i<60;i++)logEv('krok '+i);FOTO=null;const t=reportText('');return[t.includes('stará chyba'),t.includes('krok 30')&&t.includes('krok 59')&&!t.includes('krok 29\\n'),!t.includes('poslední fotky')]}""")
+        ok(r == [True, True, True], "hlášení: 30 kroků a starší chyby", r)
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
 sys.exit(main())
