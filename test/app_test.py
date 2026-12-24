@@ -35,8 +35,10 @@ FILL = [
  ("jen část", [["Suroviny",[[500,"g","Mouka"]]]], ["Polovinu mouky prosej."], ["Polovinu mouky (z 500 g) prosej."]),
  ("všechno na marinádu", [["Na marinádu",[[1,"lžíce","Zázvor"]]],["Na omáčku",[[2,"lžíce","Zázvor"]]]], ["Smíchej všechny ingredience na marinádu.","Osmaž zázvor."], ["Smíchej všechny ingredience na marinádu.","Osmaž zázvor (2 lžíce)."]),
  ("čas v závorce", [["Suroviny",[[1,"ks","Cibule"]]]], ["Osmaž cibuli (asi 5 minut)."], ["Osmaž cibuli (1 ks) (asi 5 minut)."]),
- ("ukrajinsky", [["Suroviny",[[2,"ks","Яйця"],[200,"g","Цукор"]]]], ["Збийте яйця, додайте цукор."], ["Збийте яйця (2 ks), додайте цукор (200 g)."]),
- ("rusky", [["Suroviny",[[3,"ks","Огурцы"],[200,"g","Сливки"]]]], ["Нарежьте огурец, влейте сливки."], ["Нарежьте огурец (3 ks), влейте сливки (200 g)."]),
+ ("ukrajinsky", [["Suroviny",[[2,"ks","Яйця"],[200,"g","Цукор"]]]], ["Збийте яйця, додайте цукор."], ["Збийте яйця (2 шт.), додайте цукор (200 г)."]),
+ ("rusky", [["Suroviny",[[3,"ks","Огурцы"],[200,"g","Сливки"]]]], ["Нарежьте огурец, влейте сливки."], ["Нарежьте огурец (3 шт.), влейте сливки (200 г)."]),
+ ("rusky slova", [["Suroviny",[[0.5,"plechovka","Сгущенка"],[5,"stroužek","Чеснок"],[2,"lžíce","Масло"]]]], ["Смажьте сгущенкой, добавьте чеснок и масло."], ["Смажьте сгущенкой (½ банки), добавьте чеснок (5 зубчиков) и масло (2 ст. л.)."]),
+ ("rusky už napsané", [["Suroviny",[[200,"g","Мука"]]]], ["Добавьте 200 г муки."], ["Добавьте 200 г муки."]),
  ("jedlá soda", [["Suroviny",[[1,"lžička","Prášek do pečiva"],[0.5,"lžička","Jedlá soda"]]]], ["Přidej prášek do pečiva a jedlou sodu."], ["Přidej prášek do pečiva (1 lžička) a jedlou sodu (½ lžičky)."]),
 ]
 SCALE = """()=>{const U=["g","kg","ml","l","dl","ks",...Object.keys(UINF)],N=[.25,1/3,.5,2/3,.75,1,1.25,1.5,2,2.5,3,4,5,8,10,12,250,500,[2,3],[.5,1],[4,6]],F=[1,.5,2,1.5,3,.25,1/3,.75,5];let n=0;const bad=[];
@@ -186,6 +188,15 @@ def main():
             for h in ("", "add", "find", "cart", "set", "insp", "k-all"):
                 pg.evaluate("h=>{location.hash=h}", h); pg.wait_for_timeout(120)
             ok(pg.evaluate("()=>document.querySelector('#app').textContent.length>20"), "prázdná obrazovka", lang)
+        # fotka v ruštině přečtená jen latinkou (skutečná chyba na Samsungu)
+        g = "Hrpefimehtbl Tecto choeHoe 500r BapeHaa cryujeHka 0.5 6aHkn\nOpexn rpeukne 50r CaxapHaa nyApa ana nocbinkn\n>Kemok 1wt MpurotoBneHnue Tecto cnerka packaTaTb"
+        r = pg.evaluate("t=>[latMess(t),cyrBetter({v:.62,nw:40,sl:0,st:0,mess:latMess(t),tv:.6,cw:30})]", g); ok(r[0] > .3 and r[1], "rozbitá azbuka se nepozná", r)
+        ok(all(pg.evaluate("t=>latMess(t)", x) < .12 for _, x in cases()), "správný recept vypadá jako rozbitý")
+        pg.evaluate("t=>{S.mine=[{id:'zzz',n:'Hrpefimehtbl',k:[],t:[],ing:[['Suroviny',t.split(/\\s+/).map(w=>[null,'',w])]],st:[['Postup',[]]]}];save()}", g); pg.reload(); pg.wait_for_timeout(500)
+        v = pg.evaluate("t=>detD().vocab(t)", g); ok(v < .11, "slovník se naučil rozbitá slova z uloženého receptu", v)
+        pg.evaluate("()=>{S.mine=[];save()}")
+        for x in ("Добавьте ответ...", "Добавьте комментарий…", "Додати коментар", "Додайте відповідь...", "Add a comment...", "Přidat komentář…"):
+            st = pg.evaluate("x=>{const d=detD().photo([[['Ингредиенты',1],['Мука 500 г',2],['Яйца 2 шт',3],['Приготовление',4],['Смешайте муку и яйца.',5],['Выпекайте 25 минут при 180 градусах.',6],[x,9]].map(([t,i])=>({t,x:40,y:i*60,w:600,h:36}))]);return JSON.stringify(d.st)}", x); ok(x.rstrip(".…") not in st and "Выпекайте" in st, "text sociální sítě v postupu", x, st)
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
 sys.exit(main())
