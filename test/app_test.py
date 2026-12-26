@@ -176,6 +176,10 @@ def main():
         for t in DROP:
             r = pg.evaluate(STEPS, ["Serve immediately. " + t]); ok(r == ["Serve immediately."], "reklama zůstala nebo zmizel krok", t, r)
         r = pg.evaluate("()=>['chopped into small batons','Lower oven: bake until bubbly'].map(t=>enClear(t,'cs','en'))"); ok(r == ["chopped into small strips", "Reduce the oven temperature: bake until bubbling"], "slovník před překladem", r)
+        # překlad po dávkách: jeden dotaz na více řádků, výsledky na správných místech
+        r = pg.evaluate("""async()=>{const g=gtr,o=[];let n=0;gtr=async q=>{n++;return q.split('\\n').map(x=>'cs:'+x).join('\\n')};const bad=GTRBAD;GTRBAD=0;TRNC=true;STOP=false;
+          await trPool(['one','two','three','four'].map(t=>[t,v=>o.push(v)]),'cs','en');TRNC=false;gtr=g;GTRBAD=bad;return [n,o.sort()]}""")
+        ok(r == [1, ["cs:four", "cs:one", "cs:three", "cs:two"]], "překlad po dávkách", r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):
