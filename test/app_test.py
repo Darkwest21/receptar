@@ -183,6 +183,9 @@ def main():
         # nouzový překlad se nesmí zapamatovat
         r = pg.evaluate("""async()=>{const m=mm;mm=async q=>{WEAK.add('slabý');return 'slabý'};delete (S.tc||{})['en>cs|zzz'];await mmc('zzz','cs','en');mm=m;return 'en>cs|zzz' in S.tc}""")
         ok(r is False, "offline překlad se uložil do paměti", r)
+        # ovoce, zelenina a houby nahoře, zpracované věci ne
+        for n, g in [(x, "zel") for x in ("Květák nebo brokolice","Jarní cibulka","Brambory","Rajčata","Paprika","Žampiony","Houby","Jablka","Banány","Česnek","Okurka","Pórek","Ledový salát","морковь","грибы")]+[(x, "food") for x in ("Cheddar","Zakysaná smetana","Slanina","Cukr krupice","Mouka","Barevný pepř","Rajčatový protlak","Jablečný džus","Bramborový škrob","Mletá paprika","Sladká paprika","Sušené houby","Jahodový jogurt","Citronová šťáva","Olej","Sůl","Mléko","Vejce","Rýže","Máslo","Chléb","Hermelín","Losos","Pepř","Maso","Kopřivový čaj")]:
+            r = pg.evaluate("n=>cartGrp(n)", n); ok(r == g, "kategorie košíku", n, r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):
