@@ -373,6 +373,12 @@ if os.environ.get("MODE")=="cuis":
     print("CUIS DONE"); sys.exit(0)
 if os.environ.get("MODE")=="site":
     js("(()=>{const s=JSON.parse(localStorage.getItem('receptar')||'{}');s.lang='cs';localStorage.setItem('receptar',JSON.stringify(s))})()"); reload(); js(HOOK)
+    print("PROBE", js("""(async()=>{const q=encodeURIComponent('Prick potatoes: Wash and dry potatoes well.\\nBake until golden and bubbling.'),o={};
+ const U={gtx:'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=cs&dt=t&q='+q,dict:'https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=en&tl=cs&q='+q,m:'https://translate.google.com/m?sl=en&tl=cs&q='+q};
+ for(const [k,u] of Object.entries(U)){const r={};try{const x=await fetch(u);r.f=x.status+' '+(await x.text()).replace(/[\\s\\S]*?(result-container[\\s\\S]{0,200})[\\s\\S]*/,'$1').slice(0,220)}catch(e){r.f=String(e.message||e)}
+  try{const x=await Capacitor.nativePromise('CapacitorHttp','request',{url:u,method:'GET'});const d=typeof x.data==='string'?x.data:JSON.stringify(x.data);r.n=x.status+' '+d.replace(/[\\s\\S]*?(result-container[\\s\\S]{0,200})[\\s\\S]*/,'$1').slice(0,220)}catch(e){r.n=String(e.message||e)}o[k]=r}
+ return JSON.stringify(o)})()"""))
+    sys.exit(0)
     res = js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
  try{const r=await Promise.race([webSearch('хворост классический','1000.menu'),T(60000)]);o.links=(r||[]).slice(0,5).map(x=>x.id);
   for(const u of o.links.filter(x=>/1000\.menu\/cooking/.test(x)).slice(0,2)){const html=await hget(u);const doc=new DOMParser().parseFromString(html,'text/html');
