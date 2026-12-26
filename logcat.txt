@@ -1,0 +1,400 @@
+12-26 12:45:56.868   524  2435 D CoreBackPreview: Window{b344f58 u0 Splash Screen cz.darkwest.receptar}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b3b6866, mPriority=0, mIsAnimationCallback=false}
+12-26 12:45:57.172   524   552 I ActivityManager: Start proc 3272:cz.darkwest.receptar/u0a192 for next-top-activity {cz.darkwest.receptar/cz.darkwest.receptar.MainActivity}
+12-26 12:45:57.262  3272  3272 I rkwest.receptar: Late-enabling -Xcheck:jni
+12-26 12:45:57.330  3272  3272 I rkwest.receptar: Using CollectorTypeCC GC.
+12-26 12:45:57.330  3272  3272 W rkwest.receptar: Unexpected CPU variant for x86: x86_64.
+12-26 12:45:57.330  3272  3272 W rkwest.receptar: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, tremont, kabylake, default
+12-26 12:45:57.543   524   541 V WindowManager: Sent Transition #7 createdAt=12-26 12:45:56.248 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=cz.darkwest.receptar/.MainActivity } baseActivity=ComponentInfo{cz.darkwest.receptar/cz.darkwest.receptar.MainActivity} topActivity=ComponentInfo{cz.darkwest.receptar/cz.darkwest.receptar.MainActivity} origActivity=null realActivity=ComponentInfo{cz.darkwest.receptar/cz.darkwest.receptar.MainActivity} numActivities=1 lastActiveTime=52942 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{30232db Task{1f8b6d9 #8 type=standard A=10192:cz.darkwest.receptar}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{3d09178 cz.darkwest.receptar.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-26 12:45:57.543   524   541 V WindowManager:     info={id=7 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{30232db Task{1f8b6d9 #8 type=standard A=10192:cz.darkwest.receptar}}} m=OPEN f=NONE leash=Surface(name=Task=8)/@0x256fb75 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0},{WCT{RemoteToken{6f0b051 Task{e829780 #1 type=home}}} m=TO_BACK f=SHOW_WALLPAPER leash=Surface(name=Task=1)/@0x5503d44 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) d=0}]}
+12-26 12:45:57.663   196   196 I tombstoned: received crash request for pid 1758
+12-26 12:45:57.722   524   810 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='cz.darkwest.receptar, mAppProcessToken='null'}
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{e779611 com.google.android.youtube/10138} BLOCKED
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{aca4376 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{bf0dd77 com.google.android.as/10125} BLOCKED
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{a12bde4 com.google.android.gm/10140} BLOCKED
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{22e824d com.google.android.dialer/10128} BLOCKED
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{e0f2102 com.google.android.contacts/10155} BLOCKED
+12-26 12:45:57.824   524   575 I AppsFilter: interaction: PackageSetting{8b07638 cz.darkwest.receptar/10192} -> PackageSetting{20bda13 com.google.android.apps.youtube.music/10156} BLOCKED
+12-26 12:45:57.929  3272  3272 W ziparchive: Unable to open '/data/app/~~-lFwvqo6SsH18U_INHUx0Q==/cz.darkwest.receptar-_D8IWhQFvSF2LzxdtD8tJw==/base.dm': No such file or directory
+12-26 12:45:57.929  3272  3272 W ziparchive: Unable to open '/data/app/~~-lFwvqo6SsH18U_INHUx0Q==/cz.darkwest.receptar-_D8IWhQFvSF2LzxdtD8tJw==/base.dm': No such file or directory
+12-26 12:45:58.137   196   196 I tombstoned: received crash request for pid 1624
+12-26 12:45:58.259  3272  3272 D nativeloader: Configuring clns-6 for other apk /data/app/~~-lFwvqo6SsH18U_INHUx0Q==/cz.darkwest.receptar-_D8IWhQFvSF2LzxdtD8tJw==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~-lFwvqo6SsH18U_INHUx0Q==/cz.darkwest.receptar-_D8IWhQFvSF2LzxdtD8tJw==/lib/x86_64:/data/app/~~-lFwvqo6SsH18U_INHUx0Q==/cz.darkwest.receptar-_D8IWhQFvSF2LzxdtD8tJw==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/cz.darkwest.receptar
+12-26 12:45:58.296  3272  3272 V GraphicsEnvironment: ANGLE GameManagerService for cz.darkwest.receptar: false
+12-26 12:45:58.296  3272  3272 V GraphicsEnvironment: cz.darkwest.receptar is not listed in per-application setting
+12-26 12:45:58.579  3272  3272 W rkwest.receptar: Accessing hidden method Landroid/view/ViewGroup;->makeOptionalFitsSystemWindows()V (unsupported, reflection, allowed)
+12-26 12:45:58.831  3272  3272 W rkwest.receptar: Entry not found
+12-26 12:45:58.838   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ce43e8c com.android.cts.priv.ctsshim/10175} BLOCKED
+12-26 12:45:58.838   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{48579d5 com.google.android.youtube/10138} BLOCKED
+12-26 12:45:58.838   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{7b1f5ea com.android.internal.display.cutout.emulation.corner/10025} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{caf30db com.android.internal.display.cutout.emulation.double/10048} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{bdcb778 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{bb0de51 com.google.android.onetimeinitializer/10126} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1b186b6 com.google.android.ext.shared/10100} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{665ffb7 com.android.internal.systemui.navbar.gestural_wide_back/10007} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{be1d324 com.android.virtualmachine.res/10181} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f540e8d com.google.android.federatedcompute/10190} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1475842 com.android.managedprovisioning.auto_generated_rro_product__/10024} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d50e053 com.android.carrierconfig.auto_generated_rro_vendor__/10078} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2fafd90 com.android.systemui.emulation.pixel_3_xl/10034} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b800689 com.android.systemui.emulation.pixel_4_xl/10059} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e76b68e com.android.systemui.emulation.pixel_fold/10009} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{3ff2eaf com.android.simappdialog.auto_generated_rro_product__/10030} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e3a62bc com.android.htmlviewer/10115} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2598245 com.google.android.health.connect.backuprestore/10171} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{c2bad9a com.android.systemui.auto_generated_rro_product__/10031} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{c9a06cb com.google.android.apps.messaging/10129} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{7a8eea8 com.google.android.soundpicker/10136} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{994fdc1 com.google.android.marvin.talkbackoverlay/10077} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e070966 com.google.android.configupdater/10130} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{8c044a7 com.android.internal.emulation.pixel_3a_xl/10044} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ef24d54 com.android.internal.emulation.pixel_6_pro/10018} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{3b2b4fd com.android.internal.emulation.pixel_7_pro/10004} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{eea55f2 com.android.internal.emulation.pixel_8_pro/10058} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b228443 com.android.internal.emulation.pixel_3a/10053} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d0eac0 com.android.internal.emulation.pixel_4a/10011} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{faa3f9 com.android.internal.emulation.pixel_6a/10023} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{443df3e com.android.internal.emulation.pixel_7a/10033} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{6df219f com.google.android.overlay.googlewebview/10049} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{939f2ec com.google.android.hotspot2.osulogin/10184} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{43886b5 com.android.simappdialog/10112} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{a1ab14a com.android.internal.display.cutout.emulation.hole/10073} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{89e38bb com.android.internal.display.cutout.emulation.tall/10065} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{c4951d8 com.android.internal.systemui.navbar.threebutton/10068} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{737d931 com.android.camera2/10144} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{3da9816 com.android.systemui.auto_generated_rro_vendor__/10076} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{56da597 com.google.android.deskclock/10153} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1edb384 com.android.internal.systemui.navbar.twobutton/10020} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{affd76d com.google.android.as/10125} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{de01fa2 com.google.android.gm/10140} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b5d0433 com.android.internal.systemui.navbar.gestural_extra_wide_back/10045} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{5483f0 com.android.systemui.emulation.pixel_3/10015} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{fcf7d69 com.android.systemui.emulation.pixel_4/10037} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{bc493ee com.android.systemui.emulation.pixel_5/10071} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{fd9b08f com.android.systemui.emulation.pixel_6/10074} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{115ef1c com.android.systemui.emulation.pixel_7/10072} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d98725 com.android.systemui.emulation.pixel_8/10070} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f6a00fa com.android.nfc.auto_generated_rro_product__/10027} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{7cac6ab com.android.printspooler/10103} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d20e108 com.android.emergency.auto_generated_rro_product__/10041} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{fc070a1 com.google.android.connectivity.resources.goldfish.overlay/10079} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{4c732c6 com.android.dreams.basic/10104} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{56d2287 com.google.android.networkstack.tethering.emulator/10022} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b6705b4 com.android.providers.settings.auto_generated_rro_product__/10002} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{bd275dd com.google.android.as.oss/10121} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e73b552 com.android.traceur.auto_generated_rro_product__/10005} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{7ef6023 com.google.android.devicelockcontroller/10187} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e48c920 com.google.android.dialer/10128} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{10592d9 com.android.internal.emulation.pixel_3/10046} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ef3d49e com.android.internal.emulation.pixel_4/10060} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{8cddb7f com.android.internal.emulation.pixel_5/10012} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{bc1574c com.android.internal.emulation.pixel_6/10038} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ab38395 com.android.internal.emulation.pixel_7/10067} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ac49caa com.android.internal.emulation.pixel_8/10039} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2eeb09b com.google.android.captiveportallogin/10114} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{c529c38 com.android.musicfx/10088} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{615c411 com.google.android.apps.docs/10152} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{8704d29 com.google.android.apps.maps/10154} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f27d976 com.google.android.modulemetadata/10147} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f7dbb77 com.google.android.markup/10135} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{cb143e4 com.android.providers.settings.auto_generated_rro_vendor__/10080} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{81904d com.google.android.rkpdapp/10185} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9b01702 com.google.android.contacts/10155} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{4889813 com.android.server.telecom.auto_generated_rro_product__/10032} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e30ba50 com.google.android.overlay.googleconfig/10055} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d63e449 com.android.chrome/10149} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{c8ca14e com.android.bips.auto_generated_rro_product__/10035} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{15aa26f com.google.android.apps.customization.pixel/10143} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1ef2b7c com.google.android.tag/10082} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ffd7c05 com.google.android.overlay.permissioncontroller/10003} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b95845a com.google.android.partnersetup/10124} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{498f68b com.google.android.apps.wallpaper.nexus/10142} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{ac18368 com.google.android.apps.nexuslauncher/10169} BLOCKED
+12-26 12:45:58.839   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{4ded381 com.google.android.nearby.halfsheet/10180} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e178c26 com.android.theme.font.notoserifsource/10066} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{81e7067 com.google.android.safetycenter.resources/10178} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1df6e14 com.android.internal.display.cutout.emulation.waterfall/10040} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{72426bd com.android.internal.systemui.navbar.transparent/10029} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{16044b2 com.google.android.connectivity.resources/10179} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e97ac03 com.android.providers.contacts.auto_generated_rro_product__/10019} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{a4f5780 com.google.android.feedback/10163} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d7171b9 com.google.android.printservice.recommendation/10110} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{809f9fe com.google.android.apps.photos/10141} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{89f2b2d com.google.android.calendar/10145} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{edf055f com.google.android.documentsui/10098} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f126bac com.android.systemui.emulation.pixel_3a_xl/10021} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{aae7075 com.android.systemui.emulation.pixel_6_pro/10063} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{207b80a com.android.systemui.emulation.pixel_7_pro/10054} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{918987b com.android.systemui.emulation.pixel_8_pro/10001} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{8109698 com.google.mainline.telemetry/10151} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e829ef1 com.android.carrierconfig.auto_generated_rro_product__/10064} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9714ad6 com.android.providers.partnerbookmarks/10101} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{18e4157 com.android.wallpaper.livepicker/10089} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1c48444 com.android.providers.telephony.auto_generated_rro_product__/10062} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{191392d com.android.phone.auto_generated_rro_vendor__/10081} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f3e62 com.google.mainline.adservices/10137} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d4b9bf3 com.android.imsserviceentitlement/10117} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{3a7a0b0 com.google.android.healthconnect.controller/10170} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9753b29 com.android.internal.emulation.pixel_2_xl/10016} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9a6deae com.android.internal.emulation.pixel_3_xl/10056} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{c7a044f com.android.internal.emulation.pixel_4_xl/10047} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{15e17dc com.android.internal.emulation.pixel_fold/10006} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{7d60e5 com.android.bookmarkprovider/10113} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{f0637ba com.google.android.overlay.pixelconfigcommon/10014} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e7c966b com.android.systemui.accessibility.accessibilitymenu.auto_generated_rro_product__/10050} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2a2d5c8 com.android.systemui.emulation.pixel_3a/10013} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{d282661 com.android.systemui.emulation.pixel_4a/10000} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{5d01586 com.android.systemui.emulation.pixel_6a/10042} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{bcc2e47 com.android.systemui.emulation.pixel_7a/10017} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{df38674 com.google.android.settings.intelligence/10118} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b2aeea4 com.google.android.projection.gearhead/10123} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{55fc79d com.google.android.uwb.resources/10186} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{cd5c40d com.android.cts.ctsshim/10176} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9080412 com.google.android.wifi.resources/10182} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{19367e3 com.google.android.wifi.dialog/10183} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1fc95e0 com.google.android.apps.wallpaper/10159} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9764099 com.google.android.odad/10122} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e5e4f5e com.android.settings.auto_generated_rro_product__/10028} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b0a9f3f com.android.internal.systemui.navbar.gestural/10051} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9c5300c com.google.android.apps.youtube.music/10156} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2e14d55 com.android.bluetoothmidiservice/10107} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{43c036a com.android.storagemanager.auto_generated_rro_product__/10026} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{493f05b com.google.android.cellbroadcastreceiver/10173} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{79b40f8 com.android.phone.auto_generated_rro_product__/10061} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2b669d1 android.auto_generated_rro_product__/10069} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{48eec36 com.android.internal.systemui.navbar.gestural_narrow_back/10052} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{4973737 com.google.android.inputmethod.latin/10146} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{2bf74a4 android.auto_generated_rro_vendor__/10075} BLOCKED
+12-26 12:45:58.840   524  2450 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{be6d20d com.google.android.apps.restore/10119} BLOCKED
+12-26 12:45:58.890  3272  3272 W rkwest.receptar: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (unsupported, reflection, allowed)
+12-26 12:45:58.890  3272  3272 W rkwest.receptar: Accessing hidden method Landroid/os/Trace;->traceBegin(JLjava/lang/String;)V (unsupported, reflection, allowed)
+12-26 12:45:58.890  3272  3272 W rkwest.receptar: Accessing hidden method Landroid/os/Trace;->traceEnd(J)V (unsupported, reflection, allowed)
+12-26 12:45:58.890  3272  3272 W rkwest.receptar: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-26 12:45:58.890  3272  3272 W rkwest.receptar: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (unsupported, reflection, allowed)
+12-26 12:45:59.052   843   843 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: cz.darkwest.receptar, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-26 12:45:59.235  3272  3373 I cr_VariationsUtils: Failed reading seed file "/data/user/0/cz.darkwest.receptar/app_webview/variations_seed_new"
+12-26 12:45:59.235  3272  3373 I cr_VariationsUtils: Failed reading seed file "/data/user/0/cz.darkwest.receptar/app_webview/variations_seed"
+12-26 12:45:59.246   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 1000ms for connection
+12-26 12:45:59.246   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 24790ms for start-requested
+12-26 12:45:59.246   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 10958ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 34789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 44789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 54789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 64789ms for start-requested
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 74789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 84789ms for start-requested
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.auth.GetToken in 94789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 104789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 114789ms for connection
+12-26 12:45:59.247   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 124789ms for connection
+12-26 12:45:59.248   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 134789ms for start-requested
+12-26 12:45:59.248   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 144788ms for connection
+12-26 12:45:59.248   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.gcm.PushMessagingRegistrarProxy in 154788ms for connection
+12-26 12:45:59.258   524   541 W ActivityManager: Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 164778ms for always
+12-26 12:45:59.266   524  2428 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener in 174776ms for connection
+12-26 12:45:59.271   524  2428 W ActivityManager: Scheduling restart of crashed service com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService in 184766ms for connection
+12-26 12:45:59.708   524   552 I ActivityManager: Start proc 3407:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {cz.darkwest.receptar/org.chromium.content.app.SandboxedProcessService0:0}
+12-26 12:45:59.762  1055  1055 D CarrierSvcBindHelper: onPackageAdded: cz.darkwest.receptar
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 351ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 24141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 10351ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 34141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 44141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.auth.GetToken in 54141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 64141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 74141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 84141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.gcm.PushMessagingRegistrarProxy in 94141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 138519ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 351ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.auth.account.authenticator.GoogleAccountAuthenticatorService in 10351ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 24141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 34141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 44141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.auth.GetToken in 54141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 64141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 74141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 84141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.gcm.PushMessagingRegistrarProxy in 94141ms for other
+12-26 12:45:59.895   524   551 W ActivityManager: Rescheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 138519ms for other
+12-26 12:46:00.097  1055  1345 D ImsResolver: maybeAddedImsService, packageName: cz.darkwest.receptar
+12-26 12:46:00.167  3407  3407 I cr_WebViewApkApp: Launched version=113.0.5672.136 minSdkVersion=29 isBundle=false processName=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0
+12-26 12:46:01.007   524   552 I ActivityManager: Start proc 3519:com.google.android.webview:webview_apk/u0a134 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+12-26 12:46:01.286  1055  1055 D CarrierSvcBindHelper: onPackageModified: cz.darkwest.receptar
+12-26 12:46:01.514  1055  1345 D ImsResolver: maybeAddedImsService, packageName: cz.darkwest.receptar
+12-26 12:46:01.945   524  2416 D ConnectivityService: requestNetwork for uid/pid:10192/3272 activeRequest: null callbackRequest: 84 [NetworkRequest [ REQUEST id=85, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: cz.darkwest.receptar UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+12-26 12:46:01.950   524   765 D WifiNetworkFactory: got request NetworkRequest [ REQUEST id=85, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: cz.darkwest.receptar UnderlyingNetworks: Null] ]
+12-26 12:46:01.950   524   765 D UntrustedWifiNetworkFactory: got request NetworkRequest [ REQUEST id=85, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: cz.darkwest.receptar UnderlyingNetworks: Null] ]
+12-26 12:46:01.950   524   765 D OemPaidWifiNetworkFactory: got request NetworkRequest [ REQUEST id=85, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: cz.darkwest.receptar UnderlyingNetworks: Null] ]
+12-26 12:46:01.950   524   765 D MultiInternetWifiNetworkFactory: got request NetworkRequest [ REQUEST id=85, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10192 RequestorUid: 10192 RequestorPkg: cz.darkwest.receptar UnderlyingNetworks: Null] ]
+12-26 12:46:02.759  3272  3272 D Capacitor: Starting BridgeActivity
+12-26 12:46:02.971  3519  3598 W cr_AWNetworkFetcherTask: 	at org.chromium.android_webview.nonembedded.NetworkFetcherTask.download(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:48)
+12-26 12:46:03.784   524  2428 W InputManager-JNI: Input channel object '92e0b59 cz.darkwest.receptar/cz.darkwest.receptar.MainActivity (client)' was disposed without first being removed with the input manager!
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:04.621  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:04.624  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:04.630  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:04.633  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:04.640  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:04.742   524   598 D CoreBackPreview: Window{2365441 u0 cz.darkwest.receptar/cz.darkwest.receptar.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@336fa91, mPriority=0, mIsAnimationCallback=false}
+12-26 12:46:05.191   524  2435 I WindowManager: finishDrawing of relaunch: Window{2365441 u0 cz.darkwest.receptar/cz.darkwest.receptar.MainActivity} 7013ms
+12-26 12:46:05.232   524   541 W ziparchive: Unable to open '/data/app/~~-lFwvqo6SsH18U_INHUx0Q==/cz.darkwest.receptar-_D8IWhQFvSF2LzxdtD8tJw==/base.dm': No such file or directory
+12-26 12:46:05.235   524   541 I ActivityTaskManager: Displayed cz.darkwest.receptar/.MainActivity for user 0: +8s980ms
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:05.273  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:05.396   524   597 W InputManager-JNI: Input channel object 'b344f58 Splash Screen cz.darkwest.receptar (client)' was disposed without first being removed with the input manager!
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:05.469  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:05.907   524  2435 I ImeTracker: cz.darkwest.receptar:27dba33c: onRequestHide at ORIGIN_SERVER_HIDE_INPUT reason HIDE_UNSPECIFIED_WINDOW
+12-26 12:46:05.909   524  2435 I ImeTracker: cz.darkwest.receptar:27dba33c: onCancelled at PHASE_SERVER_SHOULD_HIDE
+12-26 12:46:05.941  1551  1551 I GoogleInputMethodService: GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=cz.darkwest.receptar fieldId=0 fieldName=null extras=null}, false)
+12-26 12:46:08.085   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{42ca5f1 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-26 12:46:08.085   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{af845d6 com.android.camera2/10144} BLOCKED
+12-26 12:46:08.085   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9c5300c com.google.android.apps.youtube.music/10156} BLOCKED
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.084  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.105  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.135  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.138  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.152  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.157  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.161  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.167  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:11.187  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:11.506  3272  3286 I rkwest.receptar: Background concurrent copying GC freed 73197(4293KB) AllocSpace objects, 51(2364KB) LOS objects, 49% free, 4738KB/9476KB, paused 930us,20us total 796.123ms
+12-26 12:46:11.506  3272  4028 D ProfileInstaller: Installing profile for cz.darkwest.receptar
+12-26 12:46:11.615   524  2376 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{e3a9ac3 com.google.android.gm/10140} BLOCKED
+12-26 12:46:11.722   524   575 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/com.android.email.job.MigrateDaJob$MigrateDaJobService in 1000ms for connection
+12-26 12:46:11.722   524   575 W ActivityManager: Scheduling restart of crashed service com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService in 11000ms for connection
+12-26 12:46:12.099  1624  1624 I AiAiEcho: AppFetcherImplV2 updateApps package:[cz.darkwest.receptar], userId:[0], reason:[package is added.].
+12-26 12:46:13.204  3422  3502 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{cz.darkwest.receptar/cz.darkwest.receptar.MainActivity}
+12-26 12:46:13.497   524  2388 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b692d6a com.google.android.settings.intelligence/10118} BLOCKED
+12-26 12:46:13.498   524  2388 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{19ad25b com.google.android.settings.intelligence/10118} BLOCKED
+12-26 12:46:14.598  4098  4259 I org.webrtc.Logging: CrashStartupListener: Checking conference crashes for 0 account(s).
+12-26 12:46:16.371  1758  2584 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-26 12:46:17.559  1624  1624 I AiAiEcho: AppFetcherImpl onPackageChanged cz.darkwest.receptar.
+12-26 12:46:17.563  1624  3129 I AiAiEcho: AppIndexer Package:[cz.darkwest.receptar] UserProfile:[0] Enabled:[true].
+12-26 12:46:17.570  1624  3129 I AiAiEcho: AppFetcherImplV2 updateApps package:[cz.darkwest.receptar], userId:[0], reason:[package is updated.].
+12-26 12:46:17.602  1758  2161 W A       : Can't format flag AndroidGsaVelourJars__velour_crashtest_jar__name to integer.
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at com.getcapacitor.Bridge.callPluginMethod(Bridge.java:876)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.callPluginMethod(MessageHandler.java:149)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.postMessage(MessageHandler.java:94)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.lambda$new$0(MessageHandler.java:29)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler.$r8$lambda$NqeaDFIoN0gw3x9NS3830RcfMfI(Unknown Source:0)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at com.getcapacitor.MessageHandler$$ExternalSyntheticLambda2.onPostMessage(D8$$SyntheticClass:0)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at org.chromium.support_lib_boundary.util.BoundaryInterfaceReflectionUtil$InvocationHandlerWithDelegateGetter.invoke(BoundaryInterfaceReflectionUtil.java:157)
+12-26 12:46:19.437  3272  3272 W MessageQueue: 	at org.chromium.android_webview.WebMessageListenerHolder.onPostMessage(chromium-TrichromeWebViewGoogle6432.apk-stable-567263637:53)
+12-26 12:46:21.537   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{60684d2 com.google.android.googlequicksearchbox/10132} BLOCKED
+12-26 12:46:21.538   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{9aab9a3 com.google.android.apps.messaging/10129} BLOCKED
+12-26 12:46:21.538   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{952e4a0 com.google.android.gm/10140} BLOCKED
+12-26 12:46:21.538   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{db44859 com.google.android.devicelockcontroller/10187} BLOCKED
+12-26 12:46:21.538   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{1a41c1e com.google.android.rkpdapp/10185} BLOCKED
+12-26 12:46:21.538   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{a54cff com.google.android.settings.intelligence/10118} BLOCKED
+12-26 12:46:21.538   524   575 I AppsFilter: interaction: PackageSetting{31ad7bf cz.darkwest.receptar/10192} -> PackageSetting{b9aa5d4 com.google.android.projection.gearhead/10123} BLOCKED
