@@ -167,6 +167,15 @@ def main():
             ok(all(any(m in x for x in L) for m in must), "chybí dotaz", l, q, must, L); ok(not any(re.search(never, x) for x in L), "špatný dotaz", l, q, never, L)
         pg.evaluate("()=>{S.lang='cs';save()}"); pg.reload(); pg.wait_for_timeout(400); SR["down"] = 0
         # skutečný dotaz z hlášení: anglicky s překlepem v české appce musí najít anglický recept
+        # vlastnost: věta z vaření se nikdy neztratí jako „reklama“, reklama v kroku z webu nezůstane
+        KEEP = ["Add half the cheese (save the rest for topping).", "Save the rest for topping.", "Add salt and pepper, then save for later.", "Save the sauce for later.", "Don't forget to stir so it doesn't catch.", "Use the full recipe of pizza dough.", "Uložte si trochu vody z těstovin.", "Nožem si označte dílky.", "Trochu směsi si ulož na ozdobu.", "Сохраните себе немного бульона для соуса."]
+        DROP = ["Save this recipe for later!", "Follow me for more recipes", "Tag a friend who loves potatoes", "Full recipe in bio", "Ulož si tento recept", "Uložte si recept na později.", "Сохраните рецепт, чтобы не потерять"]
+        STEPS = "t=>detD().steps(t,'en').flatMap(g=>g[1])"
+        for t in KEEP:
+            for v in (t, "Mix well. " + t, t + " Then bake for 20 minutes."): ok(pg.evaluate(STEPS, [v]), "krok zmizel", v)
+        for t in DROP:
+            r = pg.evaluate(STEPS, ["Serve immediately. " + t]); ok(r == ["Serve immediately."], "reklama zůstala nebo zmizel krok", t, r)
+        r = pg.evaluate("()=>['chopped into small batons','Lower oven: bake until bubbly'].map(t=>enClear(t,'cs','en'))"); ok(r == ["chopped into small strips", "Reduce the oven temperature: bake until bubbling"], "slovník před překladem", r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):

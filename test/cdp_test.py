@@ -379,7 +379,9 @@ if os.environ.get("MODE")=="site":
    const el=doc.querySelector('#recept-list .ingredient, .ingredients-list .ingredient, [itemprop=recipeIngredient]');o.raw=(o.raw||[]).concat([el?el.outerHTML.replace(/\s+/g,' ').slice(0,1500):'nic']);
    const d=await Promise.race([urlImport(u),T(45000)]);o.ing=(o.ing||[]).concat([d.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x))]);
    STOP=false;TRST={on:0,off:0,mm:0,b:0,gf:''};TRNC=true;const t=await Promise.race([trForeign(d,()=>{}),T(240000)]);TRNC=false;o.tr=(o.tr||[]).concat([trInfo(TRST)]);o.tring=t.ing.flatMap(g=>g[1]).map(x=>JSON.stringify(x));o.tst=t.st.flatMap(g=>g[1]).slice(0,4)}}
- catch(e){o.e=String(e&&(e.message||e.d)||e).slice(0,200)}return JSON.stringify(o)})()""")
+ catch(e){o.e=String(e&&(e.message||e.d)||e).slice(0,200)}
+ try{const d=await Promise.race([urlImport('https://www.recipetineats.com/twice-baked-potatoes-stuffed-jacket-potatoes/'),T(60000)]);TRNC=true;const t=await Promise.race([trForeign(d,()=>{}),T(240000)]);TRNC=false;o.en=d.st.flatMap(g=>g[1]);o.cs=t.st.flatMap(g=>g[1]);o.csing=t.ing.flatMap(g=>g[1]).map(x=>x.join(' '))}catch(e){o.e2=String(e&&(e.message||e.d)||e).slice(0,200)}
+ return JSON.stringify(o)})()""")
     print("SITE",res); report["site"]=res
     json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     print("SITE DONE"); sys.exit(0)
