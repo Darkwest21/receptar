@@ -209,6 +209,12 @@ def main():
           S.cart.unshift(mk('Chléb'));cartMoved(S.cart[0],g,['chleb','caj','kafe']);S.cart=[];['Chléb','Kafe','Čaj'].forEach(n=>S.cart.unshift(mk(n)));const b=view()[0][1].join();
           [S.cart,S.cartO,S.cartG]=keep;return [bad.slice(0,3),a,b]}""")
         ok(r == [[], "Čaj,Kafe", "Chléb,Čaj,Kafe"], "pořadí v košíku se pamatuje", r)
+        # čas: jeden zápis, stejný počet minut, druhé naformátování už nic nemění
+        r = pg.evaluate("""()=>{const bad=[];for(let h=0;h<12;h++)for(let m=0;m<60;m+=5){const v=h*60+m;if(!v)continue;const want=fmtMin(v),
+          a=[v+' m',v+' min',v+' minut',(h?h+' h ':'')+(m?m+' m':''),(h?h+' hod ':'')+(m?m+' min':''),'≈ '+v+' m'];if(m%15===0)a.push(String(v/60).replace('.',',')+' h');
+          for(const x of a){const o=casTxt(x);if(o!==(x[0]==='≈'?'≈ ':'')+want||casTxt(o)!==o||casMin(o)!==v||mins(o)!==v)bad.push([x,o])}}
+          const keep=['30–40 min','1–2 h','přes noc','1 h + přes noc',''].filter(x=>casTxt(x)!==x);return [bad.slice(0,4),keep,casTxt('1,5 h'),casTxt('1 h 30 m')]}""")
+        ok(r == [[], [], "1 h 30 min", "1 h 30 min"], "zápis času", r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):
@@ -231,7 +237,7 @@ def main():
             r = pg.evaluate("""([u,h])=>{const a=liteDoc(h),b=new DOMParser().parseFromString(h,'text/html'),f=d=>{const x=extractRecipe(d,u);return JSON.stringify([x.ings,x.st,x.name,x.thumb,x.cas,x.por,rateOf(x.rc,d)])};return a?[f(a),f(b)]:null}""", [u, x]); ok(r is None or r[0] == r[1] or not json.loads(r[1])[1], "zrychlené čtení stránky", u, r)
         r = pg.evaluate("""()=>{localStorage.removeItem('receptarWeby');HBAD=null;const u='https://odmita.cz/recept/gulas-123',A=[qTok('guláš')],x={id:u,name:'Guláš',rr:0},a=candS(x,A);hostNote(u,1);const b=candS(x,A);hostNote(u,1);const c=candS(x,A);hostNote(u);const d=candS(x,A);return[a===b,c<b-2,d===a]}"""); ok(r == [True, True, True], "weby, které odmítají", r)
         r = pg.evaluate("""()=>{const b=document.createElement('div'),L=[1,2,3,4].map(i=>({id:'https://a.cz/'+i,d:{n:'R'+i,sub:'a.cz',src:'https://a.cz/'+i,ing:[['S',[[1,'g','X']]]],st:[]}})),e=()=>'';putCards(b,L,e);const o=[...b.children];putCards(b,[L[3],L[0],L[2]],e);const n=[...b.children];return[n.length===3&&n[0]===o[3]&&n[1]===o[0]&&n[2]===o[2],n.map(x=>x.querySelector('[data-i]').dataset.i).join()]}"""); ok(r == [True, "0,1,2"], "karty výsledků", r)
-        for a, w in (("PT180M", "3 h"), ("PT90M", "1 h 30 m"), ("PT45M", "45 m"), ("P0DT2H30M", "2 h 30 m"), ("P0Y0M0DT0H35M0.000S", "35 m"), ("P30M", "30 m"), ("P1DT2H", "26 h"), ("", ""), ("45 minut", "")): g = pg.evaluate("x=>isoMin(x)", a); ok(g == w, "čas z webu", a, "→", g, "má být", w)
+        for a, w in (("PT180M", "3 h"), ("PT90M", "1 h 30 min"), ("PT45M", "45 min"), ("P0DT2H30M", "2 h 30 min"), ("P0Y0M0DT0H35M0.000S", "35 min"), ("P30M", "30 min"), ("P1DT2H", "26 h"), ("", ""), ("45 minut", "")): g = pg.evaluate("x=>isoMin(x)", a); ok(g == w, "čas z webu", a, "→", g, "má být", w)
         # hlavní obrazovky ve všech jazycích
         for lang in ("cs", "en", "ru", "uk"):
             pg.evaluate("l=>{S.lang=l;save()}", lang); pg.reload(); pg.wait_for_timeout(500)
