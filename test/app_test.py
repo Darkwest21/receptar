@@ -191,6 +191,24 @@ def main():
         ok(r == [False, True, False, True], "našeptávač pamatuje a maže", r)
         r = pg.evaluate("()=>{cartForget('Mléko');const a=cartSug('mleko').map(x=>x.toLowerCase());cartHist('Mléko');return [a.includes('mléko'),cartSug('mleko').map(x=>x.toLowerCase()).includes('mléko')]}")
         ok(r == [False, True], "odstranění slovníkové položky", r)
+        # pořadí v košíku: náhodná přetažení, pořadí se drží i po vyprázdnění a novém přidání
+        r = pg.evaluate("""()=>{const keep=[S.cart,S.cartO,S.cartG],bad=[];let seed=7;const rnd=n=>(seed=(seed*16807)%2147483647)%n;
+          const N=['Čaj','Kafe','Chléb','Mléko','Vejce','Sůl','Rýže','Máslo','Mouka','Jablka','Mrkev','Cibule'];
+          const mk=n=>({k:n,n,q:null,u:'',d:0,g:cartGrp(n)}),view=()=>cartOrder(S.cart).map(([g,l])=>[g,l.map(x=>x.n)]);
+          S.cartO=[];S.cartG={};S.cart=[];
+          for(let it=0;it<600;it++){const n=N[rnd(N.length)];if(!S.cart.some(x=>x.n===n))S.cart.unshift(mk(n));if(rnd(25)===0)S.cart=[];
+            if(S.cart.length<2)continue;const [g,l]=cartOrder(S.cart)[rnd(cartOrder(S.cart).length)];const m=l[rnd(l.length)];
+            const next=l.filter(x=>x!==m);next.splice(rnd(l.length),0,m);const before=(S.cartO||[]).filter(k=>k!==cartKey(m.n));
+            cartMoved(m,g,next.map(x=>cartKey(x.n)));
+            const got=cartOrder(S.cart).find(q=>q[0]===g)[1].map(x=>x.n).join();if(got!==next.map(x=>x.n).join())bad.push(['po přetažení',got,next.map(x=>x.n).join()]);
+            const after=S.cartO.filter(k=>before.includes(k)).join();if(after!==before.join())bad.push(['změnilo se cizí pořadí',it]);
+            const v=JSON.stringify(view()),ranked=S.cart.every(x=>S.cartO.includes(cartKey(x.n)));
+            if(ranked){const c=S.cart.slice().sort(()=>rnd(3)-1);S.cart=[];c.forEach(x=>S.cart.unshift(mk(x.n)));if(JSON.stringify(view())!==v)bad.push(['po novém přidání',it])}}
+          S.cartO=[];S.cart=['Kafe','Čaj'].map(mk);let g=cartGrp('Čaj');cartMoved(S.cart[1],g,['caj','kafe']);
+          S.cart=[];['Čaj','Kafe'].forEach(n=>S.cart.unshift(mk(n)));const a=view()[0][1].join();
+          S.cart.unshift(mk('Chléb'));cartMoved(S.cart[0],g,['chleb','caj','kafe']);S.cart=[];['Chléb','Kafe','Čaj'].forEach(n=>S.cart.unshift(mk(n)));const b=view()[0][1].join();
+          [S.cart,S.cartO,S.cartG]=keep;return [bad.slice(0,3),a,b]}""")
+        ok(r == [[], "Čaj,Kafe", "Chléb,Čaj,Kafe"], "pořadí v košíku se pamatuje", r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):
