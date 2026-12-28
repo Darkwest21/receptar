@@ -215,6 +215,17 @@ def main():
           for(const x of a){const o=casTxt(x);if(o!==(x[0]==='≈'?'≈ ':'')+want||casTxt(o)!==o||casMin(o)!==v||mins(o)!==v)bad.push([x,o])}}
           const keep=['30–40 min','1–2 h','přes noc','1 h + přes noc',''].filter(x=>casTxt(x)!==x);return [bad.slice(0,4),keep,casTxt('1,5 h'),casTxt('1 h 30 m')]}""")
         ok(r == [[], [], "1 h 30 min", "1 h 30 min"], "zápis času", r)
+        # pořadí kroků: náhodné přesuny nic neztratí, překlad i podržením přeložený text jdou s krokem
+        r = pg.evaluate("""()=>{const keep=[S.tr,S.lp],bad=[];let seed=11;const rnd=n=>(seed=(seed*16807)%2147483647)%n;
+          for(let it=0;it<300;it++){const src=Array.from({length:1+rnd(4)},(_,g)=>['G'+g,Array.from({length:1+rnd(4)},(_,i)=>g+':'+i)]),all=src.flatMap((g,a)=>g[1].map((x,b)=>[a,b]));
+            const bag=all.slice().sort(()=>rnd(3)-1),ord=src.map(()=>[]);bag.forEach(p=>ord[rnd(ord.length)].push(p));
+            const r={st:JSON.parse(JSON.stringify(src)),alt:{st:src.map(([g,l])=>[g,l.map(x=>'alt '+x)])}},lp={};lp['s'+all[0][0]+'-'+all[0][1]]='P '+src[all[0][0]][1][all[0][1]];
+            S.tr={zz:{de:{st:src.map(([g,l])=>[g,l.map(x=>'de '+x)])}}};S.lp={zz:{cs:lp}};stSave('zz',r,ord);
+            const flat=st=>st.flatMap(g=>g[1]),want=ord.flatMap(l=>l.map(([a,b])=>src[a][1][b]));
+            if(flat(r.st).join()!==want.join()||flat(S.tr.zz.de.st).join()!==want.map(x=>'de '+x).join()||flat(r.alt.st).join()!==want.map(x=>'alt '+x).join())bad.push(['pořadí',it]);
+            const k=Object.keys(S.lp.zz.cs)[0].slice(1).split('-').map(Number);if('P '+r.st[k[0]][1][k[1]]!==S.lp.zz.cs['s'+k.join('-')])bad.push(['podržený překlad',it])}
+          delete S.zz;[S.tr,S.lp]=keep;save();return bad.slice(0,3)}""")
+        ok(r == [], "pořadí kroků", r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):
