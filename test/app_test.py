@@ -226,6 +226,14 @@ def main():
             const k=Object.keys(S.lp.zz.cs)[0].slice(1).split('-').map(Number);if('P '+r.st[k[0]][1][k[1]]!==S.lp.zz.cs['s'+k.join('-')])bad.push(['podržený překlad',it])}
           delete S.zz;[S.tr,S.lp]=keep;save();return bad.slice(0,3)}""")
         ok(r == [], "pořadí kroků", r)
+        # záložky: seznamy se nemíchají, z receptu jde vše do Košíku, smazání jde vrátit
+        r = pg.evaluate("""()=>{const keep=[S.cart,S.lists,S.cartO];S.cart=[];S.cartO=[];S.lists=[{id:'t1',n:'Hornbach',a:[]}];const bad=[];let seed=5;const rnd=n=>(seed=(seed*16807)%2147483647)%n;
+          const M={'':new Set(),t1:new Set()},N=['Vruty','Mléko','Silikon','Chléb','Barva','Sůl'];
+          for(let i=0;i<300;i++){CLID=rnd(2)?'t1':'';const n=N[rnd(N.length)];if(rnd(5)){cartPut(n,null,'',0);M[CLID].add(n)}else{cartSet(cartGet().filter(x=>x.n!==n));M[CLID].delete(n)}
+            const got=[S.cart,S.lists[0].a].map(a=>a.map(x=>x.n).sort().join()),want=[M[''],M.t1].map(m=>[...m].sort().join());if(got.join('|')!==want.join('|'))bad.push(i)}
+          CLID='t1';const before=S.lists[0].a.length;cartAdd([['Suroviny',[[1,'ks','Vejce']]]],1);const main=CLID===''&&S.cart.some(x=>x.n==='Vejce')&&S.lists[0].a.length===before;
+          CLID='';[S.cart,S.lists,S.cartO]=keep;save();return [bad.slice(0,3),main]}""")
+        ok(r == [[], True], "záložky v košíku", r)
         SR["eng"] = 1; r = pg.evaluate(GO, ["cs", "british breakfest spud", ""]); log = pg.evaluate("()=>LOG.join('\\n')"); SR["eng"] = 0; TR["on"] = 0
         ok(any("Full English" in x or "baked potatoes" in x.lower() for x in r), "anglický dotaz nic nenašel", r, log[-600:]); ok("hledám: british breakfest spud → full english breakfast jacket potato" in log, "dotaz není v hlášení", log[-600:])
         for q, w in (("british breakfest spud", "full english breakfast jacket potato"), ("chiken curry", "chicken curry"), ("Slow cooker pulled pork", "slow cooker pulled pork"), ("kuře s rýží", ""), ("air fryer hranolky", ""), ("trhane maso", ""), ("svíčková", ""), ("tiramisu", ""), ("борщ", "")):
