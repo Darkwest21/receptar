@@ -107,7 +107,7 @@ def main():
             elif SR["on"] and base.replace("https://www.", "https://").rstrip("/") in H: SR["n"].append(base); r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=H[base.replace("https://www.", "https://").rstrip("/")])
             elif base in PAGES: r.fulfill(status=200, content_type="text/html; charset=utf-8", headers={"access-control-allow-origin": "*"}, body=PAGES[base][0])
             elif "translate.googleapis.com" in u and TR["on"]:
-                q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0]; TR["n"] += 1
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)["q"][0]; TR["n"] += 1; TR.setdefault("sl", []).append("-".join(urllib.parse.parse_qs(urllib.parse.urlparse(u).query)[k][0] for k in ("sl", "tl")))
                 r.fulfill(status=200, content_type="application/json", headers={"access-control-allow-origin": "*"}, body=json.dumps([[["«" + q + "»", q, None, None, 1]], None, "ru"], ensure_ascii=False))
             else: r.abort()
         TR = {"on": 0, "n": 0}; SR = {"on": 0, "n": [], "down": 0, "q": [], "race": 0}
@@ -279,6 +279,36 @@ def main():
         ok(r["b"] <= 4096 and r["new"] and not r["old"] and r["cyr"] and r["lat"] and 10 <= r["n"] <= 30, "hlášení", r)
         r = pg.evaluate("""()=>{LOG=[];logEv('CHYBA stará chyba');for(let i=0;i<60;i++)logEv('krok '+i);FOTO=null;const t=reportText('');return[t.includes('stará chyba'),t.includes('krok 30')&&t.includes('krok 59')&&!t.includes('krok 29\\n'),!t.includes('poslední fotky')]}""")
         ok(r == [True, True, True], "hlášení: 30 kroků a starší chyby", r)
+        # překlad v ruské a anglické appce: vždy z jazyka receptu; recept ve stejném jazyce se nepřekládá
+        TR["on"] = 1
+        RC3 = {"cs": ("Guláš", "hovězí maso", "Maso nakrájejte a opečte."), "ru": ("Борщ", "свёкла", "Нарежьте свёклу и варите."), "en": ("Stew", "beef", "Cut the beef and fry it with the oil."), "uk": ("Борщ український", "буряк", "Наріжте буряк і варіть.")}
+        for ui in ("ru", "en", "cs"):
+            pg.evaluate("l=>{S.lang=l;S.tc={};S.tr={};save()}", ui); pg.reload(); pg.wait_for_timeout(500)
+            for lg, (n, i, st) in RC3.items():
+                for znacka in (True, False):
+                    if not znacka and lg == "en": continue
+                    TR["sl"] = []
+                    r = pg.evaluate("""async([lg,n,i,st,z])=>{const r={id:'t-'+lg+z,n:n,k:[],t:[],ing:[['Suroviny',[[3,'stroužek',i]]]],st:[['Postup',[st]]]};if(z&&lg!=='cs')r.lg=lg;S.tc={};S.tr={};S.tc={};S.tr={};const ok=trOk(r);if(LANG!=='cs'){STOP=false;try{await translateRecipe(r,()=>{})}catch(e){return[ok,"CHYBA "+JSON.stringify(e)+String(e&&e.stack||"")+" "+LOG.slice(-4).join("; ")]}}return[ok,tv(r).ing[0][1][0][1]]}""", [lg, n, i, st, znacka])
+                    if ui != "cs":
+                        ok(r[0] == (lg == ui) and set(TR["sl"]) == (set() if lg == ui else {lg + "-" + ui}), "zdrojový jazyk překladu", ui, lg, znacka, r, TR["sl"])
+                        ok(r[1] == {"ru": "зубчик", "en": "clove"}[ui], "jednotka v jazyce appky", ui, r)
+        TR["on"] = 0
+        # jednotky, tvary podle počtu a čas: v ruské a anglické appce žádná čeština, čas se přečte zpátky
+        UNITS = ["ks", "lžíce", "lžička", "stroužek", "palička", "špetka", "hrst", "snítka", "plechovka", "hrnek", "balíček", "plátek", "lístek", "svazek", "stonek", "sklenice", "kousek", "kelímek", "kostka", "lahev", "několik kapek", "několik lístků", "několik snítek", "g", "kg", "ml", "l"]
+        for ui in ("ru", "en", "cs"):
+            pg.evaluate("l=>{S.lang=l;save()}", ui); pg.reload(); pg.wait_for_timeout(500)
+            got = pg.evaluate("U=>U.map(u=>[1,2,5,0.5,11,21].map(n=>qty(n,unitTr(u),1)))", UNITS)
+            for u, g in zip(UNITS, got):
+                if ui == "ru": ok(not any(re.search(r"[a-zěščřžýáíéůú]", x, re.I) for x in g), "čeština v ruské jednotce", u, g)
+                if ui == "en": ok(not any(re.search(r"[ěščřžýáíéůúа-я]", x, re.I) for x in g), "čeština v anglické jednotce", u, g)
+            r = pg.evaluate("()=>[1,45,60,95,600].map(m=>[m,casMin(fmtMin(m)),mins('≈ '+fmtMin(m)),casMin(casTxt('≈ 1 h 10 min'))])")
+            ok(all(a == b == c and d == 70 for a, b, c, d in r), "čas se přečte zpátky", ui, r)
+        pg.evaluate("()=>{S.lang='ru';save()}"); pg.reload(); pg.wait_for_timeout(500)
+        r = pg.evaluate("()=>[2,3,5].map(n=>qty(n,unitTr('stroužek'),1)).concat([fmtMin(70)])")
+        ok(r == ["2 зубчика", "3 зубчика", "5 зубчиков", "1 ч 10 мин"], "ruské tvary", r)
+        r = pg.evaluate("""()=>{const w={ing:[['S',[[2,'lžíce','oil']]]],st:[['P',['Add the oil and mix it with the flour.']]]};fillAmts(w);return w.st[0][1][0]}""")
+        ok("2 tbsp" in r, "množství v anglickém postupu česky", r)
+        pg.evaluate("()=>{S.lang='cs';S.tc={};S.tr={};save()}")
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
 sys.exit(main())
