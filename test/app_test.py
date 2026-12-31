@@ -309,6 +309,14 @@ def main():
         r = pg.evaluate("""()=>{const w={ing:[['S',[[2,'lžíce','oil']]]],st:[['P',['Add the oil and mix it with the flour.']]]};fillAmts(w);return w.st[0][1][0]}""")
         ok("2 tbsp" in r, "množství v anglickém postupu česky", r)
         pg.evaluate("()=>{S.lang='cs';S.tc={};S.tr={};save()}")
+        # názvy surovin ze slovníku: chyby nalezené čtením (ruské skloňování, „drcený“ pepř, olej bez chuti, zdvojené „nebo“)
+        r = pg.evaluate("""async()=>{const o=[];for(const [lg,t] of [['en','Black pepper (crushed)'],['en','Raisins (or sultanas)'],['en','Grape tomatoes (or cherry tomatoes, halved)'],['ru','Масло растительное (без запаха и вкуса)'],['ru','Черный чай'],['en','Garlic (crushed)']]){const x=nameCsX(t,lg,null);o.push(x&&x.n)}
+          return o}""")
+        ok(r == ["Černý pepř (drcený)", "Rozinky", "Cherry rajčata (půlená)", "Olej (bez chuti a vůně)", "Černý čaj", "Česnek (prolisovaný)"], "názvy surovin česky", r)
+        pg.evaluate("()=>{S.lang='ru';save()}"); pg.reload(); pg.wait_for_timeout(500)
+        r = pg.evaluate("async()=>[await trIngName('Vejce (pokojové teploty)','ru'),unitTr('hrnek'),unitTr('vrch. lžíce')]")
+        pg.evaluate("()=>{S.lang='cs';save()}"); pg.reload(); pg.wait_for_timeout(500)
+        ok(r == ["Яйца (комнатной температуры)", "стакан", "ст. л. с горкой"], "názvy surovin rusky", r)
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
 sys.exit(main())
