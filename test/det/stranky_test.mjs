@@ -1,0 +1,13 @@
+// chyby nalezené na celých stránkách skutečných webů (texty jsou tady vlastní, ne z webů)
+import {D} from "./load.mjs";
+let n=0,bad=0;const ok=(c,w,x)=>{n++;if(!c){bad++;console.log("✗",w,JSON.stringify(x).slice(0,300))}};
+const run=t=>{const r=D.DETECT(t);return{r,i:r.ing.flatMap(g=>g[1]),s:r.st.filter(g=>g[0]!=="Tipy").flatMap(g=>g[1]),g:r.ing.map(g=>g[0])}};
+let x=run("Салат\nИнгредиенты\nБаклажан 4 шт.Шампиньоны 500 гКурица 500 гЛук 1 шт.\nПриготовление\nОтварите курицу и нарежьте кубиками.");ok(x.i.length===4,"slepené suroviny",x.i);
+x=run("Roláda\nSuroviny\n2 ks kuřecí prsa\n100 g sýra\nPostup\n1\nMaso podélně nařízněte, rozevřete a lehce naklepejte paličkou.\n2\nPotřete sýrem, pevně zarolujte a svažte kuchyňským provázkem.\n3\nPečte v troubě při 180 °C asi čtyřicet minut dozlatova.");ok(x.s.length===3,"čísla kroků na vlastním řádku",x.s);
+x=run("Піца\nЧас приготування 15 хвилин\nІнгредієнти\n500 г борошна\n300 мл води\nПриготування\nЗамісіть тісто з борошна та води і залиште на годину.\nВипікайте піцу пятнадцять хвилин.\nТонка піца\nЧас приготування 10 хвилин\nІнгредієнти\n250 г борошна\n160 мл води\nПриготування\nЗамісіть тісто.");ok(x.i.length===2&&x.i[0][0]===500,"druhý recept na stránce se nepřidá",x.i);
+x=run("Ledové ovoce\nSuroviny\nvětvičky smrčku\nčervené hroznové víno\nlístky máty\ncukr krupice\nPostup přípravy\nOvoce potřete bílkem a obalte v cukru.");ok(x.i.length>=3,"suroviny bez množství",x.i);
+for(const l of["Plus extra for dusting","For serving","Na ozdobu","Для декору","Молоко 2 л 99 грн"]){x=run("Cake\nIngredients\n200 g flour\n2 eggs\n100 g sugar\n"+l+"\nMethod\nMix everything and bake for 30 minutes.");ok(x.i.length===3,"popisek není surovina: "+l,x.i)}
+x=run("Пляцок\nІнгредієнти\nСирна маса\nсир – 300 г\nцукор – 3 ст. ложки\nМалинове желе\nсік – 300 мл\nцукор – 4 ст. ложки\nПриготування\nЗмішайте сир із цукром і випікайте.");ok(x.g.length===2&&x.i.length===4,"nadpisy skupin bez dvojtečky",[x.g,x.i]);
+x=run("Potatoes\nIngredients\n1 kg potatoes\n2 tbsp oil\nInstructions\nHeat the oil in a heavy baking dish until hot.\nCut the potatoes into big pieces and boil them.\nSemolina and rough up – scatter over the semolina and salt, then shake well.\nRoast for fifty minutes, turning twice, until deep golden and crisp.\nRecipe Notes:\nRusset potatoes work best.");ok(x.s.join(" ").includes("Roast for fifty"),"postup až po poznámky",x.s);
+x=run("Рецепты Супер Поиск site.com\nДобавить в избранное\nПряники\nИнгредиенты\nМука - 500 г\nМед - 200 г\nПриготовление\nЗамесите тесто и выпекайте 15 минут.");ok(x.r.n==="Пряники","menu webu není název",x.r.n);
+console.log("stránky: kontrol "+n+", chyb "+bad);process.exit(bad?1:0);
