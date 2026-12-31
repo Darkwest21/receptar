@@ -42,6 +42,7 @@ jobs:
         run: |
           node test/det/snap.mjs
           node test/det/prop.mjs
+          node test/det/gen_test.mjs
           python3 -m pip install --break-system-packages -q playwright
           python3 test/app_test.py
       - name: Prepare app
