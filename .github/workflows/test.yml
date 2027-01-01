@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: 'full / theme / tr / upd'
+        description: 'full / theme / tr / upd / widget'
         default: 'full'
 permissions:
   contents: write

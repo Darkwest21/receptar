@@ -238,6 +238,25 @@ if os.environ.get("MODE")=="hled":
     e=js("JSON.stringify(window.__errs||[])"); print("chyby JS:",e)
     report["hled"]=out; json.dump(report, open(f"{OUT}/report.json", "w"), ensure_ascii=False, indent=1)
     ok=len(json.loads(r or "{}").get("P",[]))>2; print("HLED HOTOVO"); sys.exit(0 if ok else 1)
+if os.environ.get("MODE")=="widget":
+    R={}; P=report["problems"]
+    js(HOOK); js("S.cart=[{n:'Mléko'},{n:'Chléb'},{n:'Vejce'}];save()"); time.sleep(2)
+    R["pin"]=js("Capacitor.Plugins.CartWidget.pin().then(r=>r.ok)"); time.sleep(3); ashot("widget_1_dialog")
+    R["tap_add"]=ui_tap(r"^(add automatically|add to home screen|add)$",10); time.sleep(3)
+    R["count"]=js("Capacitor.Plugins.CartWidget.info().then(r=>r.count)")
+    adb("shell","input","keyevent","3"); time.sleep(3); ashot("widget_2_home_3")
+    adb("shell","am","start","-n","cz.darkwest.receptar/.MainActivity"); time.sleep(3)
+    js("location.hash='';for(let i=0;i<14;i++)S.cart.push({n:'Věc '+i});save()"); time.sleep(3)
+    adb("shell","input","keyevent","3"); time.sleep(3); ashot("widget_3_home_17")
+    R["tap_widget"]=ui_tap("^Košík$",10); time.sleep(5); ashot("widget_4_open")
+    try: WS[0].close()
+    except Exception: pass
+    WS[0]=connect(); cdp("Runtime.enable")
+    R["hash"]=js("location.hash"); R["log"]=js("LOG.filter(x=>/widget/.test(x)).join(' | ')")
+    if not R["count"]: P.append("widget se nepřidal")
+    if R["hash"]!="#cart": P.append("ťuknutí neotevřelo Košík: "+str(R["hash"]))
+    if R["log"]: P.append(R["log"])
+    print(json.dumps({"R":R,"P":P},ensure_ascii=False,indent=1)); sys.exit(1 if P else 0)
 if os.environ.get("MODE")=="tk":
     res=js("""(async()=>{const T=ms=>new Promise((_,k)=>setTimeout(()=>k(new Error('timeout')),ms));const o={};
  for(const [q,site] of [['těhotnej kuchař guláš',''],['těhotnej kuchař','denik.cz'],['těhotnej kuchař recept','']]){const k=q+'@'+site;o[k]={};try{const r=await Promise.race([webSearch(q,site),T(60000)]);o[k].links=(r||[]).slice(0,6).map(x=>x.id);

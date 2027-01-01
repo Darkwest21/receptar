@@ -1,3 +1,4 @@
+import random
 #!/usr/bin/env python3
 """Rychlé testy celé appky v prohlížeči (bez telefonu, bez internetu). Spouští se před každým sestavením.
    python3 test/app_test.py            potřebuje: pip install playwright + Chrome (na GitHubu už je)"""
@@ -317,6 +318,18 @@ def main():
         r = pg.evaluate("async()=>[await trIngName('Vejce (pokojové teploty)','ru'),unitTr('hrnek'),unitTr('vrch. lžíce')]")
         pg.evaluate("()=>{S.lang='cs';save()}"); pg.reload(); pg.wait_for_timeout(500)
         ok(r == ["Яйца (комнатной температуры)", "стакан", "ст. л. с горкой"], "názvy surovin rusky", r)
+        # widget Košík: počet a popisek vždy podle hlavního Košíku, dokud není vybraný jiný seznam
+        pg.evaluate("()=>{window.__W=[];window.Capacitor={Plugins:{CartWidget:{set:d=>{__W.push(d);return Promise.resolve()}}}}}")
+        rnd = random.Random(7)
+        for kolo in range(30):
+            m, v, vyb = rnd.randint(0, 30), rnd.randint(0, 30), rnd.choice(["", "l1", "smazany"])
+            r = pg.evaluate("async([m,v,w])=>{__W.length=0;WIDK='';S.cart=Array.from({length:m},(_,i)=>({n:'a'+i}));S.lists=[{id:'l1',n:'Chata',a:Array.from({length:v},(_,i)=>({n:'b'+i}))}];S.wl=w;save();await new Promise(r=>setTimeout(r,450));return[__W.length,__W[0]&&__W[0].label,__W[0]&&__W[0].png.slice(0,22),WIDK]}", [m, v, vyb])
+            n, lab = (v, "Chata") if vyb == "l1" else (m, "Košík")
+            ok(r == [1, lab, "data:image/png;base64,", f"{min(n, 21)}|{lab}"], "widget sleduje správný seznam", m, v, vyb, r)
+        pg.evaluate("()=>{WIDN=1;CLID='l1';S.wl='';location.hash='';location.hash='cart'}"); pg.wait_for_timeout(300)
+        pg.evaluate("()=>cartview()"); pg.click("#cwid")
+        ok(pg.evaluate("S.wl") == "l1" and pg.query_selector("#cwon") is not None, "výběr seznamu pro widget")
+        pg.evaluate("()=>{delete window.Capacitor;WIDN=0;S.wl='';S.lists=[];S.cart=[];CLID='';save()}")
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
 sys.exit(main())

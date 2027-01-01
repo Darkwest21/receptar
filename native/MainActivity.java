@@ -15,8 +15,10 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(UpdaterPlugin.class);
         registerPlugin(AlarmSoundPlugin.class);
         registerPlugin(ShareInPlugin.class);
+        registerPlugin(CartWidgetPlugin.class);
         super.onCreate(savedInstanceState);
         ShareInPlugin.take(getIntent());
+        CartWidgetPlugin.take(getIntent());
         noBadges();
     }
 
@@ -39,5 +41,6 @@ public class MainActivity extends BridgeActivity {
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         ShareInPlugin.take(intent);
+        CartWidgetPlugin.take(intent);
     }
 }

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/cart_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center">
+    <ImageView android:id="@+id/cart_img" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:src="@drawable/widget_empty" android:scaleType="fitCenter" android:contentDescription="Košík" />
+    <TextView android:id="@+id/cart_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Košík" android:textSize="12sp" android:textColor="#FFFFFF" android:maxLines="1" android:ellipsize="end"
+        android:shadowColor="#99000000" android:shadowDy="1" android:shadowRadius="3" />
+</LinearLayout>
