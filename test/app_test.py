@@ -329,6 +329,14 @@ def main():
         pg.evaluate("()=>{WIDN=1;CLID='l1';S.wl='';location.hash='';location.hash='cart'}"); pg.wait_for_timeout(300)
         pg.evaluate("()=>cartview()"); pg.click("#cwid")
         ok(pg.evaluate("S.wl") == "l1" and pg.query_selector("#cwon") is not None, "výběr seznamu pro widget")
+        pg.evaluate("()=>{window.__MIN=0;window.Capacitor.Plugins.App={minimizeApp:()=>{__MIN++}};window.Capacitor.Plugins.CartWidget.pin=()=>Promise.resolve({ok:false});location.hash='set'}"); pg.wait_for_timeout(300)
+        pg.click('[data-go="wid"]'); pg.wait_for_timeout(300); pg.click('#wsel input[value=""]')
+        ok(pg.evaluate("S.wl") == "", "widget zpátky na hlavní Košík v nastavení")
+        pg.click("#wadd"); pg.wait_for_timeout(200); ok("Widgety" in pg.inner_text("#wmsg"), "když telefon neumí widget přidat, poradí jak")
+        for z_widgetu in (1, 0):
+            pg.evaluate("()=>{location.hash=''}"); pg.wait_for_timeout(200); pg.evaluate("()=>{location.hash='cart'}"); pg.wait_for_timeout(200)
+            pg.evaluate("z=>{__MIN=0;FROMW=z}", z_widgetu); pg.click("[data-back]"); pg.wait_for_timeout(300)
+            ok(pg.evaluate("__MIN") == z_widgetu and pg.evaluate("location.hash") != "#cart", "Zpět po otevření z widgetu vrací na plochu", z_widgetu)
         pg.evaluate("()=>{delete window.Capacitor;WIDN=0;S.wl='';S.lists=[];S.cart=[];CLID='';save()}")
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
