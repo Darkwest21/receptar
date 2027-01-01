@@ -49,10 +49,29 @@ public class CartWidgetPlugin extends Plugin {
         } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
     }
 
+    static void ticked() { if (inst != null) inst.notifyListeners("tick", new JSObject()); }
+
+    @PluginMethod
+    public void setList(PluginCall call) {
+        try {
+            ListStore.set(getContext(), call.getString("json", "{}"));
+            ListWidgetProvider.refresh(getContext());
+            call.resolve();
+        } catch (Exception e) { call.reject(String.valueOf(e.getMessage())); }
+    }
+
+    @PluginMethod
+    public void ticks(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("json", ListStore.take(getContext()));
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void info(PluginCall call) {
         JSObject o = new JSObject();
         o.put("count", CartWidgetProvider.ids(getContext()).length);
+        o.put("lists", ListWidgetProvider.ids(getContext()).length);
         call.resolve(o);
     }
 
@@ -71,7 +90,7 @@ public class CartWidgetPlugin extends Plugin {
         boolean ok = false;
         if (Build.VERSION.SDK_INT >= 26) {
             AppWidgetManager m = AppWidgetManager.getInstance(getContext());
-            if (m.isRequestPinAppWidgetSupported()) ok = m.requestPinAppWidget(new ComponentName(getContext(), CartWidgetProvider.class), null, null);
+            if (m.isRequestPinAppWidgetSupported()) ok = m.requestPinAppWidget(new ComponentName(getContext(), call.getBoolean("list", false) ? ListWidgetProvider.class : CartWidgetProvider.class), null, null);
         }
         o.put("ok", ok);
         call.resolve(o);

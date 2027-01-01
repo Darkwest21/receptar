@@ -337,6 +337,18 @@ def main():
             pg.evaluate("()=>{location.hash=''}"); pg.wait_for_timeout(200); pg.evaluate("()=>{location.hash='cart'}"); pg.wait_for_timeout(200)
             pg.evaluate("z=>{__MIN=0;FROMW=z}", z_widgetu); pg.click("[data-back]"); pg.wait_for_timeout(300)
             ok(pg.evaluate("__MIN") == z_widgetu and pg.evaluate("location.hash") != "#cart", "Zpět po otevření z widgetu vrací na plochu", z_widgetu)
+        # seznam na ploše: data odpovídají seznamu a odškrtnutí z plochy se vrátí do správné položky
+        pg.evaluate("()=>{window.__L=[];window.__Q=[];Object.assign(Capacitor.Plugins.CartWidget,{setList:d=>{__L.push(JSON.parse(d.json));return Promise.resolve()},ticks:()=>Promise.resolve({json:JSON.stringify(__Q.splice(0))})})}")
+        for kolo in range(40):
+            r = pg.evaluate("""async([seed])=>{let s=seed;const rnd=n=>(s=(s*16807)%2147483647)%n;
+              const mk=p=>Array.from({length:rnd(12)},(_,i)=>({n:p+i,d:rnd(2)}));S.cart=mk('a');S.lists=[{id:'l1',n:'Chata',a:mk('b')}];S.wl=rnd(2)?'l1':'';
+              const w=widData(),src=S.wl?S.lists[0].a:S.cart;
+              const same=w.id===S.wl&&w.items.length===src.length&&src.every(x=>w.items.some(y=>y.n===x.n&&y.d===(x.d?1:0)));
+              const all=[...S.cart.map(x=>['',x]),...S.lists[0].a.map(x=>['l1',x])];const want=new Map(all.map(([l,x])=>[l+x.n,x.d?1:0]));
+              for(let i=0;i<5&&all.length;i++){const [l,x]=all[rnd(all.length)],d=rnd(2);__Q.push({l,n:x.n,d});want.set(l+x.n,d)}
+              __Q.push({l:'smazany',n:'a0',d:1});await widTicks();
+              return[same,all.every(([l,x])=>(x.d?1:0)===want.get(l+x.n))]}""", [kolo * 13 + 5])
+            ok(r == [True, True], "widget se seznamem: data a odškrtnutí", kolo, r)
         pg.evaluate("()=>{delete window.Capacitor;WIDN=0;S.wl='';S.lists=[];S.cart=[];CLID='';save()}")
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0

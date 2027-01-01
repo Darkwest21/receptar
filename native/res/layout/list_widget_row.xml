@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/lw_row" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical" android:minHeight="44dp">
+    <ImageView android:id="@+id/lw_box" android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/lw_box" android:contentDescription="@null" />
+    <TextView android:id="@+id/lw_text" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:paddingLeft="12dp" android:textSize="16sp" android:textColor="#E9E4DA" android:maxLines="2" android:ellipsize="end" />
+</LinearLayout>
