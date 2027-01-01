@@ -1,0 +1,22 @@
+/home/runner/work/receptar/receptar/test/cdp_test.py:417: SyntaxWarning: "\." is an invalid escape sequence. Such sequences will not work in the future. Did you mean "\\."? A raw string is also an option.
+  for(const u of o.links.filter(x=>/1000\.menu\/cooking/.test(x)).slice(0,2)){const html=await hget(u);const doc=new DOMParser().parseFromString(html,'text/html');
+připojeno
+runtime ok
+page ok
+{
+ "R": {
+  "pin": true,
+  "tap_add": "Add to home screen",
+  "count": 1,
+  "tap_widget": "Košík",
+  "hash": "#cart",
+  "back_home": true,
+  "pin_list": true,
+  "tap_add2": "Add to home screen",
+  "lists": 1,
+  "tick": 0,
+  "ticked_in_app": "Chléb",
+  "log": ""
+ },
+ "P": []
+}
