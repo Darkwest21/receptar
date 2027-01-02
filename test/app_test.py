@@ -349,6 +349,10 @@ def main():
               __Q.push({l:'smazany',n:'a0',d:1});await widTicks();
               return[same,all.every(([l,x])=>(x.d?1:0)===want.get(l+x.n))]}""", [kolo * 13 + 5])
             ok(r == [True, True], "widget se seznamem: data a odškrtnutí", kolo, r)
+        # vložený recept: věty postupu s výčtem surovin a množství nesmí skončit v surovinách (hlášená chyba: vývar)
+        rv = pg.evaluate("async t=>{const d=await detText(t);const w={ing:d.ing,st:d.st};fillAmts(w);return[d.ing[0][1].length,w.st[0][1].join('\\n'),d.ing[0][1].map(x=>x[2]).join('|')]}", open(os.path.join(os.path.dirname(__file__), "vyvar.txt")).read())
+        ok(rv[0] == 19 and rv[1].count("\n") == 5 and "700 g mrkve" in rv[1] and "250 g žampionů" in rv[1] and "Nakrájej" not in rv[2], "výčet v postupu zůstal v postupu", rv)
+        ok("(4 ks)" not in rv[1] and "(8 ks)" not in rv[1] and "(500 g)" not in rv[1], "do kroků se nepřidává zbytečné množství", rv[1])
         pg.evaluate("()=>{delete window.Capacitor;WIDN=0;S.wl='';S.lists=[];S.cart=[];CLID='';save()}")
         ok(not errs, "chyby JavaScriptu", errs[:5]); b.close()
     print(f"kontrol {tot}, chyb {bad}"); return 1 if bad else 0
